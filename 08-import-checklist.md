@@ -38,7 +38,7 @@
 
 backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 거부한다. agent 에는 그 검사가 없다([09-backlog.md](09-backlog.md)).
 
-### 폐쇄망에서 닿지 않는 주소 (빌드 · 설치 때)
+### 내부망에서 막혀 있을 수 있는 주소 (빌드 · 설치 때)
 
 - backend `gradle/wrapper/gradle-wrapper.properties` 의 `services.gradle.org`(Gradle 7.5.1 배포본), `build.gradle` 의 `mavenCentral()`(`-PmavenRepoUrl` 로 사내 미러를 준다).
 - frontend `package-lock.json` 의 `registry.npmjs.org`(사내 npm 미러로 바꿔 받는다).
@@ -93,7 +93,9 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 - [ ] 레포에 실제 개인정보, 외부 서비스 키, 외부 주소가 없다(시드·모의 데이터는 모두 가상의 인물)
 - [ ] 외부 전용 코드가 없다(외부 LLM 서비스용 provider 등). agent의 provider 목록 확인
 
-### 의존성 (사내에는 인터넷이 없다)
+### 의존성 (사내는 내부망이라 외부 접속에 제한이 있다)
+
+인터넷이 아예 없는 것은 아니다(2026-11-30 사용자 확인). 어느 주소가 열려 있는지는 사내에서 확인한다. 아래는 패키지를 사내 미러에서 받는 것을 기준으로 적었다.
 
 - [ ] **frontend**: `package-lock.json` 포함. 사내 npm 미러에 모든 패키지·버전이 있는지 목록으로 확인(`npm ls --all`). 글꼴(Pretendard)은 npm 패키지로 번들돼 있어 CDN이 필요 없다
 - [ ] **backend**: Gradle wrapper(`gradlew`, `gradle/wrapper/`) 포함. 사내에서 Gradle 7.5.1 배포본을 받을 주소로 `gradle-wrapper.properties`의 `distributionUrl`을 바꿔야 할 수 있다. 의존성 목록(`./gradlew dependencies`)을 사내 Maven 미러와 대조

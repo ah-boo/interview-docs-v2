@@ -386,7 +386,7 @@ page('p14', G2, '14', '질문 페르소나 설정',
      + note('<b>지금 있는 것</b>: 면접 종류에 따라 사담을 다루는 규칙만 다르다(인성 면접은 사담에서 드러난 태도도 본다). <b>넣는 곳</b>: 질문과 꼬리질문 지시문의 첫머리. 금지 항목 규칙은 어느 페르소나에서나 그대로 적용한다.', True), 'p')
 
 page('p15', G2, '15', '기술 스택',
-     '사내에 인터넷이 없어, 모든 라이브러리를 사내 미러에서 받을 수 있는 것으로만 골랐다.',
+     '사내는 외부 접속에 제한이 있어, 모든 라이브러리를 사내 미러에서 받을 수 있는 것으로만 골랐다.',
      cards([
          ('화면', ['Vue 3 · JavaScript', 'Vite 4 · Tailwind CSS 3', 'vue-router 4 · pinia', '마이크: AudioWorklet (PCM 16비트)', '테스트: vitest'], ''),
          ('백엔드', ['Java 8 · Spring Boot 2.7.5', 'Spring Data JPA · Oracle', 'Redis Sentinel · JWT', '엑셀: Apache POI', '테스트: JUnit 5'], ''),

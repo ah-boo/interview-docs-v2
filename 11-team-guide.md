@@ -136,7 +136,7 @@ dev에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 → 
 4. **개인정보 암호화가 붙기 전에는 개발 DB에 실제 개인정보를 넣지 않는다.** 가린 샘플이나 가상 데이터만 넣는다. 보안에서 할 일 전체는 [10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일"에 있다
 5. **녹음을 임의로 저장하지 않는다.** 기본은 메모리에만 두고 사후 정리 뒤 버린다. 디버깅용으로도 디스크에 쓰지 않는다.
 6. **AI가 합격·불합격을 정하게 하지 않는다.** AI 점수와 면접관 점수를 합산하지 않는다. AI 참고 평가는 관리자만 본다.
-7. **스택을 바꾸지 않는다.** frontend는 JavaScript(타입스크립트 아님), backend는 Java 8 문법과 `javax.*`, 네이티브 SQL 금지. 사내에는 인터넷이 없어 새 의존성은 사내 미러에 있는지부터 확인한다.
+7. **스택을 바꾸지 않는다.** frontend는 JavaScript(타입스크립트 아님), backend는 Java 8 문법과 `javax.*`, 네이티브 SQL 금지. 사내는 내부망이라 외부 접속에 제한이 있어, 새 의존성은 사내 미러에 있는지부터 확인한다.
 8. **여러 사람이 같이 건드리는 파일은 한 줄 추가만 한다.** frontend의 `router/index.js`, `api/index.js`, `mocks/server.js`, `lib/labels.js`, `AppShell.vue`, backend의 `application.yml`·`build.gradle`·`SecurityConfig`·`LocalSeedRunner`·`excel-mapping.yml`·`schema.sql`·`AGENTS.md`, agent의 `container.py`·`providers/registry.py`·`providers/fake_responses.py`·`settings/sections.py`·README의 환경변수 표다. 기존 줄의 순서나 포맷을 바꾸지 않는다. backend의 파일들은 다른 변경과 섞지 않고 작은 PR로 먼저 합치고, `schema.sql`은 손으로 고치지 않고 다시 만든다. → [06-collaboration.md](06-collaboration.md) 3장
 
 레포별 금지 사항 전체는 각 레포 `AGENTS.md`에 있다.
