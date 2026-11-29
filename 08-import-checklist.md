@@ -80,7 +80,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 **이번에 찾아 고친 것 2**: 면접 후 화면과 메일의 AI 리포트에서 항목 제목이 `JOB_KNOWLEDGE` 같은 코드로 나왔다. Agent 가 리포트의 항목을 AI 평가의 항목에서 고르는데 그때 받는 것이 코드뿐이기 때문이다(사내 모델도 같은 것을 받는다). backend 가 화면과 메일에 내보낼 때 평가 항목의 한글 이름으로 바꾼다(`evaluation/CriterionNames`). 코드가 아닌 이름은 그대로 둔다.
 
-**이번에 찾았지만 고치지 않은 것**: 면접위원이 자기 면접의 날짜를 바꾸면(`PATCH /interviews/{id}`) 경력 · 신입 화면의 날짜는 그대로다. 화면은 날짜를 올린 줄에서 읽기 때문이다. [05-open-questions.md](05-open-questions.md) 62번의 답을 받은 뒤 정한다.
+**이번에 찾아 막아 둔 것**: 면접위원이 자기 면접의 날짜를 바꾸면(`PATCH /interviews/{id}`) 경력 · 신입 화면의 날짜는 그대로였다. 화면은 날짜를 올린 줄에서 읽기 때문이다. 현업의 답([05-open-questions.md](05-open-questions.md) 62번)을 받기 전까지, 파일 · 가져오기로 만든 면접의 날짜는 바꾸지 못하게 막았다(409 `INTERVIEW_SCHEDULE_FROM_FILE`). "바꿔도 된다"는 답이 오면 backend 설정 `app.interview.reschedule-from-file` 로 다시 열고, 62번에 적힌 곳을 같이 고친다.
 
 ## 1. 반입 전 (외부에서)
 
