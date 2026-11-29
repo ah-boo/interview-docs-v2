@@ -6,183 +6,197 @@
 <title>DSInterview 1단계 WBS</title>
 <style>
 :root {
-  --bg: #f2f4f7; --surface: #ffffff; --ink: #131c2b; --sub: #4c5869; --faint: #7a8595; --line: #dfe4ea; --line-soft: #edf0f4; --sunken: #f6f8fa;
-  --brand: #234f96; --brand-soft: #e6edf8; --on-brand: #ffffff;
-  --done: #2e7d57; --done-soft: #e2f1e9; --todo: #3b6fc4; --todo-soft: #e4ecfa; --wait: #9a6a00; --wait-soft: #fbefcf; --unknown: #6b7686; --unknown-soft: #e8ebef;
-  --today: #c2410c;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #10151c; --surface: #18202a; --ink: #e8edf3; --sub: #a9b4c2; --faint: #7c8796; --line: #2a3441; --line-soft: #222b36; --sunken: #141b24;
-    --brand: #8db4f0; --brand-soft: #1d2c44; --on-brand: #0d1522;
-    --done: #74cfa0; --done-soft: #17362a; --todo: #86aef0; --todo-soft: #1b2c48; --wait: #edc463; --wait-soft: #3a2f12; --unknown: #9aa5b4; --unknown-soft: #262f3b;
-    --today: #fb923c;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #10151c; --surface: #18202a; --ink: #e8edf3; --sub: #a9b4c2; --faint: #7c8796; --line: #2a3441; --line-soft: #222b36; --sunken: #141b24;
-  --brand: #8db4f0; --brand-soft: #1d2c44; --on-brand: #0d1522;
-  --done: #74cfa0; --done-soft: #17362a; --todo: #86aef0; --todo-soft: #1b2c48; --wait: #edc463; --wait-soft: #3a2f12; --unknown: #9aa5b4; --unknown-soft: #262f3b;
-  --today: #fb923c;
+  --bg: #ffffff; --ink: #191f28; --sub: #4e5968; --faint: #8b95a1; --line: #e5e8eb; --line-strong: #c9ced6; --sunken: #f4f5f7;
+  --brand: #1428a0; --brand-soft: #eef0fb;
+  --ok: #17794f; --ok-soft: #e6f4ec; --ok-bar: #3d9a6d;
+  --warn: #8f5e00; --warn-soft: #fdf1d3; --warn-bar: #d9a11e;
+  --gray: #5f6b7a; --gray-soft: #eef0f3; --gray-bar: #a8b0bb;
+  --today: #d1420f;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; overflow-x: clip; }
-body { background: var(--bg); color: var(--ink); font: 15px/1.55 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 "Pretendard", "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif; -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 button, select, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 16px 56px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 32px 24px 56px; }
+.num { font-variant-numeric: tabular-nums; }
 
-/* 머리: 제목과 진척 */
-.top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); gap: 24px 40px; align-items: end; margin-bottom: 22px; }
-h1 { font-size: 1.7rem; line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 6px; font-weight: 800; }
-.lead { color: var(--sub); margin: 0; max-width: 60ch; font-size: 0.93rem; }
-.prog-num { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-.prog-num b { font-size: 2.3rem; line-height: 1; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.prog-num span { color: var(--sub); font-size: 0.9rem; }
-.stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); }
+/* 머리 */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding-bottom: 16px; border-bottom: 2px solid var(--ink); }
+.head .kicker { color: var(--brand); font-weight: 700; font-size: 0.86rem; }
+h1 { margin: 2px 0 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+.head .meta { margin: 6px 0 0; color: var(--sub); font-size: 0.9rem; }
+.actions { display: flex; gap: 8px; }
+.btn { min-height: 38px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--bg); font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+.btn:hover { background: var(--sunken); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: #0f1f80; }
+
+/* 한 줄 요약과 숫자 */
+.summary { margin: 18px 0 0; padding: 12px 0 12px 14px; border-left: 3px solid var(--brand); font-size: 1rem; line-height: 1.6; max-width: 100ch; }
+.strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.strip > div { padding: 12px 16px; border-left: 1px solid var(--line); }
+.strip > div:first-child { border-left: 0; padding-left: 0; }
+.strip dt { color: var(--sub); font-size: 0.84rem; }
+.strip dd { margin: 2px 0 0; font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+.strip dd small { font-size: 0.86rem; font-weight: 500; color: var(--faint); margin-left: 2px; }
+.stack { display: flex; gap: 2px; height: 10px; margin-top: 14px; }
 .stack i { display: block; min-width: 3px; }
-.keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.key { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 11px 4px 9px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; font-size: 0.86rem; }
-.key i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-.key b { font-variant-numeric: tabular-nums; }
-.key[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
-.c-done { background: var(--done); } .c-todo { background: var(--todo); } .c-wait { background: var(--wait); } .c-unknown { background: var(--unknown); }
+.b-done { background: var(--ok-bar); } .b-todo { background: var(--brand); } .b-wait { background: var(--warn-bar); } .b-unknown { background: var(--gray-bar); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0 0; padding: 0; list-style: none; color: var(--sub); font-size: 0.84rem; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; }
 
-/* 일정 띠 */
-.band { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 14px 12px; margin-bottom: 18px; }
-.band-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin: 0 4px 12px; }
-.band-head h2 { font-size: 1rem; margin: 0; font-weight: 700; }
-.band-head p { margin: 0; color: var(--faint); font-size: 0.82rem; }
-.rail { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 0; padding-top: 14px; }
-.wk { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 0 5px 8px; border: 0; background: none; text-align: left; cursor: pointer; border-radius: 8px; }
-.wk:hover { background: var(--sunken); }
-.wk[aria-pressed="true"] { background: var(--brand-soft); }
-.wk .col { height: 92px; display: flex; align-items: flex-end; border-bottom: 2px solid var(--ink); }
-.wk .bar { width: 100%; border-radius: 5px 5px 0 0; background: var(--todo); display: flex; justify-content: center; min-height: 3px; position: relative; }
-.wk .bar.none { background: var(--line); }
-.wk .bar b { position: absolute; top: -22px; font-size: 0.95rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.wk.past .bar { background: var(--done); }
-.wk.now .col { border-bottom-color: var(--today); }
-.wk .name { margin-top: 7px; font-weight: 700; font-size: 0.9rem; white-space: nowrap; }
-.wk .dates { color: var(--faint); font-size: 0.76rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wk .tag { display: inline-block; margin-top: 5px; font-size: 0.74rem; font-weight: 700; line-height: 1.3; }
-.wk .tag.today { color: var(--today); }
-.wk .tag.flag { color: var(--ink); border-left: 2px solid var(--ink); padding-left: 5px; }
-.theme { margin: 12px 4px 0; padding-top: 10px; border-top: 1px solid var(--line-soft); color: var(--sub); font-size: 0.88rem; min-height: 2.9em; }
-.theme b { color: var(--ink); }
+/* 구역 */
+h2 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 700; }
+h2 small { font-weight: 400; color: var(--faint); font-size: 0.84rem; margin-left: 8px; }
+.two { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 36px; margin-top: 30px; }
+.sec { margin-top: 32px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 8px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; border-bottom: 1px solid var(--line); }
+thead th { color: var(--sub); font-weight: 600; font-size: 0.82rem; background: var(--sunken); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); white-space: nowrap; vertical-align: middle; }
+td.r, th.r { text-align: right; }
+td.c, th.c { text-align: center; }
+tfoot td { font-weight: 700; border-top: 1px solid var(--line-strong); border-bottom: 0; }
+.mini { display: flex; align-items: center; gap: 8px; }
+.mini .bar { flex: 1; height: 8px; background: var(--sunken); min-width: 40px; }
+.mini .bar i { display: block; height: 100%; }
+.mini b { min-width: 2.6em; text-align: right; font-weight: 600; }
+tr.pick { cursor: pointer; }
+tr.pick:hover td { background: var(--sunken); }
+tr.pick[aria-pressed="true"] td { background: var(--brand-soft); }
+tr.pick[aria-pressed="true"] td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
+.tag { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.76rem; font-weight: 600; white-space: nowrap; }
+.tag.now { background: var(--brand); color: #fff; }
+.tag.due { background: var(--sunken); color: var(--ink); border: 1px solid var(--line-strong); }
+.dates { color: var(--faint); font-size: 0.8rem; white-space: nowrap; }
 
-/* 거르기 */
-.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
-.filters select { flex: 0 1 auto; min-width: 0; max-width: 100%; }
-.filters select, .filters input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 40px; }
-.filters input { flex: 1 1 220px; min-width: 0; }
-.filters .reset { background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; min-height: 40px; cursor: pointer; color: var(--sub); }
-.count { color: var(--sub); font-size: 0.86rem; margin-left: auto; font-variant-numeric: tabular-nums; }
-
-/* 표 */
-.sheet { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-table { border-collapse: collapse; width: 100%; table-layout: fixed; }
-col.c-no { width: 62px; } col.c-seat { width: 76px; } col.c-st { width: 168px; } col.c-g { width: 30%; }
-th, td { padding: 9px 10px; text-align: left; vertical-align: top; font-size: 0.9rem; border-bottom: 1px solid var(--line-soft); }
-thead th { background: var(--sunken); color: var(--sub); font-weight: 600; font-size: 0.8rem; border-bottom: 1px solid var(--line); vertical-align: bottom; }
-.ghead { display: grid; grid-template-columns: repeat(var(--n), 1fr); text-align: center; font-variant-numeric: tabular-nums; }
-.ghead span.now { color: var(--today); font-weight: 800; }
-tr.grp td { background: var(--sunken); border-bottom: 1px solid var(--line); padding-top: 14px; }
-tr.grp td { padding: 0; }
-.gbtn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; width: 100%; min-height: 44px; padding: 12px 10px 9px; border: 0; background: none; text-align: left; cursor: pointer; }
-.gbtn:hover .gtoggle { color: var(--brand); }
-.gtoggle { margin-left: auto; color: var(--faint); font-size: 0.82rem; }
-tr.grp .gname { font-weight: 800; font-size: 0.96rem; }
-tr.grp .gmeta { color: var(--sub); font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+/* 작업 목록 */
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.tools select, .tools input { min-height: 38px; padding: 6px 10px; background: var(--bg); border: 1px solid var(--line-strong); border-radius: 6px; }
+.tools select { flex: 0 1 auto; min-width: 0; max-width: 240px; }
+.tools input { flex: 1 1 220px; min-width: 0; }
+.count { margin-left: auto; color: var(--sub); font-size: 0.86rem; }
+.list { table-layout: fixed; }
+.list col.c-no { width: 62px; } .list col.c-seat { width: 70px; } .list col.c-st { width: 112px; } .list col.c-made { width: 168px; } .list col.c-g { width: 28%; }
+.ghead { display: grid; grid-template-columns: repeat(var(--n), 1fr); text-align: center; }
+.ghead .now { color: var(--today); font-weight: 800; }
+tr.grp td { padding: 0; border-bottom: 1px solid var(--line-strong); }
+.gbtn { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; width: 100%; min-height: 42px; padding: 14px 10px 8px; background: none; border: 0; text-align: left; cursor: pointer; }
+.gbtn .gname { font-weight: 700; font-size: 0.95rem; }
+.gbtn .gmeta { color: var(--sub); font-size: 0.82rem; }
+.gbtn .gtoggle { margin-left: auto; color: var(--brand); font-size: 0.82rem; }
 tr.item { cursor: pointer; }
 tr.item:hover td { background: var(--sunken); }
-td.seat { white-space: nowrap; }
-td.no { color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-td.task .name { font-weight: 600; }
-td.task .sub { color: var(--faint); font-size: 0.8rem; }
-td.st .made { display: block; color: var(--faint); font-size: 0.78rem; margin-top: 3px; }
-.badge { display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px 1px 6px; border-radius: 5px; font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-.badge::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
-.badge.done { background: var(--done-soft); color: var(--done); } .badge.todo { background: var(--todo-soft); color: var(--todo); }
-.badge.wait { background: var(--wait-soft); color: var(--wait); } .badge.unknown { background: var(--unknown-soft); color: var(--unknown); }
-.track { position: relative; height: 22px; border-radius: 4px; background-color: var(--line-soft); background-image: linear-gradient(to right, var(--surface) 1px, transparent 1px); background-size: calc(100% / var(--n)) 100%; }
-.track .bar { position: absolute; top: 5px; height: 12px; border-radius: 6px; }
-.track .bar.done { background: var(--done); } .track .bar.todo { background: var(--todo); } .track .bar.wait { background: var(--wait); } .track .bar.unknown { background: var(--unknown); }
-.track .now { position: absolute; top: -9px; bottom: -9px; width: 2px; background: var(--today); opacity: 0.55; }
-.when { display: none; color: var(--sub); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-tr.more td { background: var(--sunken); padding: 4px 10px 14px; }
-tr.more dl { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 5px 14px; margin: 0; font-size: 0.87rem; max-width: 90ch; }
-tr.more dt { color: var(--faint); } tr.more dd { margin: 0; }
-.empty { padding: 36px 16px; text-align: center; color: var(--sub); }
-.foot { color: var(--faint); font-size: 0.82rem; margin: 12px 4px 0; max-width: 90ch; }
+td.no { color: var(--faint); white-space: nowrap; }
+td.task .name { font-weight: 500; }
+td.task .sub { color: var(--faint); font-size: 0.78rem; }
+td.made { color: var(--sub); font-size: 0.82rem; }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 4px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.badge.done { background: var(--ok-soft); color: var(--ok); } .badge.todo { background: var(--brand-soft); color: var(--brand); }
+.badge.wait { background: var(--warn-soft); color: var(--warn); } .badge.unknown { background: var(--gray-soft); color: var(--gray); }
+.track { position: relative; height: 20px; background-image: linear-gradient(to right, var(--line) 1px, transparent 1px); background-size: calc(100% / var(--n)) 100%; border-right: 1px solid var(--line); }
+.track .bar { position: absolute; top: 5px; height: 10px; border-radius: 2px; }
+.track .now { position: absolute; top: -8px; bottom: -8px; width: 1px; background: var(--today); }
+.when { display: none; color: var(--sub); font-size: 0.8rem; }
+tr.more td { background: var(--sunken); padding: 6px 10px 14px 72px; }
+tr.more dl { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: 0.86rem; max-width: 96ch; }
+tr.more dt { color: var(--sub); } tr.more dd { margin: 0; }
+.empty { padding: 32px 16px; text-align: center; color: var(--sub); }
+.foot { margin: 20px 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 0.8rem; max-width: 110ch; }
 
-@media (max-width: 900px) {
-  .top { grid-template-columns: 1fr; }
-  col.c-seat { width: 56px; } col.c-st { width: 132px; } col.c-g { width: 26%; }
+@media (max-width: 980px) {
+  .two { grid-template-columns: 1fr; }
+  .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .strip > div:nth-child(4) { border-left: 0; padding-left: 0; } .strip > div:nth-child(n+4) { border-top: 1px solid var(--line); }
+  .list col.c-made { width: 0; } .list td.made, .list th.made { display: none; }
 }
 @media (max-width: 680px) {
-  .wrap { padding-top: 20px; }
-  h1 { font-size: 1.4rem; }
-  .band { padding: 14px 8px 10px; }
-  .wk { padding: 0 2px 6px; }
-  .wk .col { height: 64px; }
-  .wk .name { font-size: 0.8rem; } .wk .name .unit, .wk .tag .t { display: none; } .wk .dates { display: none; } .wk .tag { font-size: 0.68rem; }
-  .filters select { flex: 1 1 150px; }
-  .track { height: 18px; } .track .bar { top: 4px; height: 10px; }
-  .wk .bar b { font-size: 0.8rem; top: -19px; }
-  /* 표를 풀어 작업마다 한 덩어리로 */
-  table, tbody, tr, td { display: block; width: auto; }
-  colgroup, thead { display: none; }
-  tr.item { padding: 10px 12px; border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; }
+  .wrap { padding: 20px 16px 40px; }
+  h1 { font-size: 1.35rem; }
+  .hide-s { display: none; }
+  .list, .list tbody, .list tr, .list td { display: block; width: auto; }
+  .list colgroup, .list thead { display: none; }
+  tr.item { padding: 10px 2px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px 10px; }
   tr.item td { padding: 0; border: 0; }
-  td.no { grid-row: 1; grid-column: 1; } td.task { grid-row: 1; grid-column: 2; }
-  td.seat { grid-row: 2; grid-column: 1; color: var(--sub); font-size: 0.82rem; } td.st { grid-row: 2; grid-column: 2; }
-  td.st .made { display: inline; margin-left: 6px; }
-  td.gantt { grid-row: 3; grid-column: 1 / -1; margin-top: 4px; }
-  .when { display: block; }
-  tr.more td { padding: 4px 12px 14px; }
+  td.no { grid-row: 1; grid-column: 1; } td.task { grid-row: 1; grid-column: 2; } td.st { grid-row: 1; grid-column: 3; }
+  td.seat { grid-row: 2; grid-column: 1; color: var(--sub); font-size: 0.8rem; } .list td.made { display: block; grid-row: 2; grid-column: 2 / -1; }
+  td.gantt { grid-row: 3; grid-column: 1 / -1; margin-top: 6px; }
+  .track { height: 14px; } .track .bar { top: 3px; height: 8px; } .track .now { top: -3px; bottom: -3px; }
+  .when { display: block; margin-top: 2px; }
+  tr.more td { padding: 6px 2px 14px; }
   tr.more dl { grid-template-columns: 1fr; gap: 0; } tr.more dt { margin-top: 6px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .wk, .key, tr.item td { transition: background-color 120ms ease-out; }
+@media print {
+  @page { size: A4 landscape; margin: 11mm 10mm; }
+  body { font-size: 10.5px; }
+  .wrap { max-width: none; padding: 0; }
+  .actions, .tools, .gtoggle { display: none !important; }
+  h1 { font-size: 18px; } .summary { font-size: 11.5px; } .strip dd { font-size: 17px; }
+  th, td { padding: 4px 6px; font-size: 9.5px; }
+  thead { display: table-header-group; }
+  tr, .two > div { break-inside: avoid; }
+  .sec.list-sec { break-before: page; }
+  tr.item, tr.pick { cursor: default; }
+  .gbtn { padding: 8px 6px 4px; min-height: 0; }
+  tr.more td { padding-left: 60px; }
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
+  <header class="head">
     <div>
-      <h1>DSInterview 1단계 WBS</h1>
-      <p class="lead">2026-11-30 기준이고, 1단계는 2027-01-15에 끝냅니다. 보기 전용 화면입니다. 담당자와 진척률은 같은 폴더의 엑셀 파일에 적습니다. 남은 일의 주와 자리는 제안입니다. 이미 만든 것(0번 묶음)은 접어 두었습니다.</p>
+      <div class="kicker">DSInterview 면접 지원 서비스</div>
+      <h1>1단계 개발 WBS</h1>
+      <p class="meta num">기준일 2026-11-30 · 1단계 완료 목표 2027-01-15 · 남은 일의 주와 자리는 제안</p>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" id="expand">모두 펼치기</button>
+      <button type="button" class="btn btn-primary" id="print">인쇄 · PDF로 저장</button>
+    </div>
+  </header>
+
+  <p class="summary" id="summary"></p>
+  <dl class="strip" id="strip"></dl>
+  <div class="stack" id="stack" role="img"></div>
+  <ul class="legend" id="legend"></ul>
+
+  <div class="two">
+    <div>
+      <h2>주별 계획<small class="hide-s">주를 누르면 아래 목록이 그 주의 일로 좁혀집니다</small></h2>
+      <table>
+        <thead><tr><th>주</th><th class="hide-s">기간</th><th>목표</th><th style="width:30%">남은 작업</th></tr></thead>
+        <tbody id="weeks"></tbody>
+      </table>
     </div>
     <div>
-      <div class="prog-num"><b id="pct"></b><span id="pctText"></span></div>
-      <div class="stack" id="stack" role="img"></div>
-      <div class="keys" id="keys"></div>
+      <h2>묶음별 진척</h2>
+      <table>
+        <thead><tr><th>묶음</th><th class="r">작업</th><th class="r">끝남</th><th class="r">남음</th><th class="r hide-s">받아야</th><th style="width:26%">진척</th></tr></thead>
+        <tbody id="groups"></tbody>
+        <tfoot id="gfoot"></tfoot>
+      </table>
     </div>
   </div>
 
-  <section class="band" aria-label="주별 일정">
-    <div class="band-head"><h2>주별로 남은 일</h2><p>막대는 그 주에 걸쳐 있는 남은 작업 수입니다. 주를 누르면 아래 목록이 그 주로 좁혀집니다.</p></div>
-    <div class="rail" id="rail"></div>
-    <p class="theme" id="theme"></p>
+  <section class="sec list-sec">
+    <h2>작업 목록<small id="scope"></small></h2>
+    <div class="tools">
+      <select id="fGroup" aria-label="묶음"></select>
+      <select id="fStatus" aria-label="상태"></select>
+      <select id="fMade" aria-label="여기서 만든 정도"></select>
+      <select id="fSeat" aria-label="자리"></select>
+      <input id="fText" type="search" placeholder="작업 이름, 번호, 질문 번호로 찾기" aria-label="찾기">
+      <button type="button" class="btn" id="reset">조건 지우기</button>
+      <span class="count num" id="count" aria-live="polite"></span>
+    </div>
+    <table class="list">
+      <colgroup><col class="c-no"><col><col class="c-seat"><col class="c-st"><col class="c-made"><col class="c-g"></colgroup>
+      <thead><tr><th>번호</th><th>작업</th><th>자리</th><th>상태</th><th class="made">여기서 만든 정도</th><th><div class="ghead num" id="ghead"></div></th></tr></thead>
+      <tbody id="body"></tbody>
+    </table>
   </section>
-
-  <div class="filters">
-    <select id="fGroup" aria-label="묶음"></select>
-    <select id="fMade" aria-label="여기서 만든 정도"></select>
-    <select id="fSeat" aria-label="자리"></select>
-    <input id="fText" type="search" placeholder="작업 이름, 번호, 질문 번호로 찾기" aria-label="찾기">
-    <button type="button" class="reset" id="reset">모두 보기</button>
-    <span class="count" id="count" aria-live="polite"></span>
-  </div>
-
-  <div class="sheet"><table>
-    <colgroup><col class="c-no"><col><col class="c-seat"><col class="c-st"><col class="c-g"></colgroup>
-    <thead><tr><th>번호</th><th>작업</th><th>자리</th><th>상태</th><th><div class="ghead" id="ghead"></div></th></tr></thead>
-    <tbody id="body"></tbody>
-  </table></div>
-  <p class="foot">작업을 누르면 끝났다는 기준, 먼저 있어야 하는 것, 근거 문서가 펼쳐집니다. 12월 25일과 1월 1일은 휴일이라 8주 차는 12월 24일, 9주 차는 12월 31일에 끝납니다.</p>
+  <p class="foot">작업을 누르면 끝났다는 기준, 먼저 있어야 하는 것, 근거 문서가 펼쳐집니다. 담당자와 진척률은 같은 폴더의 엑셀 파일(20-wbs-2026-11-30.xlsx)에 적습니다. "받아야 시작"은 현업이나 다른 팀의 자료 · 답이 와야 하는 일이고, "사내 기록 없음"은 3 ~ 4주 차에 잡았던 사내 일이라 상태를 먼저 확인해야 하는 일입니다. 12월 25일과 1월 1일은 휴일입니다.</p>
 </div>
 <script id="data" type="application/json">{"weeks": [{"no": 4, "from": "2026-11-23", "to": "2026-11-27", "theme": "11/25 회의, 11/27에 새 목업을 받음"}, {"no": 5, "from": "2026-11-30", "to": "2026-12-04", "theme": "받은 데이터 확인, Whisper 연결, 화상 소리를 받는 방식 정하기"}, {"no": 6, "from": "2026-12-07", "to": "2026-12-11", "theme": "경력 흐름을 받은 데이터와 사내 AI로 끝까지"}, {"no": 7, "from": "2026-12-14", "to": "2026-12-18", "theme": "신입 흐름을 받은 데이터로, AI 결과의 품질, AD SSO"}, {"no": 8, "from": "2026-12-21", "to": "2026-12-24", "theme": "개인정보 암호화(KMS), 부하 확인, 사용 안내. 기능 구현 마감"}, {"no": 9, "from": "2026-12-28", "to": "2026-12-31", "theme": "처음부터 끝까지 다시 확인, 나온 것 고치기"}, {"no": 10, "from": "2027-01-04", "to": "2027-01-08", "theme": "다시 확인과 보안 점검에서 나온 것 고치기"}, {"no": 11, "from": "2027-01-11", "to": "2027-01-15", "theme": "1단계 마무리, 결과 보고, 2 · 3단계로 넘길 것 정리"}], "groups": [{"no": "0", "name": "만든 것(11/27 ~ 11/30, 새 목업 기준. 가짜 AI 로 확인)"}, {"no": "1", "name": "들여가기와 사내 작업과 합치기"}, {"no": "2", "name": "사내 자원에 붙이기"}, {"no": "3", "name": "데이터 받기와 견본을 실제 값으로 바꾸기"}, {"no": "4", "name": "경력 흐름을 받은 데이터와 사내 AI 로"}, {"no": "5", "name": "신입 흐름을 받은 데이터와 사내 AI 로"}, {"no": "6", "name": "권한과 보안"}, {"no": "7", "name": "성능 확인과 사용 안내"}, {"no": "8", "name": "현업과의 회의, 다시 확인, 마무리"}], "items": [{"no": "0.1.1", "g": "0", "mid": "관리자 > 신입", "name": "지원자 정보 파일 8종 올리기(유형을 골라 올린다)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "실제 양식은 3.1.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.2", "g": "0", "mid": "관리자 > 신입", "name": "면접 일정 파일 2종 올리기와 평가위원조 계산", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "실제 양식은 3.1.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.3", "g": "0", "mid": "관리자 > 신입", "name": "지원자 목록과 질문 확인(요약, 지원자마다의 질문 창)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.4", "g": "0", "mid": "관리자 > 신입", "name": "한 명의 질문 다시 만들기(바로)", "done": "백엔드 테스트, 세 서비스를 함께 띄워 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.5", "g": "0", "mid": "관리자 > 신입", "name": "여러 명의 질문 다시 만들기(차례로 또는 시각을 정해, 취소)", "done": "백엔드 테스트", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "세 서비스를 함께 띄운 확인은 1.2.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.6", "g": "0", "mid": "관리자 > 신입", "name": "질문 엑셀 내려받기", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.7", "g": "0", "mid": "관리자 > 신입", "name": "면접 일정 보기(목록 · 카드 · 현황판)", "done": "화면에서 확인", "seat": "", "repo": "frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.1.8", "g": "0", "mid": "관리자 > 신입", "name": "조 고치기(면접위원과 지원자 넣고 빼기, 동시에 고치면 409)", "done": "백엔드 테스트, 세 서비스를 함께 띄워 409 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.2.1", "g": "0", "mid": "관리자 > 경력", "name": "지원자 정보 가져오기(견본 소스)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "실제 연동은 3.2.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.2.2", "g": "0", "mid": "관리자 > 경력", "name": "첨부파일 글자 추출(견본 추출기)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "실제 추출기는 3.2.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.2.3", "g": "0", "mid": "관리자 > 경력", "name": "지원자와 질문 확인, 다시 만들기(가져오면 바로 만든다)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.2.4", "g": "0", "mid": "관리자 > 경력", "name": "면접 일정 보기", "done": "화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.2.5", "g": "0", "mid": "관리자 > 경력", "name": "면접 평가 탭(리포트와 메일 상태)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.3.1", "g": "0", "mid": "면접위원", "name": "신입: 내 조 목록과 조 면접 화면(순번대로 넘기기, 사전 리포트, 질문, 예상 꼬리 질문)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.3.2", "g": "0", "mid": "면접위원", "name": "질문만 따로 띄우는 창(항상 위 창, 일반 창)", "done": "화면에서 확인", "seat": "", "repo": "frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "하나로 정리하는 것은 4.2.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.3.3", "g": "0", "mid": "면접위원", "name": "내 질문 다시 만들기와 처음 질문으로(페르소나를 골라, 내 화면에만)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.3.4", "g": "0", "mid": "면접위원", "name": "경력: 내 면접 목록과 면접 전 화면", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.3.5", "g": "0", "mid": "면접위원", "name": "경력: 면접 방(질문과 꼬리 질문 나무, 받아 적은 대화, 내 메모)", "done": "화면과 코드 검사. 새 화면에서 돌려 보지는 않았다", "seat": "", "repo": "frontend, agent", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "돌려 보는 것은 1.2.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.3.6", "g": "0", "mid": "면접위원", "name": "경력: 면접 후 AI 리포트 화면", "done": "화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.4.1", "g": "0", "mid": "에이전트 관리", "name": "유형과 면접 종류", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "값은 견본이다(3.3.3)", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.4.2", "g": "0", "mid": "에이전트 관리", "name": "질문 유형과 질문 생성 설정", "done": "백엔드 테스트, 세 서비스를 함께 띄워 질문에 반영되는 것 확인", "seat": "", "repo": "backend, agent, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "값은 견본이다(3.3.2)", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.4.3", "g": "0", "mid": "에이전트 관리", "name": "꼬리 질문 추천 설정과 테스트", "done": "백엔드 테스트, Agent 테스트", "seat": "", "repo": "backend, agent, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.4.4", "g": "0", "mid": "에이전트 관리", "name": "리포트 작성 설정(화면과 저장)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "Agent 로 보내는 것은 4.3.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.4.5", "g": "0", "mid": "에이전트 관리", "name": "페르소나 관리", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.5.1", "g": "0", "mid": "시스템 관리", "name": "사용자와 권한(권한의 상태와 만료일)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.5.2", "g": "0", "mid": "시스템 관리", "name": "AI 모델 보기", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "보기만 한다", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.5.3", "g": "0", "mid": "시스템 관리", "name": "시스템 상태(서비스 연결, AI 작업, 저녁 자동 생성)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.5.4", "g": "0", "mid": "시스템 관리", "name": "질문 은행", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend, frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.1", "g": "0", "mid": "서버", "name": "신입 질문의 저녁 자동 생성(21:00 ~ 06:00, 동시에 1개, 면접일이 가까운 것부터)", "done": "백엔드 테스트", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "시간과 동시 수는 5.2.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.2", "g": "0", "mid": "서버", "name": "면접위원은 자기에게 배정된 면접만 조회(남의 면접은 403)", "done": "백엔드 테스트, 세 서비스를 함께 띄워 403 확인", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "범위는 4.2.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.3", "g": "0", "mid": "서버", "name": "면접위원 권한의 만료(마지막 면접일에서 3일 뒤)", "done": "백엔드 테스트", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.4", "g": "0", "mid": "서버", "name": "리포트 메일의 틀(발송 기록, 다시 시도. 꺼 둠)", "done": "백엔드 테스트", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "사내 메일 연결은 2.7.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.5", "g": "0", "mid": "서버", "name": "평가 항목의 처음 값을 파일에서 읽기", "done": "백엔드 테스트, 세 서비스를 함께 띄워 확인", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "실제 값은 3.3.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.6", "g": "0", "mid": "서버", "name": "질문만 다시 만들 때 요약 건너뛰기, 그 지원자의 자료만 보내기", "done": "백엔드 테스트, Agent 테스트", "seat": "", "repo": "backend, agent", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.7", "g": "0", "mid": "서버", "name": "API 문서 화면(Swagger UI. local 에서만 켜진다)", "done": "백엔드 테스트, 화면에서 확인", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.6.8", "g": "0", "mid": "서버", "name": "Oracle 스키마 파일(표 42개)과 ERD", "done": "스키마 검사 테스트. 실제 Oracle 에는 올려 보지 않았다", "seat": "", "repo": "backend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "올리는 것은 2.1.1", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.7.1", "g": "0", "mid": "Agent", "name": "질문 유형과 금지 질문 반영, 모자란 질문 채우기", "done": "Agent 테스트(가짜 모델)", "seat": "", "repo": "agent", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "사내 모델로는 5.1.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.7.2", "g": "0", "mid": "Agent", "name": "대신 쓸 모델(주 모델이 실패하거나 느릴 때)", "done": "Agent 테스트(가짜 모델)", "seat": "", "repo": "agent", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "값 넣기는 2.2.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.7.3", "g": "0", "mid": "Agent", "name": "키 여러 개로 나눠 부르기", "done": "Agent 테스트(가짜 모델)", "seat": "", "repo": "agent", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "값 넣기는 2.2.2", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.8.1", "g": "0", "mid": "공통", "name": "화면의 공통 동작(읽기 실패 화면, 확인 창, 저장하지 않은 변경 묻기)", "done": "코드 검사. 일부 화면은 직접 보지 못했다", "seat": "", "repo": "frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.8.2", "g": "0", "mid": "공통", "name": "서버 없이 여는 목업 파일(HTML 한 파일)", "done": "npm run check 로 다시 만든다", "seat": "", "repo": "frontend", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.8.3", "g": "0", "mid": "공통", "name": "문서: 인수인계, 팀 가이드, 반입 점검표, 라이선스 목록, OpenCode skill", "done": "-", "seat": "", "repo": "문서, 세 레포", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"no": "0.8.4", "g": "0", "mid": "공통", "name": "문서에 적힌 파일이 실제로 있는지 보는 검사", "done": "세 레포의 확인 명령 통과", "seat": "", "repo": "세 레포", "w1": 4, "w2": 5, "basis": "-", "status": "끝남", "need": "", "q": "", "src": "19 3장", "note": "", "made": "만들었음", "prog": 1, "a1": "2026-11-27", "a2": "2026-11-30"}, {"g": "1", "mid": "들여가기", "name": "네 레포(문서 포함)를 사내 Git 에 새 가지로 올리기", "done": "사내 레포에 v2 가지가 있고 기존 가지는 그대로다. 세 레포에 같은 시작 태그가 있다", "seat": "A", "repo": "세 레포 + 문서", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "", "q": "", "src": "19 6장, 08 2장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.1.1"}, {"g": "1", "mid": "들여가기", "name": "사내 미러로 의존성을 설치하고 가짜 설정 그대로 세 서비스 띄우기", "done": "사내 PC 에서 npm ci · gradlew build · pip install 이 되고, 로그인부터 질문 확인까지 화면이 돈다", "seat": "세 명", "repo": "세 레포", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.1.1", "q": "", "src": "08 2장", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "1.1.2"}, {"g": "1", "mid": "들여가기", "name": "OpenCode 에서 AGENTS.md 와 skill 이 읽히는지 확인", "done": "세 레포에서 skill 목록이 나오고, 문서 검사(npm run check · gradlew build · pytest)가 통과한다", "seat": "세 명", "repo": "세 레포", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.1.1", "q": "", "src": "08 2장, 11 8장", "note": "OpenCode 로 실제 작업이 되는지는 이 PC 에서 돌려 보지 못했다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "1.1.3"}, {"g": "1", "mid": "가짜 AI 로 마저 확인", "name": "면접 방을 가짜 AI 로 처음부터 끝까지 돌려 보기", "done": "마이크, 받아 적기, 꼬리 질문, 메모, 면접 뒤 리포트가 새 화면에서 돈다", "seat": "B · C", "repo": "frontend, agent", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.1.2", "q": "", "src": "19 5장, 08", "note": "2026-11-30에 이 PC 에서 가짜 AI 로 봤다(08 의 추가 확인 기록). 사내 PC 에서 다시 본다: 마이크로 말하는 것, 면접 시작 단추, 질문 창은 아직 보지 못했다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "1.2.1"}, {"g": "1", "mid": "가짜 AI 로 마저 확인", "name": "차례로 도는 것 확인(저녁 자동 생성, 모두 다시 만들기)", "done": "세 서비스를 함께 띄운 상태에서 만들 대상이 있을 때 하나씩 접수되는 것을 본다", "seat": "A · B", "repo": "backend, agent", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.1.2", "q": "", "src": "19 5장, 08", "note": "2026-11-30에 이 PC 에서 가짜 AI 로 봤다(08 의 추가 확인 기록). 사내 PC 에서 다시 본다: 저녁 자동 생성이 밤에 스스로 도는 것은 아직 보지 못했다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "1.2.2"}, {"g": "1", "mid": "사내 작업과 합치기", "name": "사내에서 바꾼 파일 목록 뽑기", "done": "반입 시작 태그와 지금을 견준 목록이 있고, 항목마다 옮길 것 · 하나를 고를 것 · 버릴 것으로 나뉘어 있다", "seat": "A", "repo": "세 레포", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.1.1", "q": "", "src": "19 6장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.3.1"}, {"g": "1", "mid": "사내 작업과 합치기", "name": "엑셀 올리기와 매칭: 사내 것과 v2 것 가운데 하나를 고르기", "done": "세 명이 어느 쪽 구조를 쓸지 정했고 까닭이 문서에 있다", "seat": "세 명", "repo": "backend", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.3.1", "q": "54, 55", "src": "19 6장, 17 1장", "note": "같은 문제를 다른 구조로 풀었다. 사내 코드를 보고 정한다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.3.2"}, {"g": "1", "mid": "사내 작업과 합치기", "name": "고른 쪽으로 합치고 사내의 설계 원칙 반영", "done": "합친 가지에서 세 레포의 확인 명령이 통과한다. 진행 중이거나 끝난 면접은 고치지 않는다는 원칙처럼 한쪽에만 있던 규칙이 들어 있다", "seat": "A", "repo": "backend, frontend", "w1": 5, "w2": 6, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.3.2", "q": "", "src": "19 6장, 17 1장", "note": "", "made": "사내에 있음", "prog": 0, "a1": null, "a2": null, "no": "1.3.3"}, {"g": "1", "mid": "사내 작업과 합치기", "name": "사내 DB 와 스키마의 차이 뽑기", "done": "사내 DB 에 이미 있는 표와 schema.sql 을 견준 목록(새 표, 새 칸)이 있다", "seat": "A", "repo": "backend", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "1.3.1", "q": "", "src": "19 6장, backend docs/erd.md", "note": "빈 DB 라면 schema.sql 을 그대로 쓴다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.3.4"}, {"g": "1", "mid": "사내 작업과 합치기", "name": "문서 합치기: 현업 질문 번호, 공통 문서를 둘 곳", "done": "질문 번호가 사내 번호로 맞춰져 있고, API 명세 원본이 어디에 있는지 정해져 있다", "seat": "C", "repo": "문서", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "", "q": "", "src": "19 6장, 로드맵 7장", "note": "사내는 11/25 뒤의 새 질문이 51 ~ 56번, 이 레포는 69번까지다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.3.5"}, {"g": "1", "mid": "정하기", "name": "자리(A · B · C)와 병합 담당 정하기", "done": "세 사람의 자리와 병합 담당 · 대리가 문서에 적혀 있다", "seat": "세 명", "repo": "문서", "w1": 5, "w2": 5, "basis": "로드맵 7장", "status": "사내 기록 없음", "need": "", "q": "", "src": "로드맵 4 · 7장", "note": "3주 차에 정하기로 했던 것이다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.4.1"}, {"g": "1", "mid": "정하기", "name": "남은 일을 로드맵 3장의 주에 다시 넣기", "done": "로드맵 3장의 주별 담당과 끝났다는 기준이 지금 상태에 맞다", "seat": "세 명", "repo": "문서", "w1": 5, "w2": 5, "basis": "로드맵 10장(제안)", "status": "남음", "need": "1.3.2", "q": "", "src": "로드맵 10장", "note": "이 WBS 의 주는 제안이다. 세 명이 정하면 로드맵을 고친다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "1.4.2"}, {"g": "2", "mid": "DB 와 Redis", "name": "Oracle 에 스키마 올리기", "done": "표 42개가 만들어지고, 한글과 긴 글이 저장되고, 시퀀스 권한과 조 고치기의 줄 잠그기가 된다", "seat": "A", "repo": "backend", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "사내 기록 없음", "need": "Oracle 접속 정보", "q": "23", "src": "08 3장, backend docs/database.md", "note": "H2(Oracle 호환 모드)로만 돌렸다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "2.1.1"}, {"g": "2", "mid": "DB 와 Redis", "name": "Redis(Sentinel) 연결", "done": "토큰 저장이 되고, 방 이벤트가 Agent 두 대 사이에 전해진다", "seat": "A", "repo": "backend, agent", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "사내 기록 없음", "need": "Redis 접속 정보", "q": "23", "src": "08 3장", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "2.1.2"}, {"g": "2", "mid": "LLM", "name": "사내 LLM 연결", "done": "주소 · 인증 헤더 · 모델 이름을 넣어 사전 리포트 한 건이 나온다. 한국어와 JSON 형식 출력이 된다", "seat": "B", "repo": "agent", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "사내 기록 없음", "need": "LLM 규격과 키", "q": "19, 20, 21, 38", "src": "08 3장, agent docs/providers.md", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "2.2.1"}, {"g": "2", "mid": "LLM", "name": "LLM 키의 수와 동시 수, 대신 쓸 모델 값 넣기", "done": ".env 에 값이 들어 있고, 주 모델을 막으면 대신 쓸 모델로 넘어갔다가 풀면 돌아온다", "seat": "B", "repo": "agent", "w1": 5, "w2": 6, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "2.2.1, Hub 의 답", "q": "64, 65", "src": "08 3장, agent docs/providers.md", "note": "코드는 있고 값만 넣는다", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "2.2.2"}, {"g": "2", "mid": "LLM", "name": "느림 기준 정하기", "done": "꼬리 질문 · 다듬기 · 화자 판정의 느림 기준을 사내 모델로 재서 정했다", "seat": "B", "repo": "agent", "w1": 6, "w2": 6, "basis": "이번에 넣은 제안", "status": "남음", "need": "2.2.1", "q": "", "src": "08 3장", "note": "지금 값(6초 · 2초 · 2초)은 임시다", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "2.2.3"}, {"g": "2", "mid": "음성", "name": "사내 Whisper 연결", "done": "요청 형식을 맞춰 한 문장이 글로 옮겨진다. 응답에 구간 시각이 있는지 확인했다", "seat": "B", "repo": "agent", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "남음", "need": "Whisper 규격", "q": "19, 38", "src": "08 3장, agent docs/audio-pipeline.md", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "2.3.1"}, {"g": "2", "mid": "음성", "name": "화상 회의의 소리를 받을 수 있는지 확인하고 방식 정하기", "done": "실제 화상 회의에서 지원자의 목소리가 글로 옮겨지거나, 안 될 때의 대안이 정해져 있다", "seat": "B", "repo": "agent, frontend", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "받아야 시작", "need": "면접 환경의 답", "q": "7, 31", "src": "로드맵 3장, 04", "note": "받지 못하면 실시간 받아 적기 없이 갈지 현업과 정한다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "2.3.2"}, {"g": "2", "mid": "보안 설정", "name": "비밀값을 환경변수로 바꾸기, Agent 에 개발용 기본 키 검사 넣기", "done": "사내 개발 서버가 환경변수의 키로 뜬다. Agent 가 개발용 기본 키로는 뜨지 않는다", "seat": "A · B", "repo": "backend, agent", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "사내 기록 없음", "need": "", "q": "", "src": "로드맵 3장 보안 7번", "note": "사내에서 시크릿 관리를 만들었다(17 1장). Agent 의 검사는 이 레포에 없다", "made": "사내에 있음", "prog": 0, "a1": null, "a2": null, "no": "2.4.1"}, {"g": "2", "mid": "보안 설정", "name": "Agent 의 API 문서 화면 끄기", "done": "사내 서버에서 /docs 가 열리지 않는다", "seat": "B", "repo": "agent", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "남음", "need": "", "q": "", "src": "로드맵 3장 보안 8번", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "2.4.2"}, {"g": "2", "mid": "보안 설정", "name": "사내 AI 에 지원자 자료를 보내도 되는지 확인", "done": "이력서 본문과 면접 대화를 보내도 되는지, 그쪽에 남는지 답을 받았다", "seat": "B", "repo": "-", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "받아야 시작", "need": "", "q": "46", "src": "로드맵 3장 보안 10번", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "2.4.3"}, {"g": "2", "mid": "배포", "name": "배포 설정(config 레포), HTTPS, WebSocket", "done": "사내 개발 서버에 세 서비스가 떠 있고 마이크가 HTTPS 에서 된다", "seat": "A", "repo": "세 레포 + config", "w1": 5, "w2": 6, "basis": "로드맵 3장", "status": "사내 기록 없음", "need": "배포 방식", "q": "23, 25", "src": "08 3장, 로드맵 3장 보안 13번", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "2.5.1"}, {"g": "2", "mid": "로그인", "name": "AD SSO: 사내에서 만든 것을 v2 에 얹기", "done": "AD 계정으로 로그인되고 사번 · 이름 · 역할이 들어온다. 면접위원의 조회 제한과 권한 만료가 그대로 된다", "seat": "A · C", "repo": "backend, frontend", "w1": 6, "w2": 7, "basis": "로드맵 3장", "status": "남음", "need": "1.3.3", "q": "22", "src": "19 6장, 각 docs/auth.md", "note": "사내 레포에 구현이 있다", "made": "사내에 있음", "prog": 0, "a1": null, "a2": null, "no": "2.6.1"}, {"g": "2", "mid": "로그인", "name": "임시 로그인의 범위 정하기", "done": "AD SSO 가 붙기 전에 사내 개발 서버에서 임시 로그인을 열지, 열면 어디서만 접속하게 할지 정했다. 붙은 뒤에는 닫혀 있다", "seat": "A", "repo": "backend", "w1": 5, "w2": 7, "basis": "로드맵 3장", "status": "남음", "need": "", "q": "", "src": "로드맵 3장 보안 9번", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "2.6.2"}, {"g": "2", "mid": "메일", "name": "사내 메일 연결", "done": "KnoxMailSender 가 채워져 있고 리포트 메일 한 통이 간다", "seat": "A", "repo": "backend", "w1": 8, "w2": 8, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "Knox 메일의 API 와 키", "q": "49, 59", "src": "backend docs/mail.md", "note": "보내는 틀은 있고 꺼 두었다", "made": "틀만 있음", "prog": 0, "a1": null, "a2": null, "no": "2.7.1"}, {"g": "2", "mid": "암호화", "name": "개인정보 암호화(KMS)", "done": "개인정보가 암호화되어 저장되거나, 암호화 없이 1단계를 끝내는 대안이 정해져 있다", "seat": "A", "repo": "backend", "w1": 8, "w2": 8, "basis": "로드맵 3장", "status": "받아야 시작", "need": "KMS 방식", "q": "24", "src": "로드맵 3장 보안 3번", "note": "7주 차 말까지 방식이 안 나오면 보안 담당과 정한다", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "2.8.1"}, {"g": "3", "mid": "신입 자료", "name": "신입 지원자 엑셀의 실제 양식에 열 이름 맞추기", "done": "받은 샘플 파일 8종이 올라가 화면에 나온다. 블라인드 항목이 저장되지 않는다", "seat": "A", "repo": "backend", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "받아야 시작", "need": "마스킹 샘플 엑셀", "q": "2, 3, 4, 61", "src": "newgrad-columns.yml, backend docs/excel-upload.md", "note": "실제 엑셀을 올려 본 적이 없다", "made": "있음 · 양식 맞추기", "prog": 0, "a1": null, "a2": null, "no": "3.1.1"}, {"g": "3", "mid": "신입 자료", "name": "면접 일정 파일 2종의 실제 양식 확인", "done": "받은 파일로 평가위원조가 계산되고 조 고치기가 된다", "seat": "A", "repo": "backend, frontend", "w1": 5, "w2": 7, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "면접 일정 · 면접위원 파일", "q": "54, 55", "src": "17 2장", "note": "", "made": "있음 · 양식 맞추기", "prog": 0, "a1": null, "a2": null, "no": "3.1.2"}, {"g": "3", "mid": "신입 자료", "name": "면접일이 지난 조를 다시 올릴 때의 규칙 반영", "done": "답에 따라 다시 올리기와 조 고치기가 지난 조를 다루는 방식이 정해져 있다", "seat": "A", "repo": "backend", "w1": 6, "w2": 7, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "현업의 답", "q": "63", "src": "05", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "3.1.3"}, {"g": "3", "mid": "경력 자료", "name": "경력: 채용 시스템에서 지원자 정보 가져오기", "done": "가짜 소스 대신 실제 소스(또는 엑셀)로 지원자와 일정이 들어온다", "seat": "A", "repo": "backend", "w1": 5, "w2": 6, "basis": "로드맵 3장", "status": "받아야 시작", "need": "읽기 전용 DB 테이블 또는 파일", "q": "6, 36", "src": "backend AGENTS.md 4장(ExperiencedSource)", "note": "오지 않으면 엑셀로 올리는 길을 정한다", "made": "틀만 있음", "prog": 0, "a1": null, "a2": null, "no": "3.2.1"}, {"g": "3", "mid": "경력 자료", "name": "경력: 첨부파일 글자 추출기", "done": "가짜 추출기 대신 실제 추출기로 이력서의 글이 나온다", "seat": "B", "repo": "backend, agent", "w1": 6, "w2": 7, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "이력서 형식, 사내 OCR", "q": "56, 58, 사내 59", "src": "17 3장", "note": "", "made": "틀만 있음", "prog": 0, "a1": null, "a2": null, "no": "3.2.2"}, {"g": "3", "mid": "경력 자료", "name": "JD 또는 부서 정보 받기", "done": "JD 가 없는 경우가 얼마나 되는지 알고, 없을 때의 질문 생성이 정해져 있다", "seat": "A", "repo": "backend", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "받아야 시작", "need": "JD 또는 부서 정보", "q": "35", "src": "로드맵 3장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "3.2.3"}, {"g": "3", "mid": "견본을 실제 값으로", "name": "평가 항목을 실제 값으로", "done": "eval-criteria.yml 이 현업의 항목이고 EVAL_CRITERIA_LOCATION 으로 읽힌다", "seat": "A", "repo": "backend", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "실제 평가 항목", "q": "68", "src": "08 3장", "note": "표가 비어 있을 때 한 번만 들어가므로 처음 띄우기 전에 한다", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "3.3.1"}, {"g": "3", "mid": "견본을 실제 값으로", "name": "질문 유형과 우선순위를 사내 정리본으로", "done": "에이전트 관리의 질문 유형 · 질문 예시 · 우선순위가 사내 정리본과 같다", "seat": "B", "repo": "backend, agent", "w1": 5, "w2": 7, "basis": "이번에 넣은 제안", "status": "남음", "need": "", "q": "", "src": "08 3장 9번", "note": "사내에 정리되어 있다. 외부 레포에는 옮겨 적지 않는다", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "3.3.2"}, {"g": "3", "mid": "견본을 실제 값으로", "name": "페르소나, 유형과 면접 종류의 견본 바꾸기", "done": "에이전트 관리와 페르소나 화면의 값이 실제 값이다", "seat": "B · C", "repo": "backend", "w1": 6, "w2": 7, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "현업의 확인", "q": "43, 52", "src": "19 4장", "note": "", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "3.3.3"}, {"g": "3", "mid": "기준 반영", "name": "블라인드와 금지 질문 기준 반영", "done": "무엇을 가리는지가 설정에 들어 있고 검수 스크립트가 통과한다", "seat": "A · B", "repo": "backend, agent", "w1": 6, "w2": 7, "basis": "로드맵 3장", "status": "받아야 시작", "need": "현업의 기준", "q": "57", "src": "agent docs/blind-rules.md", "note": "", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "3.4.1"}, {"g": "3", "mid": "기준 반영", "name": "직군 용어집으로 음성 인식 보정", "done": "받은 용어가 음성 인식 결과에 적용된다", "seat": "B", "repo": "agent", "w1": 7, "w2": 7, "basis": "로드맵 3장", "status": "받아야 시작", "need": "직군 용어집", "q": "40", "src": "로드맵 3장", "note": "", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "3.4.2"}, {"g": "4", "mid": "흐름 확인", "name": "경력 면접 한 건을 면접 전 · 중 · 후 끝까지", "done": "받은 데이터와 사내 AI 로 사전 리포트, 면접 방, AI 리포트까지 한 건이 돈다", "seat": "세 명", "repo": "세 레포", "w1": 6, "w2": 6, "basis": "로드맵 3장", "status": "남음", "need": "2.2.1, 2.3.1, 3.2.1", "q": "", "src": "로드맵 3장", "note": "6주 차의 끝났다는 기준이다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "4.1.1"}, {"g": "4", "mid": "흐름 확인", "name": "받아 적기와 꼬리 질문의 품질, 화자 구분 판단", "done": "화자 구분을 지금 방식으로 갈지 정했다. 꼬리 질문이 뜨기까지의 시간을 쟀다", "seat": "B", "repo": "agent", "w1": 6, "w2": 6, "basis": "로드맵 3장", "status": "받아야 시작", "need": "4.1.1, 합격선의 답", "q": "26", "src": "08 3장, 04", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "4.1.2"}, {"g": "4", "mid": "흐름 확인", "name": "면접 방을 실제 Agent 에 붙여 확인", "done": "질문 나무, 말로 물은 질문 표시, 꼬리 질문 채택이 실제 Agent 에서 된다", "seat": "C", "repo": "frontend", "w1": 6, "w2": 6, "basis": "로드맵 3장", "status": "남음", "need": "4.1.1", "q": "", "src": "frontend docs/realtime-room.md", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "4.1.3"}, {"g": "4", "mid": "현업의 답 반영", "name": "질문 창을 한 방식으로 정리", "done": "현업이 고른 방식 하나만 남아 있다", "seat": "C", "repo": "frontend", "w1": 6, "w2": 6, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "현업의 선택", "q": "60, 31", "src": "19 4장", "note": "지금은 두 방식을 모두 넣어 고르게 했다", "made": "있음 · 정리", "prog": 0, "a1": null, "a2": null, "no": "4.2.1"}, {"g": "4", "mid": "현업의 답 반영", "name": "면접위원이 볼 수 있는 범위 반영", "done": "앞 차수의 리포트를 어디까지 보여 줄지가 답대로 되어 있다", "seat": "C", "repo": "backend, frontend", "w1": 6, "w2": 7, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "현업의 답", "q": "67", "src": "backend interview/InterviewAccess", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "4.2.2"}, {"g": "4", "mid": "현업의 답 반영", "name": "면접위원이 일정과 상태를 바꿔도 되는지 반영", "done": "답에 따라 면접위원의 일정 · 상태 바꾸기가 열려 있거나 닫혀 있다", "seat": "A", "repo": "backend", "w1": 6, "w2": 7, "basis": "이번에 넣은 제안", "status": "받아야 시작", "need": "현업의 답", "q": "62", "src": "05", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "4.2.3"}, {"g": "4", "mid": "현업의 답 반영", "name": "리포트 메일을 보내는 때 반영", "done": "답에 따라 면접이 끝난 뒤 정한 때에 메일이 나간다", "seat": "A", "repo": "backend", "w1": 8, "w2": 8, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "2.7.1, 현업의 답", "q": "59", "src": "backend docs/mail.md", "note": "", "made": "틀만 있음", "prog": 0, "a1": null, "a2": null, "no": "4.2.4"}, {"g": "4", "mid": "기능 더하기", "name": "리포트 작성 설정을 Agent 로 보내기", "done": "에이전트 관리의 리포트 작성 설정이 리포트에 반영된다", "seat": "B", "repo": "backend, agent", "w1": 7, "w2": 7, "basis": "이번에 넣은 제안", "status": "남음", "need": "", "q": "", "src": "09 할 목록", "note": "할 목록에 있는 것이다. 넣을지는 그 주 월요일에 정한다", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "4.3.1"}, {"g": "5", "mid": "흐름 확인", "name": "신입의 질문과 예상 꼬리 질문이 받은 데이터로 나오는지", "done": "받은 파일의 지원자에게 면접 종류마다 사전 리포트와 질문이 나온다", "seat": "세 명", "repo": "세 레포", "w1": 7, "w2": 7, "basis": "로드맵 3장", "status": "남음", "need": "2.2.1, 3.1.1, 3.1.2", "q": "", "src": "로드맵 3장", "note": "7주 차의 끝났다는 기준이다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "5.1.1"}, {"g": "5", "mid": "설정", "name": "저녁 자동 생성의 시간과 동시 수 정하기", "done": "시간(지금 21:00 ~ 06:00)과 동시 수(지금 1)가 답과 호출 제한에 맞게 들어 있다", "seat": "A · B", "repo": "backend", "w1": 7, "w2": 7, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "2.2.2, 현업과 Hub 의 답", "q": "66, 64", "src": "backend docs/architecture.md 5장", "note": "", "made": "코드 있음 · 값만 넣기", "prog": 0, "a1": null, "a2": null, "no": "5.2.1"}, {"g": "5", "mid": "흐름 확인", "name": "질문의 품질 맞추기", "done": "질문 유형이 설정한 이름 그대로 반영되고 금지 질문이 나오지 않는다", "seat": "B", "repo": "agent", "w1": 7, "w2": 7, "basis": "로드맵 3장", "status": "남음", "need": "5.1.1, 3.3.2", "q": "", "src": "08 3장", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "5.1.2"}, {"g": "5", "mid": "흐름 확인", "name": "실제 규모로 올리기 확인", "done": "지원자 수백 명의 파일이 올라가고 목록과 조 고치기가 쓸 만한 속도로 돈다", "seat": "A", "repo": "backend, frontend", "w1": 7, "w2": 7, "basis": "로드맵 3장", "status": "받아야 시작", "need": "3.1.1, 3.1.2", "q": "5", "src": "로드맵 3장", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "5.1.3"}, {"g": "5", "mid": "화면", "name": "면접일이 지난 조에서 \"면접 진행\" 막기", "done": "PAST_OPEN 이 false 이고 지난 조는 보기만 된다", "seat": "C", "repo": "frontend", "w1": 7, "w2": 7, "basis": "이번에 넣은 제안", "status": "남음", "need": "", "q": "", "src": "19 4장", "note": "임시로 열어 둔 것이다. 막기로 정했다", "made": "있음 · 정리", "prog": 0, "a1": null, "a2": null, "no": "5.3.1"}, {"g": "5", "mid": "화면", "name": "조 면접 화면 다듬기", "done": "받은 데이터로 본 뒤 나온 것을 고쳤다", "seat": "C", "repo": "frontend", "w1": 7, "w2": 7, "basis": "로드맵 3장", "status": "남음", "need": "5.1.1", "q": "", "src": "로드맵 3장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "5.3.2"}, {"g": "6", "mid": "사업부 · 총괄 권한", "name": "사업부 · 총괄 권한 설계", "done": "권한의 층과 누가 무엇을 보는지가 문서에 있다", "seat": "A", "repo": "backend", "w1": 5, "w2": 5, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "권한의 층과 관리자 명단", "q": "50", "src": "로드맵 10장, 01 7장 D10", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "6.1.1"}, {"g": "6", "mid": "사업부 · 총괄 권한", "name": "사업부 · 총괄 권한 만들기", "done": "경력은 자기 사업부의 지원자만 보이고 총괄은 모두 본다", "seat": "A", "repo": "backend, frontend", "w1": 7, "w2": 8, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "6.1.1, 2.6.1", "q": "50", "src": "로드맵 10장", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "6.1.2"}, {"g": "6", "mid": "평가 코드 정리", "name": "평가 코드를 어디까지 지울지 정하고 정리", "done": "답에 따라 백엔드의 평가 · 집계 코드가 지워졌거나 남기는 까닭이 문서에 있다", "seat": "C", "repo": "backend", "w1": 5, "w2": 6, "basis": "로드맵 10장(제안)", "status": "받아야 시작", "need": "현업의 답", "q": "51", "src": "로드맵 10장", "note": "화면에는 평가 입력이 없다", "made": "있음 · 정리", "prog": 0, "a1": null, "a2": null, "no": "6.2.1"}, {"g": "6", "mid": "보안 확인", "name": "녹음 동의를 누가 받는지 답 받기", "done": "화면에서 확인해야 하는지가 정해져 있다", "seat": "C", "repo": "-", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "받아야 시작", "need": "", "q": "41", "src": "로드맵 3장 보안 12번", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "6.3.1"}, {"g": "6", "mid": "보안 확인", "name": "사내 보안성 검토를 받아야 하는지 묻기", "done": "받아야 하는지와 걸리는 기간을 안다", "seat": "C", "repo": "-", "w1": 5, "w2": 5, "basis": "로드맵 7장", "status": "받아야 시작", "need": "", "q": "45", "src": "로드맵 7 · 9장", "note": "4주 차까지 묻기로 했던 것이다. 오픈 날짜에 영향을 준다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "6.3.2"}, {"g": "6", "mid": "보안 확인", "name": "세 레포의 로그 점검", "done": "이력서 · 대화 · 요청 본문이 로그에 남지 않는다. 사내 AI 의 오류 응답에 본문이 섞이지 않는다", "seat": "세 명", "repo": "세 레포", "w1": 6, "w2": 6, "basis": "로드맵 3장", "status": "남음", "need": "2.2.1", "q": "", "src": "로드맵 3장 보안 11번", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "6.3.3"}, {"g": "6", "mid": "보안 확인", "name": "운영 전 보안 점검", "done": "비밀값이 모두 환경변수다. 개발용 로그인이 운영 프로파일에서 닫혀 있다. Agent 의 내부 API 는 백엔드만 부른다", "seat": "세 명", "repo": "세 레포", "w1": 10, "w2": 10, "basis": "로드맵 3장", "status": "남음", "need": "2.4.1, 2.6.1", "q": "", "src": "08 3장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "6.3.4"}, {"g": "7", "mid": "성능", "name": "부하 확인에서 무엇을 잴지 정하기", "done": "재는 값과 통과 기준이 정해져 있다", "seat": "세 명", "repo": "-", "w1": 7, "w2": 7, "basis": "로드맵 7장", "status": "받아야 시작", "need": "현업과의 합의", "q": "", "src": "로드맵 7장, 15", "note": "예전 기준(동시 20개 방)은 신입 실시간 면접을 전제로 한 숫자다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "7.1.1"}, {"g": "7", "mid": "성능", "name": "사내 모델로 시간 재기", "done": "확정된 글이 뜨기까지, 꼬리 질문이 뜨기까지의 시간을 쟀다", "seat": "B", "repo": "agent", "w1": 8, "w2": 8, "basis": "로드맵 3장", "status": "남음", "need": "2.2.1, 2.3.1", "q": "", "src": "08 3장", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "7.1.2"}, {"g": "7", "mid": "성능", "name": "부하 확인", "done": "7.1 에서 정한 기준을 통과했다", "seat": "B", "repo": "agent, backend", "w1": 8, "w2": 8, "basis": "로드맵 3장", "status": "남음", "need": "7.1.1", "q": "", "src": "agent scripts/load_test.py", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "7.1.3"}, {"g": "7", "mid": "안정성", "name": "LLM · 음성 인식이 멈췄을 때의 동작 확인", "done": "주 모델이 멈추면 대신 쓸 모델로 넘어가고, 음성 인식이 멈추면 화면에 알린다", "seat": "B", "repo": "agent, frontend", "w1": 8, "w2": 8, "basis": "로드맵 3장", "status": "남음", "need": "2.2.2", "q": "", "src": "로드맵 3장", "note": "", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "7.2.1"}, {"g": "7", "mid": "안정성", "name": "서버 두 대로 띄워 보기", "done": "두 대에서 방 이벤트가 전해지고, 저녁 자동 생성과 예약의 동시 수가 뜻대로 된다", "seat": "A", "repo": "backend, agent", "w1": 8, "w2": 8, "basis": "이번에 넣은 제안", "status": "남음", "need": "2.1.2, 2.5.1", "q": "", "src": "19 5장", "note": "동시 수는 서버마다 따로 센다. 두 대를 띄워 본 적이 없다", "made": "코드 있음 · 실제 것으로 확인", "prog": 0, "a1": null, "a2": null, "no": "7.2.2"}, {"g": "7", "mid": "사용 안내", "name": "면접위원과 채용 담당자의 사용 안내", "done": "화면마다 하는 일을 적은 안내가 있다", "seat": "C", "repo": "문서", "w1": 8, "w2": 8, "basis": "로드맵 3장", "status": "남음", "need": "", "q": "", "src": "로드맵 3장", "note": "", "made": "없음", "prog": 0, "a1": null, "a2": null, "no": "7.3.1"}, {"g": "7", "mid": "마감", "name": "남은 기능 정리(기능 구현 마감)", "done": "12/24 에 남은 기능은 1단계에서 빼 할 목록에 적었다", "seat": "세 명", "repo": "문서", "w1": 8, "w2": 8, "basis": "로드맵 6장", "status": "남음", "need": "", "q": "", "src": "로드맵 6장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "7.4.1"}, {"g": "8", "mid": "현업", "name": "12/2 회의에서 물을 것 묻기", "done": "질문 59 ~ 69번 가운데 다음 회의에서 묻기로 한 것의 답을 받았거나 언제 주는지 안다", "seat": "C", "repo": "-", "w1": 5, "w2": 5, "basis": "이번에 넣은 제안", "status": "남음", "need": "", "q": "59 ~ 63, 66 ~ 69", "src": "05", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.1.1"}, {"g": "8", "mid": "현업", "name": "4월까지의 범위와 그 뒤의 범위를 나눠 현업에 보내기", "done": "1단계에 넣는 것과 넘기는 것을 적은 자료를 보냈다", "seat": "C", "repo": "문서", "w1": 5, "w2": 5, "basis": "로드맵 10장(제안)", "status": "남음", "need": "1.4.2", "q": "37", "src": "로드맵 10장", "note": "11/25 회의에서 나온 할 일이다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.1.2"}, {"g": "8", "mid": "현업", "name": "받아야 하는 자료를 다시 요청하고 받은 날 적기", "done": "로드맵 3장의 \"받아야 하는 자료\" 표에 받은 날이 적혀 있다. 오지 않은 것은 언제 오는지 안다", "seat": "C", "repo": "문서", "w1": 5, "w2": 5, "basis": "로드맵 3장", "status": "남음", "need": "", "q": "", "src": "로드맵 3장", "note": "12/18 뒤는 연말이라 현업의 답을 받기 어렵다", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.1.3"}, {"g": "8", "mid": "매주", "name": "매주: 화요일에 main 으로 올리고 태그, 수요일 회의에서 시연", "done": "그 주의 태그가 세 레포에 있고 회의에서 나온 의견이 할 목록에 있다", "seat": "병합 담당, C", "repo": "세 레포", "w1": 5, "w2": 11, "basis": "로드맵 5장", "status": "남음", "need": "", "q": "", "src": "로드맵 5장, 06", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.2.1"}, {"g": "8", "mid": "다시 확인", "name": "처음부터 끝까지 다시 확인", "done": "받은 데이터와 사내 AI 로 신입과 경력의 흐름을 다시 돌렸고 막히는 문제가 남아 있지 않다", "seat": "세 명", "repo": "세 레포", "w1": 9, "w2": 9, "basis": "로드맵 3장", "status": "남음", "need": "4.1.1, 5.1.1", "q": "", "src": "로드맵 3장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.3.1"}, {"g": "8", "mid": "다시 확인", "name": "다시 확인과 보안 점검에서 나온 것 고치기", "done": "나온 것을 고쳤거나 할 목록으로 넘겼다", "seat": "세 명", "repo": "세 레포", "w1": 10, "w2": 10, "basis": "로드맵 3장", "status": "남음", "need": "8.3.1, 6.3.4", "q": "", "src": "로드맵 3장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.3.2"}, {"g": "8", "mid": "보고", "name": "1단계 결과 보고", "done": "1/13 회의에서 결과를 보고했다", "seat": "세 명", "repo": "문서", "w1": 11, "w2": 11, "basis": "로드맵 3장", "status": "남음", "need": "8.3.2", "q": "", "src": "로드맵 3장", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.4.1"}, {"g": "8", "mid": "보고", "name": "2단계의 주별 일정과 넘길 것 정리", "done": "2단계의 주별 일정과 넘길 것이 문서에 있다", "seat": "세 명", "repo": "문서", "w1": 11, "w2": 11, "basis": "로드맵 3장", "status": "남음", "need": "8.4.1", "q": "", "src": "로드맵 9장, 09", "note": "", "made": "해당 없음", "prog": 0, "a1": null, "a2": null, "no": "8.4.2"}], "statusMeaning": [["끝남", "끝났다는 기준을 채웠다(0번 묶음은 가짜 AI 로 확인한 것이다)"], ["하는 중", "시작했다"], ["남음", "아직 하지 않았다. 바로 시작할 수 있다"], ["받아야 시작", "현업이나 다른 팀의 자료 · 답이 와야 시작하거나 끝낼 수 있다"], ["사내 기록 없음", "로드맵에서 3 ~ 4주 차에 잡았던 사내 일이다. 어디까지 됐는지 이 레포에 기록이 없다. 사내에서 상태를 고친다"]], "madeMeaning": [["만들었음", "이 레포에 만들어져 있고 가짜 AI 로 확인했다"], ["코드 있음 · 값만 넣기", "코드는 있다. 사내에서 설정값이나 파일만 넣으면 된다"], ["코드 있음 · 실제 것으로 확인", "코드는 있고 가짜 AI 로는 돈다. 사내 자원이나 받은 데이터로 다시 본다"], ["틀만 있음", "보내는 틀이나 가짜 구현만 있다. 실제 구현으로 바꿔야 한다"], ["있음 · 양식 맞추기", "올리기는 된다. 실제 양식에 열 이름을 맞춘다"], ["있음 · 정리", "넣어 둔 것을 줄이거나 지운다"], ["사내에 있음", "이 레포가 아니라 사내 레포에 구현이 있다. 합친다"], ["없음", "새로 만들어야 한다"], ["해당 없음", "코드가 아닌 일이다(정하기, 묻기, 문서, 회의, 올리기)"]], "milestones": [{"week": 7, "date": "12.18", "text": "현업 확인 마감"}, {"week": 8, "date": "12.24", "text": "기능 구현 마감"}, {"week": 11, "date": "01.15", "text": "1단계 완료"}]}</script>
 <script>
@@ -191,6 +205,7 @@ const $ = (id) => document.getElementById(id)
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const md = (s) => s.slice(5).replace('-', '.')
 const ST = { '끝남': 'done', '남음': 'todo', '받아야 시작': 'wait', '사내 기록 없음': 'unknown', '하는 중': 'todo' }
+const ORDER = ['끝남', '남음', '받아야 시작', '사내 기록 없음']
 const N = D.weeks.length
 const W0 = D.weeks[0].no
 document.documentElement.style.setProperty('--n', N)
@@ -201,39 +216,54 @@ const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '
 // 오늘이 든 주(주말이면 다음 주). 일정 밖이면 0
 const nowWeek = (D.weeks.find((w) => ymd <= w.to && ymd >= D.weeks[0].from) || {}).no || 0
 const load = (no) => left.filter((t) => t.w1 <= no && no <= t.w2).length
+const count = (list, st) => list.filter((t) => t.status === st).length
+const pctOf = (list) => list.length ? Math.round(100 * list.reduce((a, t) => a + t.prog, 0) / list.length) : 0
 
-function progress() {
-  const order = ['끝남', '남음', '받아야 시작', '사내 기록 없음']
-  const n = Object.fromEntries(order.map((s) => [s, D.items.filter((t) => t.status === s).length]))
-  const pct = Math.round(100 * D.items.reduce((a, t) => a + t.prog, 0) / D.items.length)
-  $('pct').textContent = pct + '%'
-  $('pctText').textContent = `${D.items.length}건 가운데 ${n['끝남']}건 끝남`
-  $('stack').setAttribute('aria-label', order.map((s) => `${s} ${n[s]}건`).join(', '))
-  $('stack').innerHTML = order.map((s) => `<i class="c-${ST[s]}" style="flex:${n[s]}"></i>`).join('')
-  $('keys').innerHTML = order.map((s) => `<button type="button" class="key" data-s="${s}" aria-pressed="${state.status === s}"><i class="c-${ST[s]}"></i>${s} <b>${n[s]}</b></button>`).join('')
+function overview() {
+  const n = Object.fromEntries(ORDER.map((s) => [s, count(D.items, s)]))
+  const pct = pctOf(D.items)
+  const next = D.milestones.find((m) => !nowWeek || m.week >= nowWeek)
+  $('summary').innerHTML = `전체 <b>${D.items.length}건</b> 가운데 <b>${n['끝남']}건</b>을 끝냈고(진척률 ${pct}%), 남은 <b>${left.length}건</b> 가운데 <b>${n['받아야 시작']}건</b>은 현업이나 다른 팀의 자료 · 답을 받아야 시작할 수 있습니다.`
+    + (nowWeek ? ` 이번 주(${nowWeek}주 차)에 걸쳐 있는 일은 <b>${load(nowWeek)}건</b>입니다.` : '')
+    + (next ? ` 다음 마감은 ${next.date} ${esc(next.text)}입니다.` : '')
+  const cells = [['전체 작업', D.items.length, '건'], ['끝남', n['끝남'], '건'], ['남음', n['남음'], '건'], ['받아야 시작', n['받아야 시작'], '건'], ['사내 기록 없음', n['사내 기록 없음'], '건'], ['진척률', pct, '%']]
+  $('strip').innerHTML = cells.map(([k, v, u]) => `<div><dt>${k}</dt><dd class="num">${v}<small>${u}</small></dd></div>`).join('')
+  $('stack').setAttribute('aria-label', ORDER.map((s) => `${s} ${n[s]}건`).join(', '))
+  $('stack').innerHTML = ORDER.map((s) => `<i class="b-${ST[s]}" style="flex:${n[s]}" title="${s} ${n[s]}건"></i>`).join('')
+  $('legend').innerHTML = ORDER.map((s) => `<li><i class="b-${ST[s]}"></i>${s} ${n[s]}건</li>`).join('')
 }
-function rail() {
+function weeks() {
   const max = Math.max(...D.weeks.map((w) => load(w.no)), 1)
-  $('rail').innerHTML = D.weeks.map((w) => {
+  $('weeks').innerHTML = D.weeks.map((w) => {
     const n = load(w.no)
-    const past = nowWeek && w.no < nowWeek
-    const flags = D.milestones.filter((m) => m.week === w.no).map((m) => `<span class="tag flag">${m.date}<span class="t"> ${esc(m.text)}</span></span>`).join('')
-    return `<button type="button" class="wk${w.no === nowWeek ? ' now' : ''}${past ? ' past' : ''}" data-w="${w.no}" aria-pressed="${state.week === w.no}" aria-label="${w.no}주 차, 남은 작업 ${n}건">
-      <span class="col"><span class="bar${n ? '' : ' none'}" style="height:${n ? Math.max(8, Math.round(70 * n / max)) : 3}px"><b>${n || ''}</b></span></span>
-      <span class="name">${w.no}주<span class="unit"> 차</span></span><span class="dates">${md(w.from)} ~ ${md(w.to)}</span>
-      ${w.no === nowWeek ? '<span class="tag today">이번 주</span>' : ''}${flags}</button>`
+    const due = D.milestones.filter((m) => m.week === w.no).map((m) => `<span class="tag due">${m.date} ${esc(m.text)}</span>`).join(' ')
+    return `<tr class="pick" tabindex="0" role="button" data-w="${w.no}" aria-pressed="${state.week === w.no}">
+      <td class="num" style="white-space:nowrap"><b>${w.no}주 차</b> ${w.no === nowWeek ? '<span class="tag now">이번 주</span>' : ''}</td>
+      <td class="dates num hide-s">${md(w.from)} ~ ${md(w.to)}</td>
+      <td>${esc(w.theme)}${due ? ' ' + due : ''}</td>
+      <td><div class="mini"><div class="bar"><i class="b-todo" style="width:${Math.round(100 * n / max)}%"></i></div><b class="num">${n}건</b></div></td></tr>`
   }).join('')
-  const w = D.weeks.find((x) => x.no === (state.week || nowWeek || W0 + 1))
-  const marks = D.milestones.filter((m) => m.week === w.no).map((m) => `${m.date} ${m.text}`).join(', ')
-  $('theme').innerHTML = `<b>${w.no}주 차${!state.week && nowWeek === w.no ? '(이번 주)' : ''}의 목표</b> ${esc(w.theme)}` + (marks ? `<br><b>마감</b> ${esc(marks)}` : '')
+}
+function groups() {
+  let rows = ''
+  for (const g of D.groups) {
+    const all = D.items.filter((t) => t.g === g.no)
+    const p = pctOf(all)
+    rows += `<tr class="pick" tabindex="0" role="button" data-g="${g.no}" aria-pressed="${state.group === g.no}"><td>${g.no}. ${esc(g.name.replace(/\(.*$/, ''))}</td><td class="r num">${all.length}</td><td class="r num">${count(all, '끝남')}</td><td class="r num">${count(all, '남음')}</td><td class="r num hide-s">${count(all, '받아야 시작') + count(all, '사내 기록 없음')}</td>
+      <td><div class="mini"><div class="bar"><i class="b-done" style="width:${p}%"></i></div><b class="num">${p}%</b></div></td></tr>`
+  }
+  $('groups').innerHTML = rows
+  const a = D.items
+  $('gfoot').innerHTML = `<tr><td>모두</td><td class="r num">${a.length}</td><td class="r num">${count(a, '끝남')}</td><td class="r num">${count(a, '남음')}</td><td class="r num hide-s">${count(a, '받아야 시작') + count(a, '사내 기록 없음')}</td><td><div class="mini"><div class="bar"><i class="b-done" style="width:${pctOf(a)}%"></i></div><b class="num">${pctOf(a)}%</b></div></td></tr>`
 }
 function options() {
   const uniq = (k) => [...new Set(D.items.map((t) => t[k]).filter(Boolean))]
   const fill = (id, label, values, names) => { $(id).innerHTML = `<option value="">${label}</option>` + values.map((v, i) => `<option value="${esc(v)}">${esc(names ? names[i] : v)}</option>`).join('') }
-  fill('fGroup', '모든 묶음', D.groups.map((g) => g.no), D.groups.map((g) => `${g.no}. ${g.name}`))
-  fill('fMade', '여기서 만든 정도: 모두', uniq('made'))
+  fill('fGroup', '모든 묶음', D.groups.map((g) => g.no), D.groups.map((g) => `${g.no}. ${g.name.replace(/\(.*$/, '')}`))
+  fill('fStatus', '모든 상태', ORDER)
+  fill('fMade', '만든 정도: 모두', uniq('made'))
   fill('fSeat', '모든 자리', uniq('seat'))
-  $('ghead').innerHTML = D.weeks.map((w) => `<span class="${w.no === nowWeek ? 'now' : ''}" title="${w.from} ~ ${w.to}">${w.no}</span>`).join('')
+  $('ghead').innerHTML = D.weeks.map((w) => `<span class="${w.no === nowWeek ? 'now' : ''}" title="${w.from} ~ ${w.to}">${w.no}주</span>`).join('')
 }
 function match(t) {
   if (state.group && t.g !== state.group) return false
@@ -256,41 +286,63 @@ function body() {
     const items = all.filter(match)
     if (!items.length) continue
     shown += items.length
-    const done = all.filter((t) => t.status === '끝남').length
+    const done = count(all, '끝남')
     const shut = state.closed.has(g.no)
-    html += `<tr class="grp"><td colspan="5"><button type="button" class="gbtn" data-g="${g.no}" aria-expanded="${!shut}"><span class="gname">${g.no}. ${esc(g.name)}</span><span class="gmeta">${items.length === all.length ? `${all.length}건` : `${all.length}건 가운데 ${items.length}건`}${done ? `, 끝남 ${done}건` : ''}</span><span class="gtoggle">${shut ? '펼치기' : '접기'}</span></button></td></tr>`
+    const meta = (items.length === all.length ? `${all.length}건` : `${all.length}건 가운데 ${items.length}건`) + (done ? ` · 끝남 ${done}건` : '')
+    html += `<tr class="grp"><td colspan="6"><button type="button" class="gbtn" data-g="${g.no}" aria-expanded="${!shut}"><span class="gname">${g.no}. ${esc(g.name)}</span><span class="gmeta num">${meta}</span><span class="gtoggle">${shut ? '펼치기' : '접기'}</span></button></td></tr>`
     for (const t of shut ? [] : items) {
       const open = state.open.has(t.no)
       const cls = ST[t.status] || 'unknown'
       const when = t.w1 === t.w2 ? `${t.w1}주 차` : `${t.w1} ~ ${t.w2}주 차`
       html += `<tr class="item" tabindex="0" data-no="${t.no}" aria-expanded="${open}">
-        <td class="no">${t.no}</td>
+        <td class="no num">${t.no}</td>
         <td class="task"><div class="name">${esc(t.name)}</div><div class="sub">${esc(t.mid)}</div></td>
         <td class="seat">${esc(t.seat)}</td>
-        <td class="st"><span class="badge ${cls}">${esc(t.status)}</span><span class="made">${esc(t.made)}</span></td>
-        <td class="gantt"><div class="track" title="${when}"><span class="bar ${cls}" style="left:calc(${100 * (t.w1 - W0) / N}% + 3px);width:calc(${100 * (t.w2 - t.w1 + 1) / N}% - 6px)"></span>${nowLine}</div><div class="when">${when}</div></td></tr>`
+        <td class="st"><span class="badge ${cls}">${esc(t.status)}</span></td>
+        <td class="made">${esc(t.made)}</td>
+        <td class="gantt"><div class="track" title="${when}, ${t.status}"><span class="bar b-${cls}" style="left:calc(${100 * (t.w1 - W0) / N}% + 2px);width:calc(${100 * (t.w2 - t.w1 + 1) / N}% - 3px)"></span>${nowLine}</div><div class="when num">${when}</div></td></tr>`
       if (open) {
-        const rows = [['끝났다는 기준', t.done], ['계획', when + (t.basis && t.basis !== '-' ? `, 근거는 ${t.basis}` : '')], ['실제', t.a1 ? `${t.a1} ~ ${t.a2}` : ''], ['레포', t.repo], ['먼저 있어야 하는 것', t.need], ['현업 질문 번호', t.q], ['근거 문서', t.src], ['비고', t.note]].filter((r) => r[1])
-        html += `<tr class="more"><td colspan="5"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></td></tr>`
+        const rows = [['끝났다는 기준', t.done], ['계획', when + (t.basis && t.basis !== '-' ? ` (근거: ${t.basis})` : '')], ['실제', t.a1 ? `${t.a1} ~ ${t.a2}` : ''], ['레포', t.repo], ['먼저 있어야 하는 것', t.need], ['현업 질문 번호', t.q], ['근거 문서', t.src], ['비고', t.note]].filter((r) => r[1])
+        html += `<tr class="more"><td colspan="6"><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></td></tr>`
       }
     }
   }
-  $('body').innerHTML = html || '<tr><td colspan="5" class="empty">조건에 맞는 작업이 없습니다. "모두 보기"를 눌러 조건을 지우세요.</td></tr>'
+  $('body').innerHTML = html || '<tr><td colspan="6" class="empty">조건에 맞는 작업이 없습니다. "조건 지우기"를 누르세요.</td></tr>'
   $('count').textContent = shown === D.items.length ? `${shown}건` : `${D.items.length}건 가운데 ${shown}건`
+  $('scope').textContent = state.week ? `${state.week}주 차에 걸쳐 있는 남은 일` : '이미 만든 것(0번 묶음)은 접어 두었습니다'
 }
-function draw() { progress(); rail(); body() }
+function draw() { overview(); weeks(); groups(); body() }
 const toggle = (no) => { state.open.has(no) ? state.open.delete(no) : state.open.add(no); body() }
-$('rail').addEventListener('click', (e) => { const b = e.target.closest('.wk'); if (!b) return; const w = Number(b.dataset.w); state.week = state.week === w ? 0 : w; draw() })
-$('keys').addEventListener('click', (e) => { const b = e.target.closest('.key'); if (!b) return; state.status = state.status === b.dataset.s ? '' : b.dataset.s; if (state.status === '끝남') state.closed.delete('0'); draw() })
+const key = (fn) => (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e) } }
+function pickWeek(e) { const r = e.target.closest('tr.pick'); if (!r) return; const w = Number(r.dataset.w); state.week = state.week === w ? 0 : w; weeks(); body() }
+function pickGroup(e) {
+  const r = e.target.closest('tr.pick'); if (!r) return
+  state.group = state.group === r.dataset.g ? '' : r.dataset.g
+  if (state.group) state.closed.delete(state.group)
+  $('fGroup').value = state.group; groups(); body()
+}
+$('weeks').addEventListener('click', pickWeek); $('weeks').addEventListener('keydown', key(pickWeek))
+$('groups').addEventListener('click', pickGroup); $('groups').addEventListener('keydown', key(pickGroup))
 $('body').addEventListener('click', (e) => {
   const g = e.target.closest('.gbtn')
   if (g) { state.closed.has(g.dataset.g) ? state.closed.delete(g.dataset.g) : state.closed.add(g.dataset.g); body(); document.querySelector(`.gbtn[data-g="${g.dataset.g}"]`)?.focus(); return }
   const r = e.target.closest('tr.item'); if (r) toggle(r.dataset.no)
 })
 $('body').addEventListener('keydown', (e) => { const r = e.target.closest('tr.item'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); const no = r.dataset.no; toggle(no); document.querySelector(`tr.item[data-no="${no}"]`)?.focus() } })
-for (const [id, key] of [['fGroup', 'group'], ['fMade', 'made'], ['fSeat', 'seat']]) $(id).addEventListener('change', (e) => { state[key] = e.target.value; body() })
+for (const [id, k] of [['fGroup', 'group'], ['fStatus', 'status'], ['fMade', 'made'], ['fSeat', 'seat']]) $(id).addEventListener('change', (e) => {
+  state[k] = e.target.value
+  if (k === 'status' && state.status === '끝남') state.closed.delete('0')
+  if (k === 'group' && state.group) state.closed.delete(state.group)
+  groups(); body()
+})
 $('fText').addEventListener('input', (e) => { state.text = e.target.value.trim(); body() })
-$('reset').addEventListener('click', () => { Object.assign(state, { group: '', status: '', made: '', seat: '', text: '', week: 0 }); for (const id of ['fGroup', 'fMade', 'fSeat', 'fText']) $(id).value = ''; draw() })
+$('reset').addEventListener('click', () => { Object.assign(state, { group: '', status: '', made: '', seat: '', text: '', week: 0 }); for (const id of ['fGroup', 'fStatus', 'fMade', 'fSeat', 'fText']) $(id).value = ''; draw() })
+$('expand').addEventListener('click', () => { const any = state.closed.size > 0; state.closed = any ? new Set() : new Set(D.groups.map((g) => g.no)); $('expand').textContent = any ? '모두 접기' : '모두 펼치기'; body() })
+$('print').addEventListener('click', () => window.print())
+// 인쇄할 때는 모든 묶음을 펼친다. 끝나면 보던 대로 돌린다
+let keep = null
+window.addEventListener('beforeprint', () => { keep = new Set(state.closed); state.closed = new Set(); body() })
+window.addEventListener('afterprint', () => { if (keep) { state.closed = keep; keep = null; body() } })
 options(); draw()
 </script>
 </body>
