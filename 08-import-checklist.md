@@ -4,7 +4,61 @@
 >
 > 한 번 들어가면 다시 꺼낼 수 없다. **반입 전에** 1장을 끝낸다.
 >
-> **지금 상태(2026-11-19)**: 반입은 1주 차에 끝났다. 11/18 회의를 반영한 변경은 3주 차에 들여간다([10-roadmap.md](10-roadmap.md) 3장). 1장과 2장은 다음에 다시 들여갈 때를 위한 기록으로 둔다. 그 뒤에 바뀐 것은 주차별로 사내 레포에 올린다. 지금 볼 것은 3장(사내 자원에 붙이기)이다.
+> **지금 상태(2026-11-29)**: 새 목업 v2 기준의 네 레포(`interview-frontend-v2` · `interview-backend-v2` · `interview-agent-v2` · `interview-docs-v2`)를 들여갈 준비를 하고 있다. 1장의 확인 결과는 바로 아래 "2026-11-29 반입 전 확인 기록"에 있다. 사내에서 값을 넣을 설정은 3장의 "2026-11-29에 더한 것"에 있다.
+>
+> 앞의 기록(2026-11-19): 반입은 1주 차에 끝났다. 11/18 회의를 반영한 변경은 3주 차에 들여간다([10-roadmap.md](10-roadmap.md) 3장). 1장과 2장은 다음에 다시 들여갈 때를 위한 기록으로 둔다. 그 뒤에 바뀐 것은 주차별로 사내 레포에 올린다. 지금 볼 것은 3장(사내 자원에 붙이기)이다.
+
+## 2026-11-29 반입 전 확인 기록
+
+1장의 항목을 2026-11-29에 확인한 결과다. 다시 들여갈 때는 이 장을 새로 적는다.
+
+| 1장의 항목 | 결과 |
+| --- | --- |
+| 세 레포의 확인 명령 | 통과. frontend `npm run check`, backend `./gradlew build`(테스트 164건), agent `pytest` |
+| 가짜 AI로 세 서비스를 함께 띄워 확인 | 일부만 했다. 아래 "함께 띄워 본 것" |
+| API 문서 네 벌이 같은가 | 같다(2026-11-29에 맞췄다). 7 ~ 15장은 세 레포가 합의하기 전의 제안이다 |
+| 이 문서 폴더를 함께 넣는다 | `interview-docs-v2` 레포로 따로 있다 |
+| 실제 개인정보 · 외부 서비스 키 · 외부 주소 | 실제 개인정보와 실제 키는 없다. 개발용 기본 키 세 가지가 있다(아래). 회사를 알 수 있는 자료는 있다(아래 "들여가기 전에 정할 것") |
+| 외부 전용 코드 | 없다. agent 의 provider 는 주소(`base_url`)를 꼭 받아야 돌고, 외부 서비스로 고정된 것이 없다 |
+| 의존성 | 2026-11-29에 새로 넣은 패키지는 없다. 사내 미러와의 대조는 사내에서 한다 |
+| 오픈소스 라이선스 목록 | 뽑았다. 세 레포의 `docs/licenses.md` |
+
+### 함께 띄워 본 것 (backend + agent 가짜 모델 + frontend, 이 PC)
+
+- 본 것: 저녁 자동 생성의 상태(관리자만), 평가 항목이 들어 있는 것, 면접위원의 면접 목록이 자기 것만인 것과 남의 면접이 403 인 것, 조 편집을 옛 버전으로 저장하면 409 인 것, 신입 질문 다시 만들기(backend 가 agent 를 실제로 부르고 질문에 질문 유형 이름이 붙어 온다), 경력 면접위원의 질문만 다시 만들기, 화면의 신입 목록 · 면접 일정 · 시스템 상태.
+- 보지 못한 것: "모두 다시 만들기"가 차례로 도는 것과 저녁 자동 생성이 실제로 만드는 것(이 PC 의 견본은 질문이 이미 다 만들어져 있어 대상이 없었다. backend 테스트로는 확인했다), 면접 방(마이크 · 받아 적기 · 꼬리 질문)과 면접 뒤의 리포트, 실제 엑셀 파일을 화면에서 올리는 것. **사내 PC 에서 2장의 "처음부터 끝까지"를 할 때 이것들을 본다.**
+
+### 개발용 기본 키 (사내에서는 환경변수로 바꾼다)
+
+| 값 | 어디 |
+| --- | --- |
+| 방 입장권 비밀키(`dev-room-ticket-secret-change-me-…`) | backend `application.yml`, agent `.env.example` · `app/settings/sections.py` |
+| 내부 호출 키(`dev-internal-key`) | backend `application.yml`, agent `.env.example` · `app/settings/sections.py` |
+| JWT 비밀키(`dev-jwt-secret-change-me-…`) | backend `application-local.yml`(local 에서만) |
+
+backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 거부한다. agent 에는 그 검사가 없다([09-backlog.md](09-backlog.md)).
+
+### 폐쇄망에서 닿지 않는 주소 (빌드 · 설치 때)
+
+- backend `gradle/wrapper/gradle-wrapper.properties` 의 `services.gradle.org`(Gradle 7.5.1 배포본), `build.gradle` 의 `mavenCentral()`(`-PmavenRepoUrl` 로 사내 미러를 준다).
+- frontend `package-lock.json` 의 `registry.npmjs.org`(사내 npm 미러로 바꿔 받는다).
+- 실행 중에 부르는 외부 주소는 없다.
+
+### 라이선스에서 눈여겨볼 것
+
+- backend: LGPL(`hibernate-core`, `hibernate-commons-annotations`), EPL 또는 LGPL(`logback`), EPL-2.0(`aspectjweaver`, 테스트의 JUnit 5), MPL 또는 EPL(`h2`. local 과 테스트에서 쓴다), Oracle 무료 사용 조건(`ojdbc8`. 오픈소스가 아니다). AGPL · 단독 GPL 은 없다.
+- agent: MPL-2.0(`certifi`, `orjson`). GPL 계열은 없다.
+- frontend: 카피레프트 없음. 글꼴 Pretendard 는 OFL-1.1.
+- 패키지가 스스로 적은 값(lockfile, POM, METADATA)을 옮긴 것이다. 라이선스 본문은 확인하지 않았다.
+
+### 들여가기 전에 정할 것: 회사를 알 수 있는 자료
+
+네 레포는 GitHub 에 공개되어 있다. 아래는 지어낸 견본이 아니라 실제 회사 · 실제 회의에서 온 것이다. 공개 레포에 둘지, 들여갈 때만 넣을지는 사람이 정한다(2026-11-29 점검에서 찾았고, 지우지 않았다).
+
+- `confluence/DSInterview-architecture-v2.pptx`: 받은 PPT 를 틀로 써서 회사 로고 그림이 들어 있다.
+- 현업 회의록과 인계 내용: `13-minutes-2026-11-11.md`, `14-minutes-2026-11-18.md`, `16-minutes-2026-11-25.md`, `17-notes-2026-11-26.md`. `05-open-questions.md`, `10-roadmap.md`, `15-feasibility.md` 에도 현업 질의와 일정이 있다.
+- 회사를 특정하는 이름: 견본 데이터의 실제 회사 이름(frontend `src/mocks/newgrad.js`, `src/mocks/server.js`), 사내 모델 · 사내 서비스 · 사내 메신저의 이름(세 레포의 코드와 문서 곳곳).
+- git 의 지난 커밋에는 지금 지워도 남는다.
 
 ## 1. 반입 전 (외부에서)
 
