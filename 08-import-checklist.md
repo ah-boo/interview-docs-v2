@@ -56,6 +56,31 @@
 | 8 | 배포(PaaS, 서비스별 config 레포를 거친 자동 배포) | 세 레포 + 각 config 레포 | 각 레포 `docs/setup.md` | config 레포에 넣을 빌드·실행 명령과 환경변수, HTTPS(마이크는 HTTPS에서만), WebSocket 프록시. 세 레포에는 CI/CD 파일이 없다 |
 | 9 | 질문 유형 · 유형별 질문 · 우선순위(사내에 정리된 것이 있다. 2026-11-29 사용자 확인) | backend, agent, frontend | backend `docs/contract/api-contract.md`의 에이전트 관리 장 | 사내 정리본을 에이전트 관리의 질문 유형으로 옮긴다(유형, 질문 예시, 우선순위, 금지 질문). 목업의 견본(frontend `src/mocks/question-types.js`)은 화면을 보여 주려고 지어낸 것이라 쓰지 않는다. 백엔드에는 질문 유형을 미리 넣는 코드가 없어 화면에서 넣거나 넣는 방법을 만들어야 한다. 지금 백엔드는 질문 유형 · 우선순위 · 생성 기준 · 금지 질문을 저장만 하고 질문을 만드는 Agent 요청에 싣지 않는다(쓰이는 것은 최대 질문 수와 예상 꼬리 질문 수뿐이다). 실어 보내도록 고쳐야 정리본이 질문에 반영된다(API 변경 절차) |
 
+### 2026-11-29에 더한 것: 사내에서 값을 넣거나 정해야 하는 설정
+
+코드는 들어 있고, 사내에서 값만 넣으면 되는 것들이다. 넣지 않으면 "넣지 않았을 때"처럼 돈다.
+
+| 무엇 | 레포 | 넣는 곳 | 넣지 않았을 때 | 문서 |
+| --- | --- | --- | --- | --- |
+| 평가 항목의 처음 값 | backend | `eval-criteria.yml` 을 현업의 실제 평가 항목으로 바꾸고 `EVAL_CRITERIA_LOCATION=file:/경로/eval-criteria.yml`. **처음 띄우기 전에** 한다(표가 비어 있을 때 한 번만 넣는다) | 지어낸 견본 16건이 들어간다 | backend `docs/database.md` |
+| LLM 키를 하나로 돌릴지 둘로 돌릴지 | agent | `.env` 의 `PROVIDERS__LLM__<역할>__OPTIONS__API_KEY_ENVS=LLM_API_KEY,LLM_API_KEY_2` 와 그 키 값 | 키 하나(`LLM_API_KEY`)로 돈다 | agent `docs/providers.md` "키 여러 개로 나눠 부르기" |
+| 키마다 동시에 부르는 수 | agent | `.env` 의 `PROVIDERS__LLM__FAST__MAX_CONCURRENCY`, `PROVIDERS__LLM__QUALITY__MAX_CONCURRENCY` | 16, 4 로 돈다. 사내 호출 제한보다 크면 실패가 난다(키마다 1개씩이면 1) | agent `docs/providers.md` |
+| 대신 쓸 모델(주 모델이 실패하거나 느릴 때) | agent | `.env` 의 `PROVIDERS__LLM__<역할>__FALLBACK__*` 와 그 키. 면접 중에 넘어가게 하려면 `FAST` 역할에 적는다 | 넘어가지 않는다(실패하면 실패) | agent `docs/providers.md` "대신 쓸 모델" |
+| 느림 기준(몇 초부터 느리다고 볼지) | agent | `.env` 의 `PROVIDERS__LLM__FAST__FAILOVER__SLOW_RATIO` 등, `LIVE_FOLLOWUP_TIMEOUT_S` | 꼬리 질문 6초 · 다듬기 2초 · 화자 판정 2초(임시 값) | agent `docs/providers.md` |
+| 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
+| 새 표 `IV_NG_REGEN_PLAN` | backend | `db/oracle/schema.sql` 로 스키마를 만들 때 함께 생긴다. 이미 만든 DB 라면 이 표와 시퀀스 `IV_NG_REGEN_PLAN_SEQ` 를 더한다 | 서버가 뜨지 않는다(dev · prod 는 스키마를 검사한다) | backend `docs/database.md` |
+
+사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델로만 확인했다):
+
+- 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문의 유형 이름이 설정한 이름 그대로 오는지.
+- 질문만 다시 만들 때 모델 호출이 두 번인지(요약을 건너뛴다).
+- 주 모델을 일부러 막았을 때 대신 쓸 모델로 넘어가고, 풀면 돌아오는지. 대신 쓸 모델이 같은 프롬프트로 형식에 맞는 답을 내는지.
+- 저녁 자동 생성이 정한 시간에만, 정한 동시 수로 도는지(시스템 관리 > 시스템 상태의 "저녁 자동 생성").
+- 신입의 "질문 n명 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
+- 배정되지 않은 면접위원이 남의 면접 주소를 넣으면 403 인지.
+
+Hub 담당과 현업에 물을 것은 [05-open-questions.md](05-open-questions.md) 62 ~ 65번이다.
+
 ### 3·4번(모델)을 붙인 뒤 꼭 재야 하는 것
 
 fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수가 정해진다.
