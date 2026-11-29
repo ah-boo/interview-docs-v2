@@ -20,7 +20,7 @@
 | 이 문서 폴더를 함께 넣는다 | `interview-docs-v2` 레포로 따로 있다 |
 | 실제 개인정보 · 외부 서비스 키 · 외부 주소 | 실제 개인정보와 실제 키는 없다. 개발용 기본 키 세 가지가 있다(아래). 회사를 알 수 있는 자료는 있다(아래 "들여가기 전에 정할 것") |
 | 외부 전용 코드 | 없다. agent 의 provider 는 주소(`base_url`)를 꼭 받아야 돌고, 외부 서비스로 고정된 것이 없다 |
-| 의존성 | 2026-11-29에 새로 넣은 패키지는 없다. 사내 미러와의 대조는 사내에서 한다 |
+| 의존성 | 2026-11-29에 새로 넣은 패키지는 없다. 2026-11-30에 backend 에 API 문서 화면(Swagger UI)을 붙이면서 8개가 늘었다: `org.springdoc:springdoc-openapi-ui:1.7.0` 과 그것이 끌어오는 `springdoc-openapi-common` · `springdoc-openapi-webmvc-core` 1.7.0, `io.swagger.core.v3:swagger-annotations` · `swagger-core` · `swagger-models` 2.2.9, `org.webjars:swagger-ui:4.18.2`, `org.apache.commons:commons-lang3:3.12.0`. 사내 미러에 없으면 `build.gradle` 의 그 한 줄과 `apidocs` 패키지(파일 둘)를 지우면 된다. 사내 미러와의 대조는 사내에서 한다 |
 | 오픈소스 라이선스 목록 | 뽑았다. 세 레포의 `docs/licenses.md` |
 
 ### 함께 띄워 본 것 (backend + agent 가짜 모델 + frontend, 이 PC)
