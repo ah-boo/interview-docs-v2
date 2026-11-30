@@ -71,7 +71,7 @@
    - 신입은 관리자(E1001)로 지원자 파일과 면접 일정 파일을 올리고(견본 파일 넣기), 지원자 한 명의 "다시 만들기"로 질문을 만든 뒤, 면접위원으로 조 면접을 본다. 신입은 기본 설정에서 실시간 기능이 꺼져 있어 전사와 리포트가 없다(backend `app.live.new-grad-enabled`).
    - 신입의 질문은 올린다고 바로 만들어지지 않는다. 21:00 ~ 06:00에 저녁 자동 생성이 만든다(backend `docs/setup.md` 7장). 낮에 보려면 "다시 만들기"를 누르거나 `app.briefing.night.start` · `end` 를 바꿔 띄운다.
    - 예전에 띄운 적이 있어 backend에 `data/` 폴더가 남아 있으면 지우고 다시 띄운다(표와 열이 바뀌었다. backend `docs/setup.md`).
-4. 목업을 열어 본다: frontend 에서 `npm run build:mockup` 을 돌리면 레포의 위 폴더에 `dsinterview-mockup-v2.html` 이 생긴다. 더블클릭해 연다. 현업 회의에서 보여 주는 화면이 이것이다(서버 없이 가짜 데이터로 돈다).
+4. 목업을 열어 본다: 문서 폴더의 [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html)을 더블클릭해 연다(2026-11-30에 만든 것). 화면 코드를 고친 뒤의 것은 frontend 에서 `npm run build:mockup` 을 돌리면 레포의 위 폴더에 `dsinterview-mockup-v2.html` 로 생긴다. 현업 회의에서 보여 주는 화면이 이것이다(서버 없이 가짜 데이터로 돈다).
    - 목업의 가짜 서버는 실제 서버와 다른 곳이 있다(예약을 적어만 둔다 등. [19-handoff-2026-11-30.md](19-handoff-2026-11-30.md) 5장).
 5. 레포 루트에서 OpenCode를 열고 "이 레포의 skill 목록을 알려 줘"라고 물어 `AGENTS.md`와 skill이 읽히는지 본다.
 6. [06-collaboration.md](06-collaboration.md)를 읽고 작은 것 하나를 골라 첫 PR을 낸다.
