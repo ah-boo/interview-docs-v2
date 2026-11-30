@@ -46,8 +46,8 @@
 | 에이전트 관리 | 유형과 면접 종류, 질문 유형(우선순위 · 대상 조건 · 금지 질문) · 질문 생성 설정, 꼬리 질문 추천, 리포트 작성 설정 | 들어 있는 내용은 지어낸 견본이다(사내에 정리된 것으로 바꾼다). 리포트 작성 설정은 저장만 되고 리포트를 만들 때 쓰이지 않는다 |
 | 시스템 관리 | 사용자와 권한, AI 모델(보기만), 시스템 상태(저녁 자동 생성 포함), 질문 은행 | 사용자를 넣는 수단이 local 의 견본뿐이다(AD SSO 전까지). AI 모델은 화면에서 바꿀 수 없다 |
 | 서버 뒤쪽 | 신입 질문의 저녁 자동 생성(21:00 ~ 06:00), 면접위원은 자기 면접만 조회, 조 고치기의 동시 저장 막기, 평가 항목의 처음 값 | 평가 항목은 견본이다(68번). 서버 두 대로 띄워 본 적이 없다 |
-| Agent | 사전 리포트와 질문(질문 유형 · 금지 질문 반영, 질문만 만들 때 요약 건너뛰기), 실시간 전사 · 화자 판정 · 꼬리 질문, 평가, 리포트, 대신 쓸 모델(실패하거나 느릴 때), 키 여러 개로 나눠 부르기 | 사내 모델로 해 본 것이 없다. 호출 제한의 수를 모른다(64번). 예상 꼬리 질문 만들기, 페르소나와 지원자 유형을 질문에 반영하는 것은 Agent 에 아직 없다(agent `docs/open-questions.md` 6장) |
-| 확인 | frontend `npm run check`, backend 테스트 164건, agent 테스트. 세 서비스를 함께 띄운 확인 일부 | Oracle, Redis, 리눅스 서버에서 돌려 본 적이 없다. 함께 띄워서도 면접 방과 "차례로 도는 것"은 보지 못했다([08-import-checklist.md](08-import-checklist.md)의 "2026-11-29 반입 전 확인 기록") |
+| Agent | 사전 리포트와 질문(질문 유형 · 금지 질문 반영, 질문만 만들 때 요약 건너뛰기), 실시간 전사 · 화자 판정 · 꼬리 질문, 평가, 리포트, 대신 쓸 모델(실패하거나 느릴 때), 키 여러 개로 나눠 부르기 | 사내 모델로 해 본 것이 없다. 호출 제한의 수를 모른다(64번). 페르소나를 질문에 반영하는 것과 예상 꼬리 질문 만들기는 2026-11-30에 넣었다(가짜 모델로만 봤다). 지원자 유형을 질문에 반영하는 것, 면접 중 꼬리 질문의 페르소나는 Agent 에 아직 없다(agent `docs/open-questions.md` 6장) |
+| 확인 | frontend `npm run check`, backend 테스트 169건, agent 테스트 156건. 세 서비스를 함께 띄운 확인 일부 | Oracle, Redis, 리눅스 서버에서 돌려 본 적이 없다. 함께 띄워서도 면접 방과 "차례로 도는 것"은 보지 못했다([08-import-checklist.md](08-import-checklist.md)의 "2026-11-29 반입 전 확인 기록") |
 
 - 임시로 열어 둔 것과 확인하지 못한 것 전체는 [19-handoff-2026-11-30.md](19-handoff-2026-11-30.md) 4 · 5장, 남은 일은 [09-backlog.md](09-backlog.md).
 - 현업의 답을 기다리는 것은 [05-open-questions.md](05-open-questions.md)(다음 회의에 가져갈 것은 59 ~ 63번, 66 ~ 69번. Hub 담당에게는 64 · 65번), 현업에 어렵다고 말할 것은 [15-feasibility.md](15-feasibility.md).
@@ -91,7 +91,7 @@
 | 자리 | 이번 주(3주 차, ~11/20) | 다음 주(4주 차, 11/23~27) | 먼저 읽을 것 |
 | --- | --- | --- | --- |
 | A | 11/18 반영분을 사내 레포에 올리기. Oracle에 스키마 올리기(새 표와 열 포함), Redis 연결 | Oracle·Redis로 전체 흐름 확인. 임시 로그인. 면접 대상자 엑셀 샘플을 받으면 올려 보기. 보안 7 · 9 · 13번: 사내 개발 서버의 키를 환경변수로, 임시 로그인을 열면 접속할 수 있는 곳 제한, HTTPS와 WebSocket 설정 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | backend `docs/database.md`, `docs/excel-upload.md`, [08-import-checklist.md](08-import-checklist.md) 3장 |
-| B | 사내 LLM·Whisper에 접속되는지 확인. Agent 문서를 11/18 반영 상태로 맞추기. agent 테스트 돌리기 | 사내 LLM으로 사전 리포트 만들기. Agent에 예상 꼬리질문 만들기, 페르소나와 면접자 유형 반영. 보안 7 · 8 · 10번: Agent에 개발용 기본 키 검사, API 문서 화면 끄기, 사내 AI에 자료를 보내도 되는지 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | agent `docs/providers.md`, `docs/prompts.md`, `docs/open-questions.md`, API 명세 4.1 |
+| B | 사내 LLM·Whisper에 접속되는지 확인. Agent 문서를 11/18 반영 상태로 맞추기. agent 테스트 돌리기 | 사내 LLM으로 사전 리포트 만들기. Agent에 면접자 유형 반영, 면접 중 꼬리질문에 페르소나 반영(예상 꼬리질문과 면접 전 질문의 페르소나는 2026-11-30에 만들었다. 사내 모델로 확인한다). 보안 7 · 8 · 10번: Agent에 개발용 기본 키 검사, API 문서 화면 끄기, 사내 AI에 자료를 보내도 되는지 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | agent `docs/providers.md`, `docs/prompts.md`, `docs/open-questions.md`, API 명세 4.1 |
 | C | 4주 차 목업 확인. 1단계 범위 자료와 [15-feasibility.md](15-feasibility.md) 다듬기. 현업에 받을 자료 다시 요청 | 11/25 회의 시연과 1단계 범위 합의. 회의 의견을 [09-backlog.md](09-backlog.md)에 적기 | frontend `docs/setup.md`의 "주차별 목업", [05-open-questions.md](05-open-questions.md) |
 
 - 리뷰는 영역이 다른 사람이 본다. → [10-roadmap.md](10-roadmap.md) 4장
