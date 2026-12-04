@@ -76,7 +76,7 @@
 | 요구 | 대응 | 문서 |
 | --- | --- | --- |
 | AI(LLM, Whisper)는 언제든 교체 | provider 인터페이스 + 설정 파일. fake 구현으로 전체가 돈다 | agent `docs/providers.md` |
-| DB는 사내 것으로 교체 | JPA 표준만 사용, 프로파일로 H2 ↔ Oracle | backend `docs/database.md` |
+| DB는 사내 것으로 교체 | 쓰기는 JPA, 여러 표를 묶는 조회는 MyBatis(Oracle · H2 양쪽에서 도는 SQL만, 2026-12-04), 프로파일로 H2 ↔ Oracle | backend `docs/database.md` |
 | AD 인증 | 인증 방식 인터페이스. 지금은 개발용 로그인 + JWT | backend `docs/auth.md` |
 | 반입 후 OpenCode로만 작업 | 레포마다 `AGENTS.md`와 `.opencode/skills` | [06-collaboration.md](06-collaboration.md) |
 | 레포 3개 | frontend / backend / agent | [02-architecture.md](02-architecture.md) |

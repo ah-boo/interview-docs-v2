@@ -25,7 +25,7 @@
   | 레포 | 맡는 것 | 스택 |
   | --- | --- | --- |
   | `interview-frontend` | 화면, 마이크 수집 | Vue 3, JavaScript, Vite 4, Tailwind 3 |
-  | `interview-backend` | DB의 모든 읽기·쓰기, 인증·권한, 엑셀, 상태 관리 | Java 8, Spring Boot 2.7.5, JPA, Oracle |
+  | `interview-backend` | DB의 모든 읽기·쓰기, 인증·권한, 엑셀, 상태 관리 | Java 8, Spring Boot 2.7.5, JPA(쓰기) · MyBatis(여러 표 조회), Oracle |
   | `interview-agent` | AI와 음성(전사, 화자 구분, 꼬리질문, 평가, 보고서) | Python 3.12, FastAPI, LangGraph |
 
   외부에서는 새 목업 기준으로 다시 만든 것을 `interview-frontend-v2` · `interview-backend-v2` · `interview-agent-v2` · `interview-docs-v2` 라는 이름으로 올렸다. 이 문서에서 frontend · backend · agent 라고 적은 것은 이 레포들이다.
@@ -136,7 +136,7 @@ dev에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 → 
 4. **개인정보 암호화가 붙기 전에는 개발 DB에 실제 개인정보를 넣지 않는다.** 가린 샘플이나 가상 데이터만 넣는다. 보안에서 할 일 전체는 [10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일"에 있다
 5. **녹음을 임의로 저장하지 않는다.** 기본은 메모리에만 두고 사후 정리 뒤 버린다. 디버깅용으로도 디스크에 쓰지 않는다.
 6. **AI가 합격·불합격을 정하게 하지 않는다.** AI 점수와 면접관 점수를 합산하지 않는다. AI 참고 평가는 관리자만 본다.
-7. **스택을 바꾸지 않는다.** frontend는 JavaScript(타입스크립트 아님), backend는 Java 8 문법과 `javax.*`, 네이티브 SQL 금지. 사내는 내부망이라 외부 접속에 제한이 있어, 새 의존성은 사내 미러에 있는지부터 확인한다.
+7. **스택을 바꾸지 않는다.** frontend는 JavaScript(타입스크립트 아님), backend는 Java 8 문법과 `javax.*`. backend의 DB 접근은 **쓰기는 JPA, 여러 표를 묶는 조회만 MyBatis XML 매퍼**이고, 그 밖의 SQL(`nativeQuery`, `JdbcTemplate`)은 쓰지 않는다(2026-12-04 결정. 새 DB 설계가 정규화되어 조인이 많은 조회를 JPQL만으로 쓰기 어렵다. MyBatis는 사내 다른 프로젝트가 쓰고 있어 사내 미러에 있다. 규칙은 backend `AGENTS.md` 2.1절). 사내는 내부망이라 외부 접속에 제한이 있어, 새 의존성은 사내 미러에 있는지부터 확인한다.
 8. **여러 사람이 같이 건드리는 파일은 한 줄 추가만 한다.** frontend의 `router/index.js`, `api/index.js`, `mocks/server.js`, `lib/labels.js`, `AppShell.vue`, backend의 `application.yml`·`build.gradle`·`SecurityConfig`·`LocalSeedRunner`·`excel-mapping.yml`·`schema.sql`·`AGENTS.md`, agent의 `container.py`·`providers/registry.py`·`providers/fake_responses.py`·`settings/sections.py`·README의 환경변수 표다. 기존 줄의 순서나 포맷을 바꾸지 않는다. backend의 파일들은 다른 변경과 섞지 않고 작은 PR로 먼저 합치고, `schema.sql`은 손으로 고치지 않고 다시 만든다. → [06-collaboration.md](06-collaboration.md) 3장
 
 레포별 금지 사항 전체는 각 레포 `AGENTS.md`에 있다.
@@ -157,6 +157,7 @@ dev에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 → 
   | 면접 방(실시간) 수정 | frontend | `work-on-live-room` |
   | 엔드포인트 추가 | backend | `add-api-endpoint` |
   | 테이블·컬럼 추가 | backend | `add-entity-and-migration` |
+  | 여러 표를 묶는 목록·검색·집계 조회(MyBatis) | backend | `add-query-mapper` |
   | 엑셀 양식 변경, 다른 입력 통로 추가(매칭 파일, 채용 시스템 DB) | backend | `add-candidate-source` |
   | LLM·STT 교체 | agent | `add-provider` |
   | 새 AI 작업 | agent | `add-graph` |

@@ -9,6 +9,7 @@ interview/
   docs/                 ← 여기 (세 레포 공통)
   interview-frontend/   Vue 3 · JavaScript · Vite 4            화면
   interview-backend/    Java 8 · Spring Boot 2.7.5 · JPA       기록의 주인, 인증, 엑셀
+                        (여러 표를 묶는 조회만 MyBatis)
   interview-agent/      Python · FastAPI · LangChain/LangGraph  AI, 음성
 ```
 

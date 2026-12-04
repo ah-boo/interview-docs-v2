@@ -90,6 +90,7 @@ API 명세 원본은 이 폴더의 [03-api-contract.md](03-api-contract.md)다. 
 | | `work-on-live-room` | 면접 방(실시간) 수정 |
 | backend | `add-api-endpoint` | 엔드포인트 추가 |
 | | `add-entity-and-migration` | 테이블·컬럼 추가(Oracle 주의점) |
+| | `add-query-mapper` | 여러 표를 묶는 조회(MyBatis XML 매퍼) |
 | | `add-candidate-source` | 엑셀 컬럼 변경, 다른 입력 통로 추가(경력은 채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다. 11/18 회의. 받은 것은 아직 없다. 지금 코드의 자리는 API용 변환 클래스다) |
 | agent | `add-provider` | LLM·STT 교체·추가 |
 | | `add-graph` | 새 AI 작업(프롬프트 → 그래프 → 테스트) |

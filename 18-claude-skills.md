@@ -99,7 +99,7 @@
 | 레포 | skill |
 | --- | --- |
 | frontend | `add-screen`, `add-api-call`, `change-api-contract`, `work-on-live-room`, `port-legacy-feature`, `dsinterview-ui`, `dsinterview-skills` |
-| backend | `add-api-endpoint`, `add-entity-and-migration`, `add-candidate-source`, `change-api-contract`, `port-legacy-feature`, `dsinterview-skills` |
+| backend | `add-api-endpoint`, `add-entity-and-migration`, `add-query-mapper`, `add-candidate-source`, `change-api-contract`, `port-legacy-feature`, `dsinterview-skills` |
 | agent | `add-graph`, `add-provider`, `tune-audio-pipeline`, `update-blind-rules`, `change-api-contract`, `port-legacy-feature`, `dsinterview-skills` |
 
 ## 9. 이 문서를 고칠 때

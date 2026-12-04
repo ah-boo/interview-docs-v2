@@ -58,7 +58,7 @@
 | 기존에서 하던 일 | 넣을 레포 | 그 레포의 skill |
 | --- | --- | --- |
 | 화면, 표시, 조작 | frontend | `add-screen`, `add-api-call`, `work-on-live-room` |
-| 저장, 조회, 권한, 상태 전이, 파일·엑셀, 작업 관리 | backend | `add-api-endpoint`, `add-entity-and-migration`, `add-candidate-source` |
+| 저장, 조회, 권한, 상태 전이, 파일·엑셀, 작업 관리 | backend | `add-api-endpoint`, `add-entity-and-migration`, `add-query-mapper`, `add-candidate-source` |
 | 프롬프트, 모델 호출, STT, 화자, 매칭, 금지 질문 | agent | `add-graph`, `add-provider`, `tune-audio-pipeline`, `update-blind-rules` |
 
 레포 사이에 새로 오가야 하는 데이터가 있으면 **API 명세를 먼저** 고친다(`change-api-contract`). API 명세가 정해지면 세 사람이 동시에 각자 레포를 진행할 수 있다(프론트는 mock으로).
