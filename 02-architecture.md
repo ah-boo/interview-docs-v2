@@ -72,8 +72,8 @@
 | Redis (단일 ↔ Sentinel) | backend·agent 설정 | 설정만 |
 | 인증(개발용 ↔ AD SSO) | backend `auth`, frontend 로그인 화면 | `AuthProvider` 구현 추가 |
 | 면접자 데이터 통로(엑셀 ↔ 채용 시스템의 읽기 전용 DB 테이블) | backend `CandidateSource` | 구현 추가. 저장 로직은 공용. 경력은 채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다(11/18 회의. 받은 것은 아직 없다. 지금 코드의 자리는 API용 변환 클래스다) |
-| 엑셀 컬럼 | backend `excel-mapping.yml` | 설정만 |
-| 블라인드·금지 질문 기준 | backend `excel-mapping.yml`(컬럼), agent `config/blind_rules.yaml`(주제·표현) | 설정만 |
+| 엑셀 컬럼(신입 지원자 · 일정 파일) | backend `newgrad-columns.yml` | 설정만 |
+| 블라인드·금지 질문 기준 | backend `newgrad-columns.yml`(컬럼), agent `config/blind_rules.yaml`(주제·표현) | 설정만 |
 | 면접관 매칭 방식 | backend `InterviewerMatcher` | 구현 추가 |
 | 녹음 보관(안 함 ↔ 보관) | agent `audio.retention`, `audio.store` | 설정. 파일 저장 구현이 들어 있음(기본 꺼짐) |
 | 화자 판정 방식 | agent `app/speaker/` | 판정기 추가·순서 변경 |

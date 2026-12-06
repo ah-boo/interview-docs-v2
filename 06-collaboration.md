@@ -47,7 +47,7 @@
 | 레포 | 여러 사람이 같이 건드리는 파일 | 규칙 |
 | --- | --- | --- |
 | frontend | `router/index.js`, `api/index.js`, `mocks/server.js`, `lib/labels.js`, `components/AppShell.vue` | 한 줄 추가만. 기존 줄의 순서·포맷을 바꾸지 않는다 |
-| backend | `application.yml`, `build.gradle`, `SecurityConfig`, `LocalSeedRunner`, `excel-mapping.yml`, `db/oracle/schema.sql`, `AGENTS.md` | 다른 변경과 섞지 말고 작은 PR로 먼저 합친다. `application.yml`은 자기 기능의 `app.<feature>:` 블록만. `schema.sql`은 손으로 고치지 않고 다시 만든다 |
+| backend | `application.yml`, `build.gradle`, `SecurityConfig`, `LocalSeedRunner`, `db/oracle/schema.sql`, `AGENTS.md` | 다른 변경과 섞지 말고 작은 PR로 먼저 합친다. `application.yml`은 자기 기능의 `app.<feature>:` 블록만. `schema.sql`은 손으로 고치지 않고 다시 만든다 |
 | agent | `app/container.py`, `app/providers/registry.py`, `app/providers/fake_responses.py`, `app/settings/sections.py`, `README.md`의 환경변수 표 | 줄을 더하기만. 기존 줄의 순서·정렬을 바꾸지 않는다 |
 | 세 레포 | `docs/contract/api-contract.md` | 4장의 절차 |
 
