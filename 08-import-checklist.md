@@ -87,7 +87,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 ### 코드와 문서
 
 - [ ] 세 레포 각각 확인 명령 통과: frontend `npm run check`, backend `./gradlew build`, agent `pytest`
-- [ ] fake AI로 처음부터 끝까지 한 번. 경력 채용의 시드 면접: 사전 리포트 → 면접 방(전사·꼬리질문) → 종료 → 초안 보고서 → 보정본. 신입 채용: 엑셀 업로드 → 매칭 → 사전 리포트 → 질문 화면 → 종료 → 평가 입력(신입은 기본 설정에서 실시간 기능이 꺼져 있어 전사와 보고서가 없다). Agent는 `BACKEND_MODE=http`로 띄운다
+- [ ] fake AI로 처음부터 끝까지 한 번. 경력 채용의 시드 면접: 사전 리포트 → 면접 방(전사·꼬리질문) → 종료 → 리포트 → 내 평가. 신입 채용: 시즌 만들기 → 지원자 파일 8종 · 일정 파일 2종 올리기 → 다시 만들기 → 조 면접 화면(신입은 방이 없어 전사와 리포트가 없다). Agent는 `BACKEND_MODE=http`로 띄운다
 - [ ] 세 레포의 `docs/contract/api-contract.md`가 서로 같고 이 폴더의 `03-api-contract.md`와 같다
 - [ ] 이 `docs/` 폴더(별도 git 레포)를 함께 넣는다. 사내 레포를 3개로 유지해야 하면 backend 레포의 `docs/project/`로 옮기거나 사내 위키에 올린다
 - [ ] 레포에 실제 개인정보, 외부 서비스 키, 외부 주소가 없다(시드·모의 데이터는 모두 가상의 인물)
@@ -97,7 +97,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 인터넷이 아예 없는 것은 아니다(2026-11-30 사용자 확인). 패키지는 사내 미러를 거쳐 받는 것으로 알고 있지만 확실하지 않다(같은 날 사용자). 사내에서 가장 먼저 확인한다: 미러의 주소, 외부 저장소(npm · Maven · pip)에 바로 닿는지. 아래는 사내 미러에서 받는 것을 기준으로 적었다.
 
-**미러와 견줄 목록**: [22-packages-2026-11-30.csv](22-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 427건이다(frontend npm 230, backend Maven 134 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
+**미러와 견줄 목록**: [22-packages-2026-11-30.csv](22-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 431건이다(frontend npm 230, backend Maven 138 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
 
 - [ ] **frontend**: `package-lock.json` 포함. 사내 npm 미러에 모든 패키지·버전이 있는지 목록으로 확인(`npm ls --all`). 글꼴(Pretendard)은 npm 패키지로 번들돼 있어 CDN이 필요 없다
 - [ ] **backend**: Gradle wrapper(`gradlew`, `gradle/wrapper/`) 포함. 사내에서 Gradle 7.5.1 배포본을 받을 주소로 `gradle-wrapper.properties`의 `distributionUrl`을 바꿔야 할 수 있다. 의존성 목록(`./gradlew dependencies`)을 사내 Maven 미러와 대조
@@ -135,7 +135,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 6 | 실제 엑셀(마스킹 샘플) | backend | `src/main/resources/newgrad-columns.yml` 머리말 | 컬럼 이름을 `newgrad-columns.yml`에 맞추기, 블라인드 컬럼 표시, DRM 해제본으로 올리기 |
 | 7 | 블라인드·금지 질문 기준(현업 제공) | backend, agent | agent `docs/blind-rules.md` | 기준을 YAML에 반영, 검수 스크립트 |
 | 8 | 배포(PaaS, 서비스별 config 레포를 거친 자동 배포) | 세 레포 + 각 config 레포 | 각 레포 `docs/setup.md` | config 레포에 넣을 빌드·실행 명령과 환경변수, HTTPS(마이크는 HTTPS에서만), WebSocket 프록시. 세 레포에는 CI/CD 파일이 없다 |
-| 9 | 질문 유형 · 유형별 질문 · 우선순위(사내에 정리된 것이 있다. 2026-11-29 사용자 확인) | backend, agent, frontend | backend `docs/contract/api-contract.md`의 에이전트 관리 장 | 사내 정리본을 에이전트 관리의 질문 유형으로 옮긴다(유형, 질문 예시, 우선순위, 금지 질문). 목업의 견본(frontend `src/mocks/question-types.js`)은 화면을 보여 주려고 지어낸 것이라 쓰지 않는다. 백엔드에는 질문 유형을 미리 넣는 코드가 없어 화면에서 넣거나 넣는 방법을 만들어야 한다. 지금 백엔드는 질문 유형 · 우선순위 · 생성 기준 · 금지 질문을 저장만 하고 질문을 만드는 Agent 요청에 싣지 않는다(쓰이는 것은 최대 질문 수와 예상 꼬리 질문 수뿐이다). 실어 보내도록 고쳐야 정리본이 질문에 반영된다(API 변경 절차) |
+| 9 | 질문 유형 · 유형별 질문 · 우선순위(사내에 정리된 것이 있다. 2026-11-29 사용자 확인) | backend, agent, frontend | backend `docs/contract/api-contract.md`의 에이전트 관리 장 | 사내 정리본을 에이전트 관리의 질문 유형으로 옮긴다(유형, 질문 예시, 우선순위, 금지 질문). 목업의 견본(frontend `src/mocks/question-types.js`)은 화면을 보여 주려고 지어낸 것이라 쓰지 않는다. 에이전트 14개는 서버가 처음 뜰 때 넣고 질문 유형은 빈 채로 시작하므로 화면에서 넣는다. 백엔드는 질문 유형 · 금지 질문을 사전 리포트 요청(`questionSetting`)에 실어 보낸다 |
 
 ### 2026-11-29에 더한 것: 사내에서 값을 넣거나 정해야 하는 설정
 
@@ -143,13 +143,15 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 | 무엇 | 레포 | 넣는 곳 | 넣지 않았을 때 | 문서 |
 | --- | --- | --- | --- | --- |
-| 평가 항목의 처음 값 | backend | `eval-criteria.yml` 을 현업의 실제 평가 항목으로 바꾸고 `EVAL_CRITERIA_LOCATION=file:/경로/eval-criteria.yml`. **처음 띄우기 전에** 한다(표가 비어 있을 때 한 번만 넣는다) | 지어낸 견본 16건이 들어간다 | backend `docs/database.md` |
 | LLM 키를 하나로 돌릴지 둘로 돌릴지 | agent | `.env` 의 `PROVIDERS__LLM__<역할>__OPTIONS__API_KEY_ENVS=LLM_API_KEY,LLM_API_KEY_2` 와 그 키 값 | 키 하나(`LLM_API_KEY`)로 돈다 | agent `docs/providers.md` "키 여러 개로 나눠 부르기" |
 | 키마다 동시에 부르는 수 | agent | `.env` 의 `PROVIDERS__LLM__FAST__MAX_CONCURRENCY`, `PROVIDERS__LLM__QUALITY__MAX_CONCURRENCY` | 16, 4 로 돈다. 사내 호출 제한보다 크면 실패가 난다(키마다 1개씩이면 1) | agent `docs/providers.md` |
 | 대신 쓸 모델(주 모델이 실패하거나 느릴 때) | agent | `.env` 의 `PROVIDERS__LLM__<역할>__FALLBACK__*` 와 그 키. 면접 중에 넘어가게 하려면 `FAST` 역할에 적는다 | 넘어가지 않는다(실패하면 실패) | agent `docs/providers.md` "대신 쓸 모델" |
 | 느림 기준(몇 초부터 느리다고 볼지) | agent | `.env` 의 `PROVIDERS__LLM__FAST__FAILOVER__SLOW_RATIO` 등, `LIVE_FOLLOWUP_TIMEOUT_S` | 꼬리 질문 6초 · 다듬기 2초 · 화자 판정 2초(임시 값) | agent `docs/providers.md` |
 | 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
-| 새 표 `IV_NG_REGEN_PLAN` | backend | `db/oracle/schema.sql` 로 스키마를 만들 때 함께 생긴다. 이미 만든 DB 라면 이 표와 시퀀스 `IV_NG_REGEN_PLAN_SEQ` 를 더한다 | 서버가 뜨지 않는다(dev · prod 는 스키마를 검사한다) | backend `docs/database.md` |
+| 처음 관리자 | backend | 환경변수 `INITIAL_ADMINS`(사번. 쉼표로 여럿) | 개인 관리자 줄을 넣지 않는다 | backend `application.yml` 의 `app.permission` |
+| 사내 사람 정보 읽기 | backend | 사내 USERS · DEPARTMENT 를 읽는 구현을 붙이고 `app.hr.mode` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.hr` |
+| 경력 지원자 가져오기 · 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.source` · `extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
+| 메일 보내기 | backend | 환경변수 `MAIL_MODE`(off · log · knox) | 보내지 않는다 | backend `docs/mail.md` |
 
 사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델로만 확인했다):
 

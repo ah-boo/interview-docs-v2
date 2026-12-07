@@ -8,15 +8,16 @@
 
 ## 1. 스킬을 부르는 방법
 
-- 채팅 입력란에 `/스킬이름`을 입력한다. 예: `/dsinterview-ui`, `/code-review`.
-- 이름을 부르지 않아도 요청이 스킬의 설명과 맞으면 Claude가 알아서 쓴다. 예: "화면 다듬어 줘"라고 하면 `dsinterview-ui`를 쓴다.
-- 어떤 스킬을 쓸지 모르겠으면 `/dsinterview-skills`를 부른다. 하려는 일을 듣고 이 문서의 표에서 맞는 스킬을 골라 준다(프로젝트 안의 `.claude/skills/dsinterview-skills/`).
+- 채팅 입력란에 `/스킬이름`을 입력한다. 예: `/frontend-dsinterview-ui`, `/code-review`.
+- 이름을 부르지 않아도 요청이 스킬의 설명과 맞으면 Claude가 알아서 쓴다. 예: "화면 다듬어 줘"라고 하면 `frontend-dsinterview-ui`를 쓴다.
+- 어떤 스킬을 쓸지 모르겠으면 그 레포의 `dsinterview-skills`를 부른다(예: `/frontend-dsinterview-skills`). 하려는 일을 듣고 맞는 스킬을 골라 준다.
+- 프로젝트 안의 `.claude/skills/`에는 세 레포의 작업 절차(8번)가 `frontend-` · `backend-` · `agent-` 를 앞에 붙인 이름으로 들어 있다(예: `/frontend-dsinterview-ui`, `/backend-add-query-mapper`).
 
 ## 2. 화면 작업 (interview-frontend, interview-frontend-v2)
 
 | 스킬 | 언제 쓰나 |
 | --- | --- |
-| `/dsinterview-ui` | **기본으로 쓴다.** 이 프로젝트 전용 스킬이다. 프로젝트의 디자인 규칙(frontend `docs/ui-guide.md`)을 먼저 지키고, 아래 디자인 스킬에서 이 프로젝트에 맞는 것만 골라 쓴다. 화면을 새로 만들거나, 고치거나, 검토할 때 쓴다 |
+| `/frontend-dsinterview-ui` | **기본으로 쓴다.** 이 프로젝트 전용 스킬이다. 프로젝트의 디자인 규칙(frontend `docs/ui-guide.md`)을 먼저 지키고, 아래 디자인 스킬에서 이 프로젝트에 맞는 것만 골라 쓴다. 화면을 새로 만들거나, 고치거나, 검토할 때 쓴다 |
 | `/design-review` | 화면 하나를 한 번에 검토하고 다듬을 때. 문제를 먼저 찾고, 확인을 받은 뒤 고친다. 프로젝트 규칙은 담겨 있지 않다 |
 | `web-design-guidelines` | 접근성과 UX 지침을 지켰는지만 점검할 때 |
 | `impeccable` | 위계, 배치, 문구, 반응형, 빈 화면 같은 세부를 다듬을 때 |
@@ -25,7 +26,7 @@
 | `hallmark` | 새 페이지를 처음부터 디자인할 때. 이미 있는 화면에는 이름을 직접 불러야 동작한다(`/hallmark audit <대상>`) |
 | `dataviz` | 운영 현황, AI 품질 같은 차트나 대시보드를 그릴 때 |
 
-아래 여섯 개(`web-design-guidelines` ~ `hallmark`)는 일반 디자인 스킬이라 프로젝트 규칙과 부딪히는 제안을 할 수 있다. 무엇을 받아들이고 버릴지는 `dsinterview-ui`에 정해 두었으니, 화면 작업은 `/dsinterview-ui`로 시작하는 것이 안전하다.
+아래 여섯 개(`web-design-guidelines` ~ `hallmark`)는 일반 디자인 스킬이라 프로젝트 규칙과 부딪히는 제안을 할 수 있다. 무엇을 받아들이고 버릴지는 `dsinterview-ui`에 정해 두었으니, 화면 작업은 `/frontend-dsinterview-ui`로 시작하는 것이 안전하다.
 
 ## 3. 코드 품질 (세 레포 공통)
 
@@ -62,6 +63,7 @@
 | `update-config` | 자동 실행(훅), 권한, 환경 변수를 설정할 때 |
 | `anthropic-skills:skill-creator` | `dsinterview-ui` 같은 프로젝트 전용 스킬을 더 만들거나 고칠 때 |
 | `find-skills` | 필요한 기능의 스킬이 있는지 찾아 설치할 때 |
+| `/interview-me` | 요구사항이나 문서를 놓고 질문을 주고받으며 명세를 정리할 때(프로젝트 안의 `.claude/skills/interview-me/`) |
 
 ## 6. 이 프로젝트에는 맞지 않는 것
 
@@ -105,4 +107,4 @@
 ## 9. 이 문서를 고칠 때
 
 - 스킬을 새로 설치하거나 프로젝트 전용 스킬을 만들면 이 문서의 표에 한 줄을 더한다.
-- `.claude/skills/dsinterview-skills/SKILL.md`에 같은 내용의 요약이 있다. 이 문서가 원본이고, 둘이 다르면 이 문서가 맞다. 이 문서를 고치면 그 파일도 같이 고친다.
+- `.claude/skills/`의 `frontend-dsinterview-skills` · `backend-dsinterview-skills` · `agent-dsinterview-skills`(각 `SKILL.md`)에 같은 내용의 요약이 있다. 이 문서가 원본이고, 둘이 다르면 이 문서가 맞다. 이 문서를 고치면 그 파일도 같이 고친다.

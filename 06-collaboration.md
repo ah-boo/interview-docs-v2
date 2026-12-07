@@ -24,7 +24,6 @@
 5. PR은 작게(리뷰어가 15분 안에 읽을 크기). 큰 기능은 여러 PR로 쪼갠다.
 6. 덜 끝난 기능은 **기능 플래그로 가린 채** 합친다. 오래 사는 작업 브랜치를 두지 않는다.
    - frontend: `import.meta.env.VITE_FEATURE_<이름>`, 또는 라우트·메뉴에 아직 연결하지 않음
-     - frontend에는 이것과 별개로 `src/lib/features.js`가 있다. 다 만든 기능을 **주차별 목업에서만** 그 주차까지 숨기는 스위치다(개발 서버와 배포에서는 항상 켜진다). 덜 끝난 기능을 가리는 데 쓰지 않는다. 새 화면을 더할 때 몇 주 차 목업부터 보일지 여기에 적는다(frontend `docs/setup.md`의 "주차별 목업", skill `add-screen`).
    - backend: `app.features.<이름>` (`application.yml`)
    - agent: 새 구현을 넣되 기본 설정값에는 넣지 않는다(새 화자 판정기는 `SPEAKER_CHAIN` 기본값에서 빼고, 새 provider는 `providers.yaml` 기본값을 바꾸지 않고, 새 음성 저장소는 `AUDIO_STORE` 기본값을 바꾸지 않는다)
 7. 합치기 전에 레포의 확인 명령을 통과시킨다.
@@ -88,16 +87,18 @@ API 명세 원본은 이 폴더의 [03-api-contract.md](03-api-contract.md)다. 
 | frontend | `add-screen` | 화면 추가 |
 | | `add-api-call` | 백엔드 호출 추가(모의 서버 포함) |
 | | `work-on-live-room` | 면접 방(실시간) 수정 |
+| | `dsinterview-ui` | 이미 있는 화면 다듬기 · 검토 |
 | backend | `add-api-endpoint` | 엔드포인트 추가 |
 | | `add-entity-and-migration` | 테이블·컬럼 추가(Oracle 주의점) |
 | | `add-query-mapper` | 여러 표를 묶는 조회(MyBatis XML 매퍼) |
-| | `add-candidate-source` | 엑셀 컬럼 변경, 다른 입력 통로 추가(경력은 채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다. 11/18 회의. 받은 것은 아직 없다. 지금 코드의 자리는 API용 변환 클래스다) |
+| | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/ExperiencedSource`) 구현 추가(채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다. 받은 것은 아직 없다) |
 | agent | `add-provider` | LLM·STT 교체·추가 |
 | | `add-graph` | 새 AI 작업(프롬프트 → 그래프 → 테스트) |
 | | `tune-audio-pipeline` | 청크·지연·VAD 조정 |
 | | `update-blind-rules` | 블라인드·금지 질문 기준 반영 |
 | 세 레포 공통 | `change-api-contract` | API 변경 |
 | | `port-legacy-feature` | 기존 사내 코드의 기능 가져오기 ([07](07-legacy-porting-guide.md)) |
+| | `dsinterview-skills` | 하려는 일에 맞는 skill 고르기 |
 
 ### 5.3 요청하는 요령
 

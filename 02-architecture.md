@@ -26,12 +26,12 @@
 | 레포 | 맡는 것 | 맡지 않는 것 |
 | --- | --- | --- |
 | frontend | 화면, 마이크 수집, 표시 | 업무 규칙, 권한 판단 |
-| backend | DB의 모든 읽기·쓰기, 인증·권한, 엑셀 처리, 면접·방·평가·보고서의 상태, AI 작업 관리 | 모델 호출, 프롬프트, 오디오 처리 |
+| backend | DB의 모든 읽기·쓰기, 인증·권한, 엑셀 처리, 신입 시즌 · 조, 경력 면접 · 방 · 리포트 · 메일의 상태, 공통 코드 | 모델 호출, 프롬프트, 오디오 처리 |
 | agent | STT, 전사 다듬기, 화자 판정, 질문 매칭, 요약·질문·꼬리질문·평가·보고서 생성, 블라인드 검사 | DB 접근, 사용자 인증(입장권 검증만) |
 
 경계의 이유:
 
-- **backend가 DB를 독점**해야 DB 교체(H2 → Oracle)와 개인정보 통제가 한 레포에서 끝난다.
+- **backend가 DB를 독점**해야 DB 교체(H2 → Oracle)와 개인정보 통제가 한 레포에서 끝난다. 쓰기는 JPA, 여러 표를 묶는 조회는 MyBatis다(2026-12-04).
 - **agent가 AI를 독점**해야 모델 교체가 한 레포에서 끝나고, Python 생태계(LangGraph)를 그대로 쓴다.
 - 오디오만 예외로 **브라우저 → agent 직접**이다. 20개 방의 오디오를 Java를 거쳐 중계하면 지연과 부하만 는다. 대신 backend가 발급한 5분짜리 입장권으로만 붙을 수 있다.
 
@@ -40,9 +40,10 @@
 ### 면접 전
 
 ```
-엑셀 ─▶ backend upload ─▶ 행 검증 · 블라인드 컬럼 제거 ─▶ 면접자 저장 (실패 행은 오류 목록)
-                                   │
-자동 매칭 ─▶ 면접 + 면접관 배정 ─▶ 브리핑(사전 리포트) 작업(AiJob) ─▶ agent /briefings ─▶ 요약 · 질문 저장
+신입: 지원자 파일 8종 + 일정 파일 2종 ─▶ backend newgrad ─▶ 행 검증 · 블라인드 열 제거 ─▶ 조 계산
+      ─▶ 저녁 자동 생성(또는 다시 만들기) ─▶ agent /briefings ─▶ 사전 리포트 · 질문 저장
+경력: 채용 시스템(지금은 견본) ─▶ backend experienced 가져오기 ─▶ 첨부 글자 추출 ─▶ 일정 맞추기
+      ─▶ agent /briefings ─▶ 사전 리포트 · 질문 저장
 ```
 
 ### 면접 중
@@ -57,9 +58,9 @@
 ### 면접 후
 
 ```
-종료 ─▶ backend ─▶ agent finalize ─┬─▶ (즉시) AI 평가 ─▶ 보고서 v1 (LIVE 초안)       ← 신입(실시간 기능을 열었을 때): 1~2분 안
-                                   └─▶ (뒤에서) 방 전체 음성 사후 STT ─▶ backend 콜백 ─▶ AI 평가 다시
-                                         ─▶ 전사 교체 ─▶ 보고서 v2 (REFINED 보정본) ─▶ 음성 폐기
+종료 ─▶ backend 리포트 줄(PENDING) ─▶ agent finalize ─▶ 받아 적은 말로 리포트 (LIVE)
+        (뒤에서) 방 전체 음성 사후 STT ─▶ backend 콜백 ─▶ 전사 교체 ─▶ 리포트 다시 (REFINED)
+        ─▶ 면접위원에게 메일(켜져 있을 때) ─▶ 음성 폐기
 ```
 
 ## 3. 교체 지점
@@ -71,10 +72,12 @@
 | DB | backend `application-<profile>.yml` | 프로파일 전환. 엔티티·쿼리는 그대로 |
 | Redis (단일 ↔ Sentinel) | backend·agent 설정 | 설정만 |
 | 인증(개발용 ↔ AD SSO) | backend `auth`, frontend 로그인 화면 | `AuthProvider` 구현 추가 |
-| 면접자 데이터 통로(엑셀 ↔ 채용 시스템의 읽기 전용 DB 테이블) | backend `CandidateSource` | 구현 추가. 저장 로직은 공용. 경력은 채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다(11/18 회의. 받은 것은 아직 없다. 지금 코드의 자리는 API용 변환 클래스다) |
+| 경력 지원자 · 일정 통로(견본 ↔ 채용 시스템의 읽기 전용 DB 테이블) | backend `experienced/ExperiencedSource`(`app.experienced.source`) | 구현 추가. 저장 로직은 공용. 채용 시스템에서 받은 것은 아직 없다 |
+| 첨부파일 글자 추출(견본 ↔ 실제 추출기) | backend `experienced/AttachmentExtractor`(`app.experienced.extractor`) | 구현 추가 |
+| 사내 사람 정보(견본 ↔ 사내 USERS · DEPARTMENT) | backend `user/PersonDirectory`(`app.hr.mode`) | 구현 추가 |
+| 메일(끔 ↔ 로그 ↔ Knox 메일) | backend `mail/MailSender`(`MAIL_MODE`) | 설정. Knox 메일은 `mail/KnoxMailSender`를 사내에서 채운다 |
 | 엑셀 컬럼(신입 지원자 · 일정 파일) | backend `newgrad-columns.yml` | 설정만 |
 | 블라인드·금지 질문 기준 | backend `newgrad-columns.yml`(컬럼), agent `config/blind_rules.yaml`(주제·표현) | 설정만 |
-| 면접관 매칭 방식 | backend `InterviewerMatcher` | 구현 추가 |
 | 녹음 보관(안 함 ↔ 보관) | agent `audio.retention`, `audio.store` | 설정. 파일 저장 구현이 들어 있음(기본 꺼짐) |
 | 화자 판정 방식 | agent `app/speaker/` | 판정기 추가·순서 변경 |
 | 음성 입력(브라우저 마이크 ↔ Knox Teams) | agent 오디오 입력, frontend `audioOwner` | 미확정. Knox가 전사를 주면 STT 단계를 건너뛰는 입력을 더한다 |

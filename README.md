@@ -32,10 +32,10 @@ interview/
 | 맨 먼저 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-11-30에 frontend `faa1915` 로 만든 것이다. 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
 | 맨 먼저 | [23-mockup-diff-2026-11-30.md](23-mockup-diff-2026-11-30.md) | 2026-11-27에 받은 새 목업과 지금 화면의 차이: 새로 넣은 것, 다르게 만든 것, 아직 실제로 되지 않는 것, 정하지 않은 것 |
 | 4 | [24-voice-capture-2026-12-01.md](24-voice-capture-2026-12-01.md) | 경력 화상 면접에서 음성을 받는 방법(안, 2026-12-01): 사내 음성 인식의 상황, 지원자 목소리를 면접위원 노트북의 브라우저 소리 공유로 받는 흐름 그림, 화자 구분, Whisper가 지어내는 글을 막는 방법과 따로 떼어 둔 파일, v2에서 고칠 곳, 확인할 것. 만들지 않았다 |
-| 3 | [25-db-design-2026-12-02.md](25-db-design-2026-12-02.md) | DB 구조 점검과 바꿀 안(2026-12-02): 지금 DB 구조와 외래 키가 없는 것의 확인 결과, 신입 엑셀 10종(지원자 8종 + 일정 2종)을 저장하는 두 안(JSON 한 덩어리와 10종을 모두 표로 나누기)의 전체 그림 · 시나리오 · ERD, 조 매핑과 사전 질문 생성, 면접위원마다 다른 질문과 페르소나의 두 안, 로그인과 권한, 정해야 하는 것. 바꿀 안은 만들지 않았다 |
+| 3 | [25-db-design-2026-12-02.md](25-db-design-2026-12-02.md) | DB 구조 점검과 바꿀 안(2026-12-02): 지금 DB 구조와 외래 키가 없는 것의 확인 결과, 신입 엑셀 10종(지원자 8종 + 일정 2종)을 저장하는 두 안(JSON 한 덩어리와 10종을 모두 표로 나누기)의 전체 그림 · 시나리오 · ERD, 조 매핑과 사전 질문 생성, 면접위원마다 다른 질문과 페르소나의 두 안, 로그인과 권한, 정해야 하는 것. 바꿀 안은 만들지 않았다. 그 뒤의 설계(2026-12-04)와 구현은 backend `docs/db-v2/20261204/`에 있다 |
 | 10 | [20-wbs-2026-11-30.xlsx](20-wbs-2026-11-30.xlsx) | WBS(엑셀, 2026-11-30): 1단계의 일 117건(이미 만든 것 43건, 남은 일 74건)을 대 · 중 · 소 3단계로 나눈 표. 주별 간트 막대, 담당자 · 진척률 · 실제 일자 · 공수 칸(비어 있다)이 있다. 남은 일의 주와 자리는 제안이다 |
 | 10 | [20-wbs-2026-11-30.html](20-wbs-2026-11-30.html) | WBS 를 웹 화면으로 보는 파일(보기 전용, 서버 없이 연다). 주별로 남은 일의 양, 진척, 작업마다의 일정 막대. 고치는 것은 엑셀 파일에서 한다 |
-| 08 | [22-packages-2026-11-30.csv](22-packages-2026-11-30.csv) | 세 레포가 받는 패키지와 버전 427건(엑셀로 연다). 사내 미러에 있는지 대조하는 용도 |
+| 08 | [22-packages-2026-11-30.csv](22-packages-2026-11-30.csv) | 세 레포가 받는 패키지와 버전 431건(엑셀로 연다). 사내 미러에 있는지 대조하는 용도 |
 | 회의 | [21-meeting-questions-2026-12-02.md](21-meeting-questions-2026-12-02.md) | 12/2 회의에서 물을 것 한 장: 받을 자료 2건, 답을 받고 싶은 것 5건, 협의할 것 3건(05번 문서의 59 ~ 69번에서 뽑았다) |
 | 회의 | [13-minutes-2026-11-11.md](13-minutes-2026-11-11.md) | 11/11 현업 회의록: 과제 범위, 필요한 데이터, 위험, 현업 희망 일정. 11/18에 바뀐 것을 표로 붙였다 |
 | 회의 | [14-minutes-2026-11-18.md](14-minutes-2026-11-18.md) | 11/18 현업 회의록: 목업에 대한 의견, 정한 방향(경력 위주, 신입은 실시간 잠금), 각자 할 일. 11/25 회의에서 바뀐 것은 16번에 있다 |
@@ -61,17 +61,17 @@ interview/
 
 | 레포 | 먼저 볼 것 | 그 밖 |
 | --- | --- | --- |
-| frontend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `realtime-room.md`, `ui-guide.md`, `setup.md`, `auth.md`, `open-questions.md` |
-| backend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `database.md`, `auth.md`, `mail.md`, `open-questions.md` |
-| agent | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `providers.md`, `audio-pipeline.md`, `speaker-separation.md`, `concurrency.md`, `blind-rules.md`, `prompts.md`, `open-questions.md` |
+| frontend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `realtime-room.md`, `ui-guide.md`, `setup.md`, `auth.md`, `open-questions.md`, `licenses.md` |
+| backend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `database.md`, `erd.md`, `db-v2/`, `auth.md`, `mail.md`, `open-questions.md`, `licenses.md` |
+| agent | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `providers.md`, `audio-pipeline.md`, `speaker-separation.md`, `concurrency.md`, `blind-rules.md`, `prompts.md`, `open-questions.md`, `licenses.md` |
 
 세 레포 모두 `docs/contract/api-contract.md`(API 명세 복사본)와 `.opencode/skills/`(OpenCode용 작업 절차)가 있다.
 
 ## 지금 상태
 
 - 반입은 1주 차에 끝났다. 그 뒤에 바뀐 것은 주차별로 사내 레포에 올린다.
-- 2026-11-18 현업 회의의 결정(경력 우선, 신입은 실시간 잠금 등)은 API 명세와 백엔드, 프런트엔드에 반영했고 Agent에는 면접 종류만 반영했다(01의 6장). 1단계 개발은 2027-01-15에 끝내는 것이 목표다(10).
-- **fake AI**(가짜 LLM·STT)로 전체 흐름이 돈다. 실제 사내 LLM·Whisper·Oracle·Redis Sentinel·AD SSO는 사내에서 설정을 바꿔 붙인다(08).
+- 11/18 · 11/25 · 12/2 현업 회의의 결정은 API 명세와 세 레포에 반영했다. 지금 기준 회의록은 26번이다. 1단계 개발은 2027-01-15에 끝내는 것이 목표다(10).
+- **fake AI**(가짜 LLM·STT)로 전체 흐름이 돈다. 실제 사내 LLM·Whisper·Oracle·Redis Sentinel·AD SSO는 사내에서 설정을 바꿔 붙인다(08). 경력 지원자 가져오기 · 첨부 글자 추출 · 사내 사람 정보도 견본 구현이다(prod 에서는 견본이면 서버가 뜨지 않는다).
 - 개인정보 암호화(KMS)는 아직 없다. 적용 방식이 나오면 8주 차에 붙인다(10).
 - AI 결과의 **품질**은 실제 모델을 붙인 뒤에 검증한다. fake는 모양과 흐름만 맞춘다.
-- 현업 시연은 서버 없이 여는 목업(HTML 한 파일)으로 한다. 3~11주 차 회의용 목업이 주차마다 하나씩 만들어져 있고, 주차가 올라갈수록 보이는 기능이 늘어난다. 목업 안의 "달라진 것"이 그 주차에 더해진 것을 보여 준다(frontend `docs/setup.md`의 "주차별 목업").
+- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 주차별 목업은 v2에서 없앴다.
