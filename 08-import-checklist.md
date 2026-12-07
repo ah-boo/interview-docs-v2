@@ -148,6 +148,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 대신 쓸 모델(주 모델이 실패하거나 느릴 때) | agent | `.env` 의 `PROVIDERS__LLM__<역할>__FALLBACK__*` 와 그 키. 면접 중에 넘어가게 하려면 `FAST` 역할에 적는다 | 넘어가지 않는다(실패하면 실패) | agent `docs/providers.md` "대신 쓸 모델" |
 | 느림 기준(몇 초부터 느리다고 볼지) | agent | `.env` 의 `PROVIDERS__LLM__FAST__FAILOVER__SLOW_RATIO` 등, `LIVE_FOLLOWUP_TIMEOUT_S` | 꼬리 질문 6초 · 다듬기 2초 · 화자 판정 2초(임시 값) | agent `docs/providers.md` |
 | 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
+| 표 접두사(개발과 운영이 같은 DB 계정을 쓴다) | backend | dev · local 은 `DEV_` 가 기본(`DB_TABLE_PREFIX`). prod 는 넣지 않는다 | dev 인데 비우면 서버가 뜨지 않는다 | backend `docs/database.md` 3장. 개발 DB 의 스크립트는 `./gradlew generatePrefixedSchema` |
 | 처음 관리자 | backend | 환경변수 `INITIAL_ADMINS`(사번. 쉼표로 여럿) | 개인 관리자 줄을 넣지 않는다 | backend `application.yml` 의 `app.permission` |
 | 사내 사람 정보 읽기 | backend | 사내 USERS · DEPARTMENT 를 읽는 구현을 붙이고 `app.hr.mode` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.hr` |
 | 경력 지원자 가져오기 · 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.source` · `extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
