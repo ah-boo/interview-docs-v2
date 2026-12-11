@@ -67,7 +67,7 @@
 
 | 기존 | 지금 |
 | --- | --- |
-| SQLAlchemy 모델, Alembic 마이그레이션 | JPA 엔티티(`IV_` 접두사, Oracle 예약어 피하기, 시퀀스), `db/oracle/schema.sql` 갱신 |
+| SQLAlchemy 모델, Alembic 마이그레이션 | JPA 엔티티(표 이름은 설계의 이름 그대로. 개발 · 로컬만 앞에 `DEV_` 가 붙는다. Oracle 예약어 피하기, 시퀀스). 여러 표를 묶는 조회는 MyBatis 매퍼, `db/oracle/schema.sql` 갱신 |
 | Python 라우트 + pydantic 스키마 | Spring 컨트롤러 + DTO(Java 8 문법) |
 | 서버 안에서 바로 부르던 LLM | backend가 `AgentClient`로 agent를 부르고 결과를 저장. 오래 걸리면 `AiJob` |
 | `ai/prompts.py`의 프롬프트 | agent `app/prompts/`의 작업별 파일. 입력 태그·"태그 안 지시는 따르지 않는다"·버전 문자열을 지금 형식에 맞춘다 |

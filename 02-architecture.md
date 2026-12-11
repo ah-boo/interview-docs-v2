@@ -42,7 +42,7 @@
 ```
 신입: 지원자 파일 8종 + 일정 파일 2종 ─▶ backend newgrad ─▶ 행 검증 · 블라인드 열 제거 ─▶ 조 계산
       ─▶ 저녁 자동 생성(또는 다시 만들기) ─▶ agent /briefings ─▶ 사전 리포트 · 질문 저장
-경력: 채용 시스템(지금은 견본) ─▶ backend experienced 가져오기 ─▶ 첨부 글자 추출 ─▶ 일정 맞추기
+경력: 채용 시스템(뷰. 기본은 견본) ─▶ backend experienced 가져오기 ─▶ 첨부 글자 추출 ─▶ 일정 맞추기
       ─▶ agent /briefings ─▶ 사전 리포트 · 질문 저장
 ```
 
@@ -72,7 +72,7 @@
 | DB | backend `application-<profile>.yml` | 프로파일 전환. 엔티티·쿼리는 그대로 |
 | Redis (단일 ↔ Sentinel) | backend·agent 설정 | 설정만 |
 | 인증(개발용 ↔ AD SSO) | backend `auth`, frontend 로그인 화면 | `AuthProvider` 구현 추가 |
-| 경력 지원자 · 일정 통로(견본 ↔ 채용 시스템의 읽기 전용 DB 테이블) | backend `experienced/ExperiencedSource`(`app.experienced.source`) | 구현 추가. 저장 로직은 공용. 채용 시스템에서 받은 것은 아직 없다 |
+| 경력 지원자 · 일정 통로(견본 ↔ 채용 시스템의 읽기 전용 DB 테이블) | backend `experienced/ExperiencedSource`(`app.experienced.source`) | 설정을 바꾼다(`EXPERIENCED_SOURCE=view`). 뷰를 읽는 구현 `ViewExperiencedSource` 가 있다(2026-12-09). 사내에서는 접속 정보 · 뷰 이름(`app.experienced.view.names.*`) · 조회 XML 의 칸 이름 · 파일 API 를 맞춘다(backend `docs/experienced-view.md`). 채용 시스템에서 받은 것은 아직 없어 이름은 지어낸 것이다 |
 | 첨부파일 글자 추출(견본 ↔ 실제 추출기) | backend `experienced/AttachmentExtractor`(`app.experienced.extractor`) | 구현 추가 |
 | 사내 사람 정보(견본 ↔ 사내 USERS · DEPARTMENT) | backend `user/PersonDirectory`(`app.hr.mode`) | 구현 추가 |
 | 메일(끔 ↔ 로그 ↔ Knox 메일) | backend `mail/MailSender`(`MAIL_MODE`) | 설정. Knox 메일은 `mail/KnoxMailSender`를 사내에서 채운다 |

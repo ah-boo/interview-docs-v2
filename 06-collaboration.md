@@ -91,7 +91,7 @@ API 명세 원본은 이 폴더의 [03-api-contract.md](03-api-contract.md)다. 
 | backend | `add-api-endpoint` | 엔드포인트 추가 |
 | | `add-entity-and-migration` | 테이블·컬럼 추가(Oracle 주의점) |
 | | `add-query-mapper` | 여러 표를 묶는 조회(MyBatis XML 매퍼) |
-| | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/ExperiencedSource`) 구현 추가(채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다. 받은 것은 아직 없다) |
+| | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/ExperiencedSource`): 채용 시스템의 뷰를 읽는 구현(`ViewExperiencedSource`)에 실제 뷰 · 칸 이름을 맞추기(받은 것은 아직 없다. backend `docs/experienced-view.md`) |
 | agent | `add-provider` | LLM·STT 교체·추가 |
 | | `add-graph` | 새 AI 작업(프롬프트 → 그래프 → 테스트) |
 | | `tune-audio-pipeline` | 청크·지연·VAD 조정 |

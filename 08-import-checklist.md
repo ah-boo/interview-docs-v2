@@ -151,7 +151,9 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 표 접두사(개발과 운영이 같은 DB 계정을 쓴다) | backend | dev · local 은 `DEV_` 가 기본(`DB_TABLE_PREFIX`). prod 는 넣지 않는다 | dev 인데 비우면 서버가 뜨지 않는다 | backend `docs/database.md` 3장. 개발 DB 의 스크립트는 `./gradlew generatePrefixedSchema` |
 | 처음 관리자 | backend | 환경변수 `INITIAL_ADMINS`(사번. 쉼표로 여럿) | 개인 관리자 줄을 넣지 않는다 | backend `application.yml` 의 `app.permission` |
 | 사내 사람 정보 읽기 | backend | 사내 USERS · DEPARTMENT 를 읽는 구현을 붙이고 `app.hr.mode` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.hr` |
-| 경력 지원자 가져오기 · 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.source` · `extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
+| 경력 지원자 가져오기(채용 시스템의 뷰) | backend | 환경변수 `EXPERIENCED_SOURCE=view`, 접속 정보 `EXP_VIEW_DB_URL` · `EXP_VIEW_DB_USERNAME` · `EXP_VIEW_DB_PASSWORD`, 뷰 이름 `app.experienced.view.names.*`, 칸 이름은 `src/main/resources/recruit-view/ExperiencedViewQueryMapper.xml`, 첨부 원본은 `EXP_FILE_API_URL` · `EXP_FILE_API_KEY` | 견본으로 돈다. prod 는 뜨지 않는다. `view` 인데 값이 비면 서버가 뜨지 않고 무엇이 비었는지 알려 준다 | backend `docs/experienced-view.md` |
+| 경력 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
+| 글로벌인재포털 주소(경력 면접 후 화면의 바로가기) | frontend | `src/lib/links.js` 의 `GLOBAL_TALENT_PORTAL_URL`. 사내 주소라 사내 레포에서만 채운다 | 단추를 누르면 빈 창이 열린다 | frontend `docs/architecture.md`, [05-open-questions.md](05-open-questions.md) 73번 |
 | 메일 보내기 | backend | 환경변수 `MAIL_MODE`(off · log · knox) | 보내지 않는다 | backend `docs/mail.md` |
 
 사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델로만 확인했다):
@@ -178,7 +180,7 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 
 ### 운영 전 보안 점검
 
-- [ ] 모든 비밀값을 환경변수로 교체(JWT 키, `INTERNAL_API_KEY`, `ROOM_TICKET_SECRET`, DB·Redis 비밀번호, 모델 API 키). 레포의 개발용 기본값이 운영에 남아 있지 않은지
+- [ ] 모든 비밀값을 환경변수로 교체(JWT 키, `INTERNAL_API_KEY`, `ROOM_TICKET_SECRET`, DB·Redis 비밀번호, 모델 API 키, 채용 시스템 뷰의 `EXP_VIEW_DB_PASSWORD` 와 파일 API 의 `EXP_FILE_API_KEY`). 레포의 개발용 기본값이 운영에 남아 있지 않은지
 - [ ] backend의 개발용 로그인(`/auth/dev-login`)이 운영 프로파일에서 닫혀 있는지
 - [ ] agent의 내부 API(`/internal/v1`)가 사내망 안에서 backend만 부를 수 있는지
 - [ ] 개인정보 암호화(KMS) 적용. 8주 차에 붙인다([10-roadmap.md](10-roadmap.md) 3장). 붙이기 전에 넣은 데이터는 지우고 다시 넣는다
