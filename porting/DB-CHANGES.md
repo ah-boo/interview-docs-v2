@@ -15,3 +15,4 @@
 | P014 | 2026-12-14 | 없음(API · 화면만) | - | - | - | 필요 없음 |
 | P015 | 2026-12-14 | 없음(frontend 만) | - | - | - | 필요 없음 |
 | P016 | 2026-12-14 | 없음(frontend 만) | - | - | - | 필요 없음 |
+| P017 | 2026-12-14 | `20261214_new_grad_kind_report_check_point.sql` | 표 `new_grad_interview_kind_report` · `new_grad_check_point`, 칸 `new_grad_question_set.kind_report_id` · `new_grad_question.check_point_id` VARCHAR2(20 CHAR), CHECK 16 · 유니크 3 · 외래 키 7 · 인덱스 7 | - | 이미 있는 질문은 두 칸이 NULL(값 채우기 없음) | - / - |
