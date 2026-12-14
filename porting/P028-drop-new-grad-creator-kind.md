@@ -27,8 +27,9 @@ P027 로 신입 면접위원 묶음을 없앤 뒤 `new_grad_question_set.creator
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P028-backend-1.patch` | (푸시 뒤에 채움) |
+| 1 | backend | `P028-backend-1.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/76dc6a0ad6832aed1cd65d4a6ecf1706c8e8b1f7.patch` |
 
+- 외부 커밋(외부 main): backend `76dc6a0`.
 - API 명세 변경이 없어 코드 커밋 하나다.
 - 앞서 옮겨야 하는 설명서: **P027**(면접위원 묶음을 지워야 `creator_kind` 가 둘만 남는다).
 
