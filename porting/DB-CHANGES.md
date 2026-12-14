@@ -1,0 +1,14 @@
+# 사내 DB 변경 기록 (P012 ~)
+
+이식 단계마다 사내 DB에 **더하거나 지운 것만** 순서대로 적는다(2026-12-14 사용자 결정 "수정 단계에서 삭제 되고, 추가 된 것 들만 디비에 적용할 수 있게"). 규칙은 [README.md](README.md) 3장.
+
+- 사내 DB는 위에서부터 차례로 적용한다. 건너뛰지 않는다. "사내 적용" 칸은 사내에서 돌린 뒤 채운다(개발 DB · 운영 DB 따로).
+- SQL 은 backend 레포 `db/oracle/changes/` 에 있다. 한 파일에 `prefix` 변수가 있어 운영(빈 값) · 개발(`DEV_`) DB 에 같이 쓴다. 다시 돌려도 된다.
+- 순서: SQL → 그 단계의 backend 올리기(dev/prod 는 `ddl-auto=validate` 라 SQL 이 먼저다).
+- 기준점: 2026-12-14 외부 main(backend `278e9cb`)의 `schema.sql` + `design-constraints.sql` 로 만든 DB. 그 전의 변경 SQL(`20261206` ~ `20261211`)은 P001 ~ P011 때 적용한 것으로 본다.
+- DB가 꼬였을 때만 비상용 `db/oracle/reset-app-tables.sql`(앱 표 · 시퀀스 모두 지움 → `schema.sql` → `design-constraints.sql`)을 쓴다. 데이터가 모두 사라진다.
+
+| 단계 | 날짜 | 변경 SQL | 더함 | 지움 | 바뀜 · 값 채우기 | 사내 적용(개발 / 운영) |
+|---|---|---|---|---|---|---|
+| P012 | 2026-12-14 | `20261214_season_applicant_type.sql` | `new_grad_recruitment.applicant_type` VARCHAR2(30 CHAR) NOT NULL | - | 이미 있는 시즌: 지원자 유형이 하나면 그 값, 아니면 `OPEN` | - / - |
+| P013 | 2026-12-14 | 없음(frontend 만) | - | - | - | 필요 없음 |

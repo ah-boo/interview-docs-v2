@@ -23,15 +23,11 @@
 
 ## 1. DB를 사내에 적용하는 방법
 
-2026-12-14 결정: **사내 DB에는 개발 · 시험 데이터뿐이라 지워도 된다.** 그래서 옛 값을 새 칸으로 옮기는 SQL은 쓰지 않는다.
+2026-12-14 결정(같은 날 바꿈): 처음에는 "사내 DB는 지워도 되니 단위마다 통째로 다시 만든다"로 정했다가, P012 를 옮기면서 사용자가 "디비를 전체 다 다시 생성하는건 비효율 적인거 같아 · 수정 단계에서 삭제 되고, 추가 된 것 들만 디비에 적용할 수 있게"로 바꿨다.
 
-- **DB가 바뀌는 단위는 "다시 만들기"로 적용한다.**
-  1. 앱 표 · 시퀀스를 모두 지우는 SQL(접두사 변수, 없는 것은 건너뜀)
-  2. 그 단위 판의 `db/oracle/schema.sql` → `db/oracle/design-constraints.sql`
-  3. 앱을 띄우면 처음 값(코드 · 에이전트 · 질문 유형 · 페르소나 · 처음 관리자)이 저절로 들어간다
-- 까닭: 사내 DB에 `design-constraints.sql` 이 실제로 들어갔는지, 제약 이름이 무엇인지 외부에서 알 수 없다. 이름을 짚어 지우는 ALTER 는 거기서 깨지기 쉽다. 다시 만들기는 늘 같은 결과가 나온다.
-- 지우는 SQL 은 한 번 만들어 두고(P012 에서) 다음 단위들이 그대로 쓴다. 표 · 시퀀스 목록은 그 단위 판의 `schema.sql` 과 지운 표(`permission` 등)를 함께 담는다.
-- 사내 DB에 실제로 써야 하는 데이터가 생기면 이 방법을 멈추고 ALTER 방식으로 돌아간다(그때 다시 정한다).
+- **단위마다 그 단위에서 더하거나 지운 것만 적용한다.** 변경 SQL 하나(backend `db/oracle/changes/YYYYMMDD_설명.sql`, `prefix` 변수로 운영 · 개발 같이)를 그 단위의 backend 커밋에 넣는다. 다시 돌려도 되게 쓰고, 필수 칸은 더함 → 값 채우기 → NOT NULL 순서. 규칙은 [porting/README.md](porting/README.md) 3장, 단계별 누적은 [porting/DB-CHANGES.md](porting/DB-CHANGES.md).
+- **이름 있는 제약 · 인덱스를 지울 때**: 사내 DB에 `design-constraints.sql` 이 실제로 들어갔는지, 제약 이름이 같은지 외부에서 알 수 없다. 그래서 지우는 SQL 은 이름을 박지 않고 `user_constraints` · `user_cons_columns` · `user_ind_columns` 에서 그 칸에 걸린 것을 찾아 지운다.
+- **비상용**: DB 가 꼬였을 때만 `reset-app-tables.sql` 로 통째로 다시 만든다(데이터가 사라진다).
 - 이 PC에는 Oracle 이 없다. 모든 SQL은 사내 개발 스키마에서 먼저 돌려 본다.
 - **준비할 것:** `design-constraints.sql` 은 backend `docs/db-v2/20261204/` 의 설계 SQL에서 만든다(`./gradlew generateDesignConstraints`). 12/14 설계(`docs/20261214/`)에는 문서만 있고 SQL 파일이 없다. 그래서 CHECK · 외래 키 · 함수 유니크는 (가) 설계 세션에 12/14 판 SQL을 받아 `docs/db-v2/20261214/` 로 옮기거나, (나) 단위마다 문서를 보고 손으로 더한다. 정할 것 11.
 

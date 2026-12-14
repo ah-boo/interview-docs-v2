@@ -18,7 +18,7 @@
 | 기본 시즌(서버가 만듦) | - | 유형 `OPEN`(설정 `app.new-grad.default-season-type`) |
 
 - 바뀌는 레포: **네 레포의 API 명세**, **backend**, **frontend**. agent 는 명세 복사본만 바뀐다.
-- **DB를 다시 만든다(3.5).** 사내 DB의 신입 · 경력 · 설정 데이터가 모두 지워지고, 처음 값은 앱이 다시 넣는다(2026-12-14 결정: 사내 DB에는 개발 · 시험 데이터뿐).
+- **DB 변경(3.5)**: 더함 `new_grad_recruitment.applicant_type` 칸 하나. 지움 없음. 데이터는 그대로이고, 이미 있는 시즌의 유형은 SQL 이 채운다.
 - **하지 않은 것(다음 변경)**: 시즌의 유형을 지원자 모두의 유형으로 쓰기, 시즌 목록 · 머리에 유형 보이기, 지원자 목록의 유형 셀렉트 · 열 빼기, 파일 올리기의 유형 안내 · 유형 판정 없애기, 지원자 표의 `applicant_type` 칸 지우기. 지금은 시즌에 적어 두기만 하고, 지원자의 유형은 전처럼 기본사항 파일의 값이다.
 
 ## 2. 가져올 패치
@@ -30,10 +30,12 @@
 | 3 | agent | `P012-agent-1.patch` | `https://github.com/ah-boo/interview-agent-v2/commit/a166314763b926205a85f4516f426b8f0cecb7bd.patch` |
 | 4 | backend | `P012-backend-2.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/1afd5bde85b35750d7677c12b85e80ce849c82a8.patch` |
 | 5 | frontend | `P012-frontend-2.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/e040d6d327a651f97a451ceffe78547cf8a778ee.patch` |
+| 6 | backend | `P012-backend-3.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/cfdea3faee1f3fa2645084b0ae58b12ab7236d37.patch` |
 
 - 패치 1 ~ 3 의 제목(같다): `[API 변경] contract: 신입 채용 시즌에 유형(applicantType)을 더한다`. 명세 파일 하나만 바뀐다.
 - 패치 4 의 제목: `newgrad: 채용 시즌을 만들 때 유형을 하나 고르게 한다`
 - 패치 5 의 제목: `newgrad: 채용 시즌 등록 팝업에 유형 고르기를 더한다`
+- 패치 6 의 제목: `db: 채용 시즌 유형 칸을 이미 있는 DB 에 더하는 변경 SQL`(2026-12-14 에 DB 적용 방법을 "다시 만들기"에서 "바뀐 것만"으로 바꾸며 더함. 변경 SQL 과 `docs/database.md` 만 바뀐다)
 - 외부 커밋: backend `932e3d2` · `1afd5bd`, frontend `4e37f34` · `e040d6d`, agent `a166314`(모두 외부 main). 그 바로 앞은 외부 main backend `278e9cb` · frontend `49c2f0e` · agent `f207ec3`.
 - 앞서 옮겨야 하는 설명서: 없음(P001 ~ P011 은 옮김).
 
@@ -47,6 +49,7 @@ curl -L -o C:\porting\P012-frontend-1.patch https://github.com/ah-boo/interview-
 curl -L -o C:\porting\P012-agent-1.patch https://github.com/ah-boo/interview-agent-v2/commit/a166314763b926205a85f4516f426b8f0cecb7bd.patch
 curl -L -o C:\porting\P012-backend-2.patch https://github.com/ah-boo/interview-backend-v2/commit/1afd5bde85b35750d7677c12b85e80ce849c82a8.patch
 curl -L -o C:\porting\P012-frontend-2.patch https://github.com/ah-boo/interview-frontend-v2/commit/e040d6d327a651f97a451ceffe78547cf8a778ee.patch
+curl -L -o C:\porting\P012-backend-3.patch https://github.com/ah-boo/interview-backend-v2/commit/cfdea3faee1f3fa2645084b0ae58b12ab7236d37.patch
 ```
 
 첫 줄이 `From <2장의 해시>` 로 시작하는지 본다.
@@ -66,7 +69,7 @@ git am -3 --keep-non-patch C:\porting\P012-<레포>-1.patch
 
 ### 3.3 backend
 
-같은 브랜치에서 `git am -3 C:\porting\P012-backend-2.patch`.
+같은 브랜치에서 `git am -3 C:\porting\P012-backend-2.patch` → `git am -3 C:\porting\P012-backend-3.patch`.
 
 ### 3.4 frontend
 
@@ -79,19 +82,26 @@ git am -3 --keep-non-patch C:\porting\P012-<레포>-1.patch
 
 끝나면 5.1 을 돌린다.
 
-### 3.5 DB 다시 만들기 (사람이 한다)
+### 3.5 DB 변경 (사람이 한다)
 
-dev/prod 는 `ddl-auto=validate` 라 새 칸이 없으면 앱이 뜨지 않는다. **새 backend 를 올리기 전에** 한다. 개발 DB 먼저, 운영은 운영 배포 때.
+| 더함 | 지움 | 바뀜 |
+|---|---|---|
+| `new_grad_recruitment.applicant_type` VARCHAR2(30 CHAR) NOT NULL(CHECK 없음) | 없음 | 없음(다른 표 · 코드 · 인덱스 그대로) |
 
-1. `db/oracle/reset-app-tables.sql`(패치 4 에 새로 든다)을 연다. 개발 DB 면 `prefix VARCHAR2(10) := '';` 를 `'DEV_'` 로 바꾼다. SQL*Plus 또는 SQL Developer(스크립트 실행, F5)로 돌린다.
-   - 출력: `지운 표: 54개`, 시퀀스 넷 `시퀀스 지움`. 처음 돌리는 DB 에서 `없음(건너뜀)` 이 나오면 그 표가 원래 없던 것이다.
-   - 앱 표 54개와 시퀀스 넷만 지운다. 사내 사용자 · 부서 표 등 목록에 없는 표는 건드리지 않는다.
-2. `db/oracle/schema.sql` 을 돌린다. 개발 DB 는 `./gradlew generatePrefixedSchema` 가 만든 `build/db/oracle-prefixed/schema.sql`.
-3. `db/oracle/design-constraints.sql` 을 돌린다. 개발 DB 는 `build/db/oracle-prefixed/design-constraints.sql`.
-4. 새 backend 를 올리고 띄운다. 코드 · 에이전트 · 질문 유형 · 페르소나 · 처음 관리자(`INITIAL_ADMINS`)는 앱이 넣는다. 사내에서 화면으로 고쳐 둔 설정(에이전트 지시 · 코드 이름 등)과 권한 연결은 다시 넣어야 한다.
+dev/prod 는 `ddl-auto=validate` 라 이 칸이 없으면 새 backend 가 뜨지 않는다. **새 backend 를 올리기 전에** 돌린다. 개발 DB 먼저, 운영은 운영 배포 때.
 
-- 되돌릴 수 없다. 지우기 전에 남겨 둘 것이 있으면 내보내 둔다.
+1. `db/oracle/changes/20261214_season_applicant_type.sql`(패치 6 에 든다)을 연다. 개발 DB 면 `prefix VARCHAR2(10) := '';` 를 `'DEV_'` 로 바꾼다.
+2. SQL*Plus 또는 SQL Developer(스크립트 실행, F5)로 돌린다. 하는 일: 칸을 NULL 허용으로 더함 → 이미 있는 시즌의 값을 채움 → NOT NULL 로 바꿈.
+3. 출력을 본다.
+   - `칸 더함: …APPLICANT_TYPE` (이미 있으면 `칸 있음(건너뜀)`)
+   - `지원자 유형으로 채운 시즌 n개, OPEN 으로 넣은 시즌 m개`: 시즌의 지원자가 모두 한 유형이면 그 유형, 지원자가 없거나 유형이 섞였으면 `OPEN`.
+   - `OPEN 으로 넣음(…): <시즌 ID> <이름>` 줄이 있으면, 그 시즌이 공채가 아니어야 할 때 사람이 `UPDATE <접두사>new_grad_recruitment SET applicant_type = 'INTERN' WHERE recruitment_id = '…'` 로 고친다(화면에서는 유형을 바꿀 수 없다).
+   - `NOT NULL 로 바꿈`
+4. 새 backend 를 올리고 띄운다.
+
+- 다시 돌려도 된다(있는 칸 · 찬 값은 건너뛴다). 데이터를 지우지 않는다.
 - 외부 PC 에 Oracle 이 없어 이 SQL 은 실제 Oracle 에서 돌려 보지 못했다. 개발 스키마에서 처음 돌려 본다.
+- 비상용 `db/oracle/reset-app-tables.sql`(패치 4 에 든다. 앱 표 · 시퀀스를 모두 지움)은 이 단계에서 쓰지 않는다. DB 가 꼬였을 때만 쓴다([README.md](README.md) 3장).
 
 ## 4. 파일별 내용과 충돌 났을 때의 기준
 
@@ -103,8 +113,9 @@ dev/prod 는 `ddl-auto=validate` 라 새 칸이 없으면 앱이 뜨지 않는�
 | backend | `newgrad/NewGradTypeSource.java` | 낮음 | `selectable(code)`: `APPLICANT_TYPE` 의 사용 중인 코드 가운데 추가 내용 1 이 `NEW_GRAD` 인 것 |
 | backend | `newgrad/NewGradSeasons.java` · `NewGradProperties.java` · `application.yml` | 중간(사내 설정) | 기본 시즌에 `defaultSeasonType`(기본 `OPEN`). 사내 `application.yml` 에 다른 값이 있으면 그대로 두고 `default-season-type: OPEN` 한 줄만 더한다 |
 | backend | `db/oracle/schema.sql` | 낮음 | 손으로 고치지 않는다. 엔티티를 옮긴 뒤 `./gradlew generateOracleSchema` |
-| backend | `db/oracle/reset-app-tables.sql`(새 파일) | 없음 | 그대로. 사내에서 더한 앱 표가 있으면 목록에 더한다 |
-| backend | `docs/database.md` | 중간 | `new_grad_recruitment` 줄의 유형 설명, "다시 만들기" 문단 |
+| backend | `db/oracle/reset-app-tables.sql`(새 파일, 비상용) | 없음 | 그대로. 사내에서 더한 앱 표가 있으면 목록에 더한다 |
+| backend | `db/oracle/changes/20261214_season_applicant_type.sql`(새 파일, 패치 6) | 없음 | 그대로 |
+| backend | `docs/database.md` | 중간 | `new_grad_recruitment` 줄의 유형 설명, "바뀐 것만 적용" · "비상용 다시 만들기" 문단, `changes/` 목록 |
 | backend | 테스트(`NewGradSeasonTest` 등 7개) | 낮음 | 시즌을 만드는 곳마다 `applicantType: "OPEN"`. `NewGradSeasonTest.seasonTakesOneEnabledNewGradType`, `OracleSchemaTest.resetScriptCoversEverySchemaObject` 새로 |
 | frontend | `features/newgrad/SeasonCreateDialog.vue` | 낮음 | 유형 묶음 단추(`TYPES`, `applicantType`), 이름 채우기에 유형, 안 고르면 "유형을 골라 주세요.", 보낼 때 `applicantType` |
 | frontend | `mocks/server.js` | 낮음 | `createSeason` 의 유형 검사, 견본 시즌 셋의 `applicantType: 'OPEN'`, `seasonSummary` 의 `applicantType` |
@@ -128,16 +139,16 @@ dev/prod 는 `ddl-auto=validate` 라 새 칸이 없으면 앱이 뜨지 않는�
 ## 6. 되돌리기
 
 - 코드: 브랜치를 지우거나 `git revert` 한다.
-- DB: 칸이 하나 더 있을 뿐이라 옛 코드는 그 칸을 모른다. 그러나 NOT NULL 이라 옛 코드로 시즌을 만들면 실패한다. 옛 코드로 돌아가면 3.5 를 옛 판의 `schema.sql` 로 다시 한다.
+- DB: 옛 코드는 이 칸을 모르는데 NOT NULL 이라 옛 코드로 시즌을 만들면 실패한다. 옛 코드로 돌아가면 `ALTER TABLE <접두사>new_grad_recruitment DROP COLUMN applicant_type` 을 돌린다(시즌의 유형 값이 사라진다).
 
 ## 7. 옮긴 뒤 알려 줄 것
 
-- 3.5 의 출력(지운 표 수, 건너뛴 것)과 오류가 있었는지
+- 3.5 의 출력(채운 시즌 수, OPEN 으로 넣은 시즌)과 오류가 있었는지
 - 손으로 옮긴 파일이 있었는지
 
 ## 8. 외부에서 확인한 범위
 
 - backend `./gradlew cleanTest build` 통과(새 시험: 유형 없음 · 경력 유형 · 모르는 값 · 사용을 끈 유형 → 400, 인턴 → 저장 · 응답, 지우기 스크립트가 schema.sql 의 표 · 시퀀스를 모두 담음).
 - frontend `npm run check` 통과.
-- 로컬 H2(다시 만든 DB)로 backend + frontend 를 띄워 팝업에서 인턴 시즌을 등록하고 응답의 `applicantType` 을 확인했다. 유형 없이 보내면 400 `SEASON_TYPE_INVALID`.
-- Oracle 에서는 돌려 보지 못했다(3.5).
+- 로컬 H2(새로 만든 DB)로 backend + frontend 를 띄워 팝업에서 인턴 시즌을 등록하고 응답의 `applicantType` 을 확인했다. 유형 없이 보내면 400 `SEASON_TYPE_INVALID`.
+- 변경 SQL(3.5)은 Oracle 에서 돌려 보지 못했다. 접두사 도구(`generatePrefixedSchema`)가 이 파일을 바꾸지 않는 것만 확인했다(개발 DB 는 `prefix` 변수로).

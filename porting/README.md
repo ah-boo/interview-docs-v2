@@ -19,15 +19,19 @@
 
 ## 3. DB 바꾸기
 
-2026-12-14 결정: 사내 DB에는 개발 · 시험 데이터뿐이라 지워도 된다.
+2026-12-14 결정: **그 단계에서 더하거나 지운 것만 사내 DB에 적용한다**(사용자 "디비를 전체 다 다시 생성하는건 비효율 적인거 같아 · 수정 단계에서 삭제 되고, 추가 된 것 들만 디비에 적용할 수 있게"). 데이터는 남긴다.
 
-- **DB가 바뀌는 단위는 다시 만들기로 적용한다.**
-  1. 사내 DB의 앱 표 · 시퀀스를 모두 지운다: backend `db/oracle/changes/` 의 지우기 SQL(P012 에서 만든다. 표 이름 접두사 변수, 없는 것은 건너뜀).
-  2. 그 단위 판의 `db/oracle/schema.sql` 을 돌린다. 개발 DB(표 이름이 `DEV_` 로 시작)는 `./gradlew generatePrefixedSchema` 가 만든 `build/db/oracle-prefixed/schema.sql` 을 쓴다.
-  3. `db/oracle/design-constraints.sql`(CHECK · 외래 키 · 함수 유니크)을 돌린다. 개발 DB는 접두사 판을 쓴다.
-  4. 앱을 띄운다. 처음 값(코드 · 에이전트 · 질문 유형 · 페르소나 · 처음 관리자)은 앱이 넣는다.
-- 순서: **개발 DB → 개발 서버 확인 → 운영은 운영 배포 때.** 코드를 올리기 전에 DB를 다시 만든다(dev/prod 는 `ddl-auto=validate` 라 모양이 다르면 앱이 뜨지 않는다).
-- 사내 DB에 실제로 써야 하는 데이터가 생기면 이 방법을 쓰지 않는다. 그때는 단위마다 ALTER 문(`changes/YYYYMMDD_설명.sql`, 다시 돌려도 되게)을 쓰고 이 장을 고친다.
+- **DB 모양이나 처음 값을 바꾸는 단계마다 변경 SQL 하나**를 backend `db/oracle/changes/YYYYMMDD_설명.sql` 로 만들어 그 단계의 backend 커밋에 넣는다.
+  - 담는 것: 표 · 칸 · 시퀀스 · 인덱스 · 제약의 더함(`CREATE` · `ALTER … ADD`)과 지움(`DROP` · `ALTER … DROP`), 칸 모양 바꿈(`MODIFY`), 코드 줄(`common_code_group` · `common_code`)의 더함 · 지움 · 고침, 이미 있는 줄의 값 채우기.
+  - 한 파일에 `prefix` 변수를 두어 운영(접두사 없음) · 개발(`DEV_`) DB 에 같이 쓴다. 표 이름은 문자열로 이어 붙여 `EXECUTE IMMEDIATE` 로 돌린다.
+  - **다시 돌려도 되게** 쓴다: 칸 · 표 · 제약이 이미 있거나 없으면 건너뛴다.
+  - 필수 칸은 NULL 허용으로 더하고 → 이미 있는 줄의 값을 채우고 → NOT NULL 로 바꾼다. 채운 값의 기준과 사람이 볼 줄은 `DBMS_OUTPUT` 으로 적는다.
+  - 머리 주석: 언제 쓰나 · 무엇을(더함 / 지움 / 바꿈) · 이미 있는 줄의 값 · 개발 DB · 다시 돌려도 되는지 · 확인하지 못한 것.
+- **설명서(Pnnn)에는 "DB 변경" 칸을 둔다**: 더함 · 지움 · 바뀜의 표, 돌릴 SQL 파일, 출력에서 볼 것. DB가 바뀌지 않는 단계는 "DB 변경 없음"이라고 적는다.
+- **누적 기록**: [DB-CHANGES.md](DB-CHANGES.md) 에 단계 순서대로 한 줄씩 쌓는다. 사내 DB 가 어디까지 적용됐는지는 이 표로 맞춘다.
+- 순서: **개발 DB에 SQL → 새 backend 올리기 → 확인 → 운영은 운영 배포 때(SQL → 앱).** dev/prod 는 `ddl-auto=validate` 라 SQL 을 먼저 돌리지 않으면 새 backend 가 뜨지 않는다.
+- 지우는 SQL(표 · 칸 지우기)은 되돌릴 수 없다. 설명서에 지우기 전 백업을 적는다.
+- **비상용**: DB 가 꼬여 단계별 SQL 로 맞출 수 없을 때만 `db/oracle/reset-app-tables.sql`(앱 표 · 시퀀스 모두 지움) → `schema.sql` → `design-constraints.sql` → 앱을 띄운다(처음 값은 앱이 넣는다). 데이터가 모두 사라진다.
 - 외부 PC에는 Oracle 이 없다. 설명서의 SQL은 사내 개발 스키마에서 처음 돌려 보는 것이다. 설명서에 그렇게 적는다.
 
 ## 4. 설명서 틀
@@ -36,7 +40,7 @@ P001 ~ P011 과 같은 틀을 쓴다.
 
 1. 무엇이 바뀌나 (사람이 읽음): 전 · 후 표, 바뀌는 레포, 하지 않은 것
 2. 가져올 패치: 순서 · 사내 레포 · 저장할 파일 이름 · 내려받을 주소(`https://github.com/ah-boo/<레포>/commit/<해시>.patch`), 앞서 옮겨야 하는 설명서
-3. 옮기는 순서: 내려받기 → 얹기(`git switch dev` → `git pull` → 새 브랜치 → `git am -3`) → **DB 다시 만들기(3장)** → 안 맞을 때
+3. 옮기는 순서: 내려받기 → 얹기(`git switch dev` → `git pull` → 새 브랜치 → `git am -3`) → **DB 변경(3장. 없으면 "DB 변경 없음")** → 안 맞을 때
 4. 파일별 내용과 충돌 났을 때의 기준
 5. 확인: 명령(`./gradlew cleanTest build`, `npm run check`, `pytest`), 화면에서 눌러 볼 것
 6. 되돌리기
