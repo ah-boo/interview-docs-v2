@@ -22,3 +22,4 @@
 | P021 | 2026-12-14 | 없음(신입 질문 탭 목록을 면접 종류별로. API 응답만 늘어남) | - | - | - | 필요 없음 |
 | P022 | 2026-12-15 | 없음(frontend 만. 신입 질문 탭의 지원자 팝업을 "질문 상세"로) | - | - | - | 필요 없음 |
 | P023 | 2026-12-15 | 없음(frontend 만. 질문 상세의 질문 카드를 펼치면 선정 근거) | - | - | - | 필요 없음 |
+| P024 | 2026-12-15 | `20261215_new_grad_question_v9_fields.sql` | `new_grad_question.first_question_score` NUMBER(3), `expected_answer_types` · `evaluation_guide` VARCHAR2(400 CHAR), CHECK `new_grad_question_check_7` | - | 지금 있는 질문은 NULL(다시 만들면 채워짐) | - / - |
