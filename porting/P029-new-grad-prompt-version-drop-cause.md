@@ -27,8 +27,9 @@
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P029-backend-1.patch` | (푸시 뒤 채움) |
+| 1 | backend | `P029-backend-1.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/27da402b558ee1efb2cd0fb445c8f7d47e8b0254.patch` |
 
+- 외부 커밋(외부 main): backend `27da402`.
 - API 명세 변경이 없어 코드 커밋 하나다.
 - 앞서 옮겨야 하는 설명서: **P028**(질문 묶음 `check_16` 을 P028 에서 바꿨다).
 
