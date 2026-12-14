@@ -41,8 +41,9 @@
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | frontend | `P022-frontend-1.patch` | (푸시 뒤 채움) |
+| 1 | frontend | `P022-frontend-1.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/fc9662c0fd2d8a35116e42e104a8e220569bb45c.patch` |
 
+- 외부 커밋(외부 main): frontend `fc9662c`.
 - 앞서 옮겨야 하는 설명서: **P021**(질문 탭 목록. `initial-type` 을 넘기는 줄이 P021 에서 생긴다).
 
 ## 3. 옮기는 순서
