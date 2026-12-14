@@ -84,4 +84,4 @@ P033 에서 면접위원의 경력 질문 다시 만들기를 없앤 뒤 DB 에 
 
 ## 8. 남은 일
 
-- **E4-3**: 경력 질문 묶음의 `creator_kind` 칸을 없애고 `default_question_set_id` 로 기본 · 페르소나 묶음을 가른다(신입 P028).
+- **E4-3**: 경력 질문 묶음의 `creator_kind` 칸을 없애고 `default_question_set_id` 로 기본 · 페르소나 묶음을 가른다(신입 P028). [P035](P035-drop-experienced-creator-kind.md) 로 옮긴다.
