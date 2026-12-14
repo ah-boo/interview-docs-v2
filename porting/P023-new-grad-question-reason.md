@@ -28,8 +28,9 @@
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | frontend | `P023-frontend-1.patch` | (푸시 뒤 채움) |
+| 1 | frontend | `P023-frontend-1.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/8d844e6ebc087996ec2c03b9868001ffe29751ba.patch` |
 
+- 외부 커밋(외부 main): frontend `8d844e6`.
 - 앞서 옮겨야 하는 설명서: **P022**(질문 상세의 `questionsOnly`), 그리고 확인할 점을 만드는 **P017 · P018**.
 
 ## 3. 옮기는 순서
