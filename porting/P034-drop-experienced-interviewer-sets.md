@@ -30,12 +30,13 @@ P033 에서 면접위원의 경력 질문 다시 만들기를 없앤 뒤 DB 에 
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P034-backend-1.patch` | (푸시 뒤 채움) |
-| 2 | backend | `P034-backend-2.patch` | (푸시 뒤 채움) |
-| 3 | agent | `P034-agent-1.patch` | (푸시 뒤 채움) |
-| 4 | frontend | `P034-frontend-1.patch` | (푸시 뒤 채움) |
-| 5 | frontend | `P034-frontend-2.patch` | (푸시 뒤 채움) |
+| 1 | backend | `P034-backend-1.patch` | https://github.com/ah-boo/interview-backend-v2/commit/f42a044eac7b0d1e322b063832781665c3935cf5.patch |
+| 2 | backend | `P034-backend-2.patch` | https://github.com/ah-boo/interview-backend-v2/commit/01389d5ff8a9072a16645f7c8694622b43fca931.patch |
+| 3 | agent | `P034-agent-1.patch` | https://github.com/ah-boo/interview-agent-v2/commit/c8c00a7404f1a89115a46ba526fab5d321031430.patch |
+| 4 | frontend | `P034-frontend-1.patch` | https://github.com/ah-boo/interview-frontend-v2/commit/4b376e1137be93d419ac110d642046ab4830622d.patch |
+| 5 | frontend | `P034-frontend-2.patch` | https://github.com/ah-boo/interview-frontend-v2/commit/1405b12f9c6443aaa991772c729d8073a207b8eb.patch |
 
+- 외부 커밋(외부 main): backend `f42a044` · `01389d5`, agent `c8c00a7`, frontend `4b376e1` · `1405b12`, docs `81336b5` · `6cc1d59`
 - `-1` 은 `[API 변경] contract:` 커밋(API 명세 파일 하나), `-2` 는 코드 커밋이다. agent 는 API 명세만 바뀐다. 문서 레포의 `03-api-contract.md` 도 같은 내용으로 바뀐다.
 - 앞서 옮겨야 하는 설명서: **P033**(면접위원의 경력 질문 다시 만들기를 없앰. 이것이 먼저 올라가 있어야 새 면접위원 묶음이 생기지 않는다).
 
