@@ -32,13 +32,14 @@ AI 가 신입 질문을 만들 때 질문마다 **첫 질문 지수**(0 ~ 100), 
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P024-backend-1.patch` | (푸시 뒤 채움) |
-| 2 | backend | `P024-backend-2.patch` | (푸시 뒤 채움) |
-| 3 | agent | `P024-agent-1.patch` | (푸시 뒤 채움) |
-| 4 | agent | `P024-agent-2.patch` | (푸시 뒤 채움) |
-| 5 | frontend | `P024-frontend-1.patch` | (푸시 뒤 채움) |
-| 6 | frontend | `P024-frontend-2.patch` | (푸시 뒤 채움) |
+| 1 | backend | `P024-backend-1.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/3689ba9042f8307c77a72422c4db189ce11c4436.patch` |
+| 2 | backend | `P024-backend-2.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/d525142781606d1527743caea8a6f9d0da42fb97.patch` |
+| 3 | agent | `P024-agent-1.patch` | `https://github.com/ah-boo/interview-agent-v2/commit/742dccb0a6e78a0ad362aac6a9a32e245fc704cf.patch` |
+| 4 | agent | `P024-agent-2.patch` | `https://github.com/ah-boo/interview-agent-v2/commit/4ae91fcd9d7225c73f333a0b98644c38132ea312.patch` |
+| 5 | frontend | `P024-frontend-1.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/ccfd2e019bad0a6bfc8a6c46c4b7b4c61c6d9d59.patch` |
+| 6 | frontend | `P024-frontend-2.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/89adae6b574f38614107c7a8a496a373baa12681.patch` |
 
+- 외부 커밋(외부 main): backend `3689ba9` · `d525142`, agent `742dccb` · `4ae91fc`, frontend `ccfd2e0` · `89adae6`.
 - `-1` 은 `[API 변경] contract:` 커밋(API 명세 파일 하나), `-2` 는 코드 커밋이다. 문서 레포의 `03-api-contract.md` 도 같은 내용으로 바뀐다.
 - 앞서 옮겨야 하는 설명서: **P023**, 그리고 확인할 점에서 질문을 만드는 **P017 · P018**.
 
