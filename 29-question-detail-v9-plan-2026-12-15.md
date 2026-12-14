@@ -3,7 +3,7 @@
 > 근거: 2026-12-15 사용자 "여기도 수정이 필요해 계획부터 세워줘" → 계획의 "1단계 + 2단계 설계"를 골랐다.
 > 1단계(화면만, 이식 P022)는 끝났다: 신입 질문 탭에서 줄을 누르면 "{이름} 질문 상세"(질문만 한 칸, 면접 종류 탭 + 빨간 점, 아래 단추 줄).
 > 이 문서는 **2단계: 새 데이터가 필요한 것**의 설계안이다. 정할 것(4장)을 사용자가 고른 뒤 만든다.
-> **진행(2026-12-15)**: 사용자 "2-A부터" → 2-A 끝(이식 P023, frontend 만). "2-B 시작" → 2-B 끝(이식 P024, 네 레포 + DB). "2-C 계획부터" → 5절 계획, 결정 뒤 C-1 ~ C-4 끝(이식 P025, 네 레포 + DB). "C-5 시작" → C-5(면접위원 화면) 끝(이식 P026, backend · frontend. DB 변경 없음. 5-5).
+> **진행(2026-12-15)**: 사용자 "2-A부터" → 2-A 끝(이식 P023, frontend 만). "2-B 시작" → 2-B 끝(이식 P024, 네 레포 + DB). "2-C 계획부터" → 5절 계획, 결정 뒤 C-1 ~ C-4 끝(이식 P025, 네 레포 + DB). "C-5 시작" → C-5(면접위원 화면) 끝(이식 P026, backend · frontend. DB 변경 없음. 5-5). 이어서 면접위원 묶음 정리(P027, 5-6), 신입 creator_kind 없앰(P028, 5-7).
 > 기준: DB 는 목업 레포 main 의 `docs/20261214/*.md`(12/14 재설계), 화면은 v9 목업(`dsinterview-mockup-v9.html` 의 `Q9QFields` · `Q9PChips` · `Q9SortSel`).
 
 ## 1. v9 에 있고 개발에 없는 것
@@ -145,3 +145,12 @@ agent 가 질문을 만들 때 함께 만든다(따로 부르지 않는다. 같�
 - 변경 SQL `20261215_drop_new_grad_interviewer_sets.sql`: `INTERVIEWER` 묶음 · 그 질문 · 그 물었음 표시를 지우고, `interviewer_employee_number` 칸과 check_4 를 없앤다. check_3 은 `DEFAULT` · `PERSONA`, 지금 쓰는 묶음 유니크 인덱스에서 면접위원 사번을 뺐다.
 - `creator_kind` 칸은 남겼다(`DEFAULT` · `PERSONA`). 설계처럼 `persona_id` 만으로 가리려면 코드가 많이 바뀌어 사용자가 고르지 않았다.
 - 페르소나 지우기 막기(`PERSONA_IN_USE`)는 이제 경력의 면접위원 묶음만 본다. API 명세 2.12 의 한 줄을 고쳤다.
+
+### 5-7. 신입 질문 묶음의 만든 쪽 칸(creator_kind) 없앰(P028, 2026-12-15)
+
+> 사용자 "creator_kind 관련해서 신입만 수정하자" → 가르는 칸은 `default_question_set_id`(권장안). 12/14 설계 4.1 에는 만든 쪽 칸이 없다.
+
+- `default_question_set_id` 가 NULL 이면 기본 묶음, 값이 있으면 페르소나 묶음. 새 칸은 없다(P025 에서 더한 칸을 쓴다).
+- 변경 SQL `20261215_drop_new_grad_creator_kind.sql`: check_16 · check_17 · 지금 쓰는 묶음 유니크 인덱스를 `default_question_set_id` 기준으로 바꾸고, check_3 과 `creator_kind` 칸을 지운다.
+- 12/15 전 기본 묶음의 `persona_id`(그때 쓴 페르소나)는 지우지 않았다. 그래서 설계의 "persona_id · default_question_set_id 는 함께 비거나 함께 찬다" 대신 "default_question_set_id 가 있으면 persona_id 도 있다"만 건다.
+- 경력(`experienced_question_set`)의 `creator_kind` 는 그대로다(면접위원 다시 만들기가 남아 있다).
