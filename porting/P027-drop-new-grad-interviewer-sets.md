@@ -29,12 +29,13 @@ P026 에서 면접위원의 신입 질문 다시 만들기를 없앴다. 그때 
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P027-backend-1.patch` | (푸시 뒤에 채움) |
-| 2 | backend | `P027-backend-2.patch` | (푸시 뒤에 채움) |
-| 3 | agent | `P027-agent-1.patch` | (푸시 뒤에 채움) |
-| 4 | frontend | `P027-frontend-1.patch` | (푸시 뒤에 채움) |
-| 5 | frontend | `P027-frontend-2.patch` | (푸시 뒤에 채움) |
+| 1 | backend | `P027-backend-1.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/2397ab5248e9e599ede5db5acf21eec14a099abd.patch` |
+| 2 | backend | `P027-backend-2.patch` | `https://github.com/ah-boo/interview-backend-v2/commit/1a5fd03280ff76e09070f19d5eb779b59956c831.patch` |
+| 3 | agent | `P027-agent-1.patch` | `https://github.com/ah-boo/interview-agent-v2/commit/a2b9873243a58b01c7ddd538a5199c51b6ff0454.patch` |
+| 4 | frontend | `P027-frontend-1.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/6f03ada88043e4e46acb8062984781a3fefbff40.patch` |
+| 5 | frontend | `P027-frontend-2.patch` | `https://github.com/ah-boo/interview-frontend-v2/commit/28f7e867f6b39816671491997744e848287deaaf.patch` |
 
+- 외부 커밋(외부 main): backend `2397ab5` · `1a5fd03`, agent `a2b9873`, frontend `6f03ada` · `28f7e86`.
 - `-1` 은 `[API 변경] contract:` 커밋(API 명세 파일 하나), `-2` 는 코드 커밋이다. 문서 레포의 `03-api-contract.md` 도 같은 내용으로 바뀐다.
 - 앞서 옮겨야 하는 설명서: **P026**(면접위원 다시 만들기 없앰. 이것을 먼저 올려야 면접위원 묶음이 새로 생기지 않는다).
 
