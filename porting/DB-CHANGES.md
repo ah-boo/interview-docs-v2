@@ -24,3 +24,4 @@
 | P023 | 2026-12-15 | 없음(frontend 만. 질문 상세의 질문 카드를 펼치면 선정 근거) | - | - | - | 필요 없음 |
 | P024 | 2026-12-15 | `20261215_new_grad_question_v9_fields.sql` | `new_grad_question.first_question_score` NUMBER(3), `expected_answer_types` · `evaluation_guide` VARCHAR2(400 CHAR), CHECK `new_grad_question_check_7` | - | 지금 있는 질문은 NULL(다시 만들면 채워짐) | - / - |
 | P025 | 2026-12-15 | `20261215_new_grad_persona_sets.sql` | `new_grad_question_set.default_question_set_id` VARCHAR2(20 CHAR) + 외래 키 · 인덱스 · CHECK `new_grad_question_set_check_17`; `new_grad_question.default_question_id` VARCHAR2(20 CHAR) + 외래 키 · 인덱스 · CHECK `new_grad_question_check_8` | - | 바뀜: `new_grad_question_set_check_3`(`creator_kind` 에 `PERSONA`) · `check_4`, 유니크 인덱스 `new_grad_question_set_current_unique`(끝에 페르소나). 지금 있는 줄은 그대로 | - / - |
+| P026 | 2026-12-15 | 없음(면접위원 화면의 페르소나 칩. 앞에 면접위원이 다시 만든 질문 묶음 · 물었음 표시는 지우지 않고 화면에서만 안 보인다) | - | - | - | 필요 없음 |
