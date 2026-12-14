@@ -25,8 +25,9 @@
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P037-backend-1.patch` | (푸시 뒤 채움) |
+| 1 | backend | `P037-backend-1.patch` | https://github.com/ah-boo/interview-backend-v2/commit/9305fd5a18fb79ab3a1048edc3f11a2a4b5b6fec.patch |
 
+- 외부 커밋(외부 main): backend `9305fd5`, docs `c11118d`
 - `-1` 은 코드 커밋이다(API 명세는 바뀌지 않아 명세 커밋이 없다).
 - 앞서 옮겨야 하는 설명서: **P036**.
 
