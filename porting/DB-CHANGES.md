@@ -13,3 +13,4 @@
 | P012 | 2026-12-14 | `20261214_season_applicant_type.sql` | `new_grad_recruitment.applicant_type` VARCHAR2(30 CHAR) NOT NULL | - | 이미 있는 시즌: 지원자 유형이 하나면 그 값, 아니면 `OPEN` | - / - |
 | P013 | 2026-12-14 | 없음(frontend 만) | - | - | - | 필요 없음 |
 | P014 | 2026-12-14 | 없음(API · 화면만) | - | - | - | 필요 없음 |
+| P015 | 2026-12-14 | 없음(frontend 만) | - | - | - | 필요 없음 |
