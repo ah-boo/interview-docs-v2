@@ -22,7 +22,7 @@
 - **신입과 다른 점**: 채용 시즌 칸이 없고, "다시 만들 것"(`needs_regeneration`) 칸이 없다(경력은 첨부파일이 바뀌면 바로 다시 만든다). 만든 까닭은 `ATTACHMENT_CHANGED`.
 - **API**(API 명세 4.1 · 11.2 · 11.3 · 12.2): 경력 지원자 상세의 `interviews[].kindSummary`, `questions[].checkPoint` 가 나온다(신입 10.2 와 같은 모양). 이 날짜 전에 만든 질문은 `checkPoint` null, `kindSummary.status` `NONE`. 사전 리포트만 다시 만들기는 면접 종류별 리포트를 만드는 동안에도 `BRIEF_RUNNING`. 첫 질문 지수 · 예상 답변 유형 · 평가 가이드는 경력에 아직 없다.
 - **agent 는 바뀌지 않는다**: 신입이 쓰는 `KIND_SUMMARY` · `CHECK_POINTS` · 요청 `checkPoints` 를 `track: EXPERIENCED` 로 부른다.
-- **화면**: 경력 질문 목록(`PreparedQuestionList`)은 이미 `checkPoint`(선정 근거)를 펼쳐 보인다. 경력 지원자 상세에 면접 종류별 요약 칸(신입 ②/③)을 두는 것은 이번에 하지 않았다(8장).
+- **화면**: 바뀌지 않는다. 질문 카드를 펼쳐 선정 근거(`checkPoint`)를 보이는 것은 신입 질문 탭의 질문 상세뿐이라(`questionsOnly`), 경력 화면에는 아직 보이지 않는다(2026-12-15 P031 때 바로잡음. 처음에는 "이미 보인다"고 잘못 적었다). 경력 지원자 상세에 면접 종류별 요약 칸(신입 ②/③)을 두는 것도 이번에 하지 않았다(8장).
 - 바뀌는 레포: **backend** + **frontend**(목 서버만) + 문서 + **DB 변경 있음** + **API 명세 변경 있음**.
 
 ## 2. 가져올 패치
@@ -71,7 +71,7 @@
 
 - backend: `./gradlew cleanTest build`.
 - frontend: `npm run check`, `npm run check:docs`.
-- 화면: 경력 지원자 하나에서 "사전 리포트 다시 만들기" → 끝나면 "질문 다시 만들기". 질문을 펼치면 선정 근거(확인할 점의 제목 · 설명)가 보이는지. 면접위원 > 경력 > 내 면접의 준비된 질문에서도 같은지.
+- API: 경력 지원자 하나에서 "사전 리포트 다시 만들기" → 끝나면 "질문 다시 만들기". `GET /experienced/applicants/{id}` 의 `kindSummary` · `questions[].checkPoint` 가 채워지는지(화면에는 아직 보이지 않는다).
 - DB: 새로 만든 질문 묶음의 `kind_report_id` · `prompt_version`, 질문의 `check_point_id` 가 채워졌는지. 면접 종류별 리포트가 (지원자, 면접 종류)마다 지금 쓰는 줄 하나인지.
 
 ## 6. 사람이 확인할 것
