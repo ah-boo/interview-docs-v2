@@ -136,4 +136,12 @@ agent 가 질문을 만들 때 함께 만든다(따로 부르지 않는다. 같�
 - 없앤 것: 조 준비의 질문 체크 칸 · "고른 질문 다시 만들기" · 페르소나 고르기 창 · "처음 질문으로" 띠, 조 면접의 다시 만든 띠 · 배지. 경로 `POST /me/new-grad/…/questions/regenerate` · `…/questions/reset`, 신입 쪽 오류 `GROUP_CLOSED` · `REGEN_NO_AGENT` · `REGEN_FAILED`(경력은 그대로). backend 의 `generateForInterviewer` · `retireInterviewerSets` · `markMine`.
 - 읽기 `GET /me/new-grad/seasons/{시즌}/groups/{면접 종류}/{조}/applicants/{접수번호}?personaId=`: 늘 기본 질문(또는 고른 페르소나의 질문). `personas[]` · `personaId` · `personaStale` · `note` 는 관리자 상세(10.2)와 같다. `regen` 은 늘 null.
 - 물었음 표시: 늘 기본 질문에. 페르소나 질문의 id 를 보내도 `default_question_id` 로 기본 질문에 붙는다. 그래서 칩을 바꿔도 표시가 그대로 보인다.
-- 남은 것: 앞의 면접위원 묶음이 남아 있어, 그 페르소나는 여전히 지울 수 없다(`PERSONA_IN_USE`. 끄기는 된다). 필요하면 나중에 정리 SQL 로 지난 줄을 지운다.
+- 남은 것: 앞의 면접위원 묶음이 남아 있어, 그 페르소나는 여전히 지울 수 없다(`PERSONA_IN_USE`. 끄기는 된다). → **5-6 에서 정리했다**.
+
+### 5-6. 면접위원 묶음 정리(P027, 2026-12-15)
+
+> 사용자 "면접위원 묶음 정리" → 답 "줄 지우고 칸도 없앰". 12/14 설계 4.1 의 `new_grad_question_set` 에는 만든 쪽 · 면접위원 사번 칸이 없다.
+
+- 변경 SQL `20261215_drop_new_grad_interviewer_sets.sql`: `INTERVIEWER` 묶음 · 그 질문 · 그 물었음 표시를 지우고, `interviewer_employee_number` 칸과 check_4 를 없앤다. check_3 은 `DEFAULT` · `PERSONA`, 지금 쓰는 묶음 유니크 인덱스에서 면접위원 사번을 뺐다.
+- `creator_kind` 칸은 남겼다(`DEFAULT` · `PERSONA`). 설계처럼 `persona_id` 만으로 가리려면 코드가 많이 바뀌어 사용자가 고르지 않았다.
+- 페르소나 지우기 막기(`PERSONA_IN_USE`)는 이제 경력의 면접위원 묶음만 본다. API 명세 2.12 의 한 줄을 고쳤다.
