@@ -36,3 +36,4 @@
 | P035 | 2026-12-15 | `20261215_drop_experienced_creator_kind.sql` | - | `experienced_question_set.creator_kind`, CHECK `exp_question_set_check_3` | 바꿈 `check_14`(default_question_set_id 가 있으면 persona_id 도) · 유니크 인덱스 `exp_question_set_current_unique`(끝을 default_question_set_id 로 가름). 줄은 지우지 않음(P034 다음에 돌림) | - / - |
 | P036 | 2026-12-15 | `20261215_experienced_design_catch_up.sql` | `experienced_follow_up_recommendation.ai_model_name` · `prompt_version`, `experienced_interview_report.prompt_version` | `experienced_applicant.import_id`, 외래 키 `exp_applicant_import_id_foreign_key`, 인덱스 `exp_applicant_import_id_index` | - | - / - |
 | P037 | 2026-12-15 | `20261215_question_generated_set.sql` | `new_grad_question.generated_question_set_id` · `experienced_question.generated_question_set_id`(NOT NULL), 외래 키 · 인덱스 · `check_9` 둘씩 | - | 값 채우기: 옮겨 적지 않은 줄은 자기 묶음, 옮겨 적은 줄은 바탕 줄의 값(copied_from 을 거슬러 올라감) | - / - |
+| P038 | 2026-12-15 | 없음(문서만) | - | - | - | 필요 없음 |
