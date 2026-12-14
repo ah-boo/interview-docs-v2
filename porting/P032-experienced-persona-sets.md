@@ -32,13 +32,14 @@
 
 | 순서 | 얹을 사내 레포 | 저장할 파일 이름 | 내려받을 주소 |
 |---|---|---|---|
-| 1 | backend | `P032-backend-1.patch` | (푸시 뒤 채움) |
-| 2 | backend | `P032-backend-2.patch` | (푸시 뒤 채움) |
-| 3 | agent | `P032-agent-1.patch` | (푸시 뒤 채움) |
-| 4 | frontend | `P032-frontend-1.patch` | (푸시 뒤 채움) |
-| 5 | frontend | `P032-frontend-2.patch` | (푸시 뒤 채움) |
+| 1 | backend | `P032-backend-1.patch` | https://github.com/ah-boo/interview-backend-v2/commit/7c2fa93d3b11bbeb096691a52191f8eb97926188.patch |
+| 2 | backend | `P032-backend-2.patch` | https://github.com/ah-boo/interview-backend-v2/commit/67dde3598e1c53d1febed173eaeed732755bb202.patch |
+| 3 | agent | `P032-agent-1.patch` | https://github.com/ah-boo/interview-agent-v2/commit/a228f0dbfb089ced9b80b140527cd6f49db80aa8.patch |
+| 4 | frontend | `P032-frontend-1.patch` | https://github.com/ah-boo/interview-frontend-v2/commit/1ac687ddb5295a1023817bbb7597b8c1e9092409.patch |
+| 5 | frontend | `P032-frontend-2.patch` | https://github.com/ah-boo/interview-frontend-v2/commit/2895b5c807e548edc884ddf51155ecaa7113d0eb.patch |
 
 - `-1` 은 `[API 변경] contract:` 커밋(API 명세 파일 하나), `-2` 는 코드 커밋이다. agent 는 API 명세만 바뀐다. 문서 레포의 `03-api-contract.md` 도 같은 내용으로 바뀐다.
+- 외부 커밋(외부 main): backend `7c2fa93` · `67dde35`, agent `a228f0d`, frontend `1ac687d` · `2895b5c`, docs `a63dce5` · `ab84153`
 - 앞서 옮겨야 하는 설명서: **P025**(agent `/briefings/restyle`, `RestyleDtos`), **P031**(같은 `ExpGeneration` · `ExpQuestions` · `ExpGenerationTest`).
 
 ## 3. 옮기는 순서
