@@ -12,7 +12,7 @@
 |---|---|---|
 | ① 공통 규칙 · 시스템 · 코드 | 일부: 코드 관리 메뉴와 코드 그룹 · 코드 표를 없앴다(2026-12-15 협의. 지원자 유형 · 배지 색은 백엔드 enum(`ApplicantType` · `BadgeColor`)으로, 화면 이름은 `lib/labels.js`). `permission` 표는 그대로. 같은 날 질문 은행 표 · `agent.has_been_enabled` · `follow_up_setting.use_persona_tone` 도 없앴다(목업 세션 `docs/20261215/dev-db-review.md` 1절 2 · 4 · 6번) | - |
 | ② 페르소나 | 끝: `PERSONA_IN_USE` 는 없앴다(면접위원 묶음이 없어져 막을 것이 없다). 2026-12-15 사용 중 다섯 한도(사용자 결정: 추가 · 수정 창은 막지 않고 사용 안 함으로 저장하고 안내, 스위치로 켤 때만 409 `PERSONA_LIMIT`), 고칠 때 `updatedAt` 을 견주는 409 `PERSONA_CHANGED`, 낡은 안내문. DB 는 `is_enabled` 칸 설명만 | P034 · 12/15 |
-| ③ 에이전트 | 끝: 한 화면, 질문 유형 순위 묶음 · 확인하려는 것 · 모자랄 때만, "우선순위 n"을 유형 순위로. 2026-12-15 사용자 지시로 "실제 지원자로 테스트"(API 명세 7장 테스트 경로 · `testedRule` · `question_type.tested_target_rule` · Agent rule-test)를 없앴다 | P018 · P019 |
+| ③ 에이전트 | 끝: 한 화면, 질문 유형 순위 묶음 · 확인하려는 것 · 모자랄 때만, "우선순위 n"을 유형 순위로. 2026-12-15 사용자 지시로 "실제 지원자로 테스트"(API 명세 7장 테스트 경로 · `testedRule` · `question_type.tested_target_rule` · Agent rule-test)를 없앴다. 같은 날 화면 기준 점검 1~4: 신입 면접 AI 스위치 숨김(서버도 막음), 이름 · 코드 고치기 창, 질문 유형 · 생성 설정 탭 따로 저장, 가져오기도 저장 줄로(`POST question-types/import` 없앰). DB 는 `agent.is_ai_enabled` 칸 설명만. 남은 것: 질문 예시 읽는 법, 리포트 작성 설정이 AI 리포트에 쓰이지 않음 | P018 · P019 · 12/15 |
 | ④ 신입 지원자 · 일정 | 끝: 시즌 유형(만들 때 고름, 지원자 유형 = 시즌 유형), 시즌 화면 세 탭, 지원자 탭 상태 칸 · 지원자 상세, 다시 올리면 통째로 | P012 ~ P016 · P020 |
 | ⑤ 신입 리포트 · 질문 | 끝: 면접 종류별 리포트 · 확인할 점, 질문 탭 목록 · 질문 상세(v9), 첫 질문 지수 등, 페르소나 묶음 · 칩, 면접위원 다시 만들기 · 묶음 · `creator_kind` 없앰, `prompt_version` | P017 · P021 ~ P029 |
 | ⑥ 경력 지원자 | 끝: `import_id` 지움 | P036 |
