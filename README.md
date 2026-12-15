@@ -29,7 +29,7 @@ interview/
 | 8 | [08-import-checklist.md](08-import-checklist.md) | 반입 전·후 체크리스트, 사내 자원에 붙이는 순서 |
 | 9 | [09-backlog.md](09-backlog.md) | 기능 후보 목록: 면접관·현업 입장에서 더 필요한 것, 우선순위 |
 | 10 | [10-roadmap.md](10-roadmap.md) | 개발 일정: 1단계의 범위와 끝나는 날짜(2027-01-15), 2 · 3단계(안), 보안에서 할 일, 주별 목표와 세 명의 담당, 받아야 하는 자료와 확인하는 주, 일정을 바꾸는 방법. 매주 바뀐다 |
-| 맨 먼저 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-11-30에 frontend `faa1915` 로 만든 것이다. 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
+| 맨 먼저 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-15에 frontend `374f47f` 로 만든 것이다(코드 관리 메뉴 없앤 뒤). 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
 | 맨 먼저 | [23-mockup-diff-2026-11-30.md](23-mockup-diff-2026-11-30.md) | 2026-11-27에 받은 새 목업과 지금 화면의 차이: 새로 넣은 것, 다르게 만든 것, 아직 실제로 되지 않는 것, 정하지 않은 것 |
 | 맨 먼저 | [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) | 12/14 DB 설계 · 목업과 개발의 차이(파트 ①~⑧ × DB · 명세 · backend · agent · 화면), 사내 이식 단위 P012 ~ P024, DB는 다시 만들기로 적용, 정할 것 11개 |
 | 다음 | [29-question-detail-v9-plan-2026-12-15.md](29-question-detail-v9-plan-2026-12-15.md) | 신입 "질문 상세" 창 2단계 설계: v9 의 선정 근거(확인할 점) · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드 · 페르소나 칩 · 정렬, 단계 2-A ~ 2-C, 정할 것 5개 |
@@ -81,4 +81,4 @@ interview/
 - 2026-12-15 협의로 시스템 관리의 코드 관리 메뉴와 코드 그룹 · 코드 표(`common_code_group` · `common_code`)를 없앴다(API 명세 16장). 표는 56개가 됐다. 지원자 유형 · 페르소나 배지 색 · 질문 은행 분야는 백엔드 enum(`ApplicantType` · `BadgeColor` · `QuestionBankField`)으로 바꿨고, 화면의 이름 · 색은 frontend `lib/labels.js` 가 정본이다.
 - 개인정보 암호화(KMS)는 아직 없다. 적용 방식이 나오면 8주 차에 붙인다(10).
 - AI 결과의 **품질**은 실제 모델을 붙인 뒤에 검증한다. fake는 모양과 흐름만 맞춘다.
-- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-11-30 것이라 그 뒤에 바뀐 화면이 들어 있지 않다. 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
+- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-15 것이다(frontend `374f47f`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
