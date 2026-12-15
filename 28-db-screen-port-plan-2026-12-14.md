@@ -10,7 +10,7 @@
 
 | 파트 | 상태 | 이식 |
 |---|---|---|
-| ① 공통 규칙 · 시스템 · 코드 | 일부: 코드 관리 메뉴와 코드 그룹 · 코드 표를 없앴다(2026-12-15 협의. 지원자 유형 · 배지 색 · 질문 은행 분야는 백엔드 enum(`ApplicantType` · `BadgeColor` · `QuestionBankField`)으로, 화면 이름은 `lib/labels.js`). `permission` 표는 그대로 | - |
+| ① 공통 규칙 · 시스템 · 코드 | 일부: 코드 관리 메뉴와 코드 그룹 · 코드 표를 없앴다(2026-12-15 협의. 지원자 유형 · 배지 색 · 질문 은행 분야는 백엔드 enum(`ApplicantType` · `BadgeColor` · `QuestionBankField`)으로, 화면 이름은 `lib/labels.js`). `permission` 표는 그대로. 같은 날 질문 은행 표 · `agent.has_been_enabled` · `follow_up_setting.use_persona_tone` 도 없앴다(목업 세션 `docs/20261215/dev-db-review.md` 1절 2 · 4 · 6번) | - |
 | ② 페르소나 | 일부: `PERSONA_IN_USE` 는 없앴다(면접위원 묶음이 없어져 막을 것이 없다). 사용 중 다섯 한도 `PERSONA_LIMIT` · 고칠 때 `PERSONA_CHANGED` · 저장 알림은 하지 않음 | P034 |
 | ③ 에이전트 | 끝: 한 화면, 질문 유형 순위 묶음 · 확인하려는 것 · 모자랄 때만, "우선순위 n"을 유형 순위로 | P018 · P019 |
 | ④ 신입 지원자 · 일정 | 끝: 시즌 유형(만들 때 고름, 지원자 유형 = 시즌 유형), 시즌 화면 세 탭, 지원자 탭 상태 칸 · 지원자 상세, 다시 올리면 통째로 | P012 ~ P016 · P020 |
