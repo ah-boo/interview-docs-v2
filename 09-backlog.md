@@ -19,6 +19,7 @@
 
 | 기능 | 내용 | 위치 |
 | --- | --- | --- |
+| 대상 조건의 항목을 AI 에 모두 전달 | 조건에서 고르는 「지원자 정보.항목」 목록 하나로 화면과 Agent 프로필을 함께 만든다. 시스템 계산(총 경력 · 최대 공백 기간 · 졸업 후 경과)은 서버가 계산하고, 날짜가 빠져 알 수 없으면 싣지 않는다. 군 복무는 공백 계산에만 쓴다. 남은 것: 경력 첨부파일의 글(이름 · 블라인드를 가리는 방법이 정해지면), 실제 모델로 확인 (2026-12-16) | API 명세 4.1 `candidate.profile` · 7장 `ApplicantSource.toAgent`, backend `agentconfig/ApplicantSources` · `ApplicantMonths`, agent `prompts/common.py` `PROFILE_RULE` |
 | AI 리포트: 핵심 검증사항 확인 결과 | 면접 전에 만든 확인할 점마다 면접에서 확인됐는지(확인됨 · 일부 확인 · 확인 안 됨)와 근거 발언을 보여 준다. 면접 후 화면 · 관리자의 AI 리포트 상세 · 리포트 메일에 나온다. 지원자의 근거 발언이 없으면 코드가 "확인 안 됨"으로 바꾼다. AI 가 함께 만드는 강점 · 우려 · 주요 문답 · 이력 검증 · 다음 차수 확인점은 아직 화면에 보이지 않는다. 실제 모델로 확인하지 못했다 (2026-12-16. v9 목업) | API 명세 4.3 `checkResults` · 11.2 `checks`, agent `app/graphs/report.py`, backend `experienced/ExpReportWork`, frontend `components/AiReportView.vue` |
 | 면접 종류별 리포트에서 질문 만들기 | 공통 사전 리포트 → 면접 종류마다 질문 유형별 요약 + 확인할 점 → 확인할 점에서 질문. 질문 상세에서 카드를 펼치면 선정 근거(확인할 점) · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드가 보인다. 신입 · 경력 같은 구조 (2026-12-14 ~ 15) | backend `newgrad/NewGradGeneration` · `experienced/ExpGeneration`, agent `app/graphs/briefing.py` |
 | 페르소나 묶음과 페르소나 칩 | 질문은 페르소나 없이 만들고, 사용 중인 페르소나마다 말투만 바꾼 묶음을 미리 만든다. 관리자 지원자 상세 · 면접위원 화면(신입 조 준비 · 조 면접, 경력 사전 리포트 · 면접 방)의 칩으로 바꿔 본다. 면접 방은 글만 바꾸고 질문 ID 는 그대로다. 실제 모델로 확인하지 못했다 (2026-12-15) | agent `restyle`, frontend `PersonaChips` |
