@@ -224,6 +224,14 @@ DB 칸 · 처음 값은 같다.
 
 데이터를 옮기지 않기로 해서(1장) "옛 리포트 본문 · 옛 물었음 표시 · 한 시즌에 섞인 유형을 어떻게 옮기나"는 정할 필요가 없어졌다.
 
+### 12/15 확인할 점 표를 리포트의 JSON 칸으로 옮김(사용자 결정)
+
+- 표 `new_grad_check_point` · `experienced_check_point` 와 질문의 `check_point_id` 를 지웠다. 요약과 확인할 점은 면접 종류별 리포트 줄의 JSON 칸 둘 `summary_items` · `check_points` 에 둔다(신입 · 경력 같게).
+- 질문의 확인할 점은 묶음의 `kind_report_id` 가 가리키는 리포트에서 질문 유형이 같은 것을 쓴다(대체 질문 · 꼬리 질문은 없다). 화면 응답(`kindSummary` · `questions[].checkPoint`)의 모양은 그대로다.
+- 위 ⑤ · ⑦ 표의 `*_check_point` 줄은 그때의 계획이다.
+- 같은 날 질문 표 점검: 질문의 `generated_question_set_id`(읽는 곳이 없고 `copied_from_question_id` 로 찾을 수 있다)와 `referenced_information`(AI 가 주지 않아 늘 비어 있다)을 지웠다(신입 · 경력). 화면의 `basis` 는 그대로 빈 목록이다. 물었음 표시의 등록아이디 설명을 "표시한 면접위원의 사번"으로 고쳤다. 페르소나 질문의 물었음 표시는 이미 짝인 기본 질문에 붙는다(고칠 것 없음).
+- 질문과 꼬리 질문은 표를 나누지 않는다(사용자 결정: 물었음 표시 · 페르소나 짝 · 옮겨 적기가 둘을 같이 다룬다). 대신 CHECK `*_question_check_10` 으로 꼬리 질문은 준비된 질문 칸 7개가 비어 있게 한다.
+
 ## 4. 확인하지 못한 것
 
 - 사내 DB가 어떤 판의 `schema.sql` 로 만들어졌는지, `design-constraints.sql` 을 돌렸는지 모른다(1장의 다시 만들기를 고른 까닭).
