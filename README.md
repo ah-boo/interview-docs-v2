@@ -77,6 +77,7 @@ DsInterview/
 - 2026-12-15 협의로 시스템 관리의 코드 관리 메뉴와 코드 그룹 · 코드 표(`common_code_group` · `common_code`)를 없앴다(API 명세 16장). 표는 56개가 됐다. 지원자 유형 · 페르소나 배지 색은 백엔드 enum(`ApplicantType` · `BadgeColor`)으로 바꿨고, 화면의 이름 · 색은 frontend `lib/labels.js` 가 정본이다.
 - 같은 날 질문 은행(화면 · API 명세 9.5 · 표 `question_bank` · 경력 면접 방 context 의 `questionBank`)과 칸 둘(`agent.has_been_enabled` → 응답의 `everUsed`, `follow_up_setting.use_persona_tone` → `usePersonaTone`)도 없앴다. 표는 55개다. 질문을 보여 주는 면접 종류는 "사용 중이거나 만든 질문이 있는 것"이고, 면접 중 꼬리 질문 추천은 질문 묶음의 페르소나를 늘 따른다. Agent 의 화자 판정은 준비된 질문 · 제안한 꼬리 질문만 견준다.
 - 같은 날 사용자 지시로 에이전트 관리의 "실제 지원자로 테스트"를 없앴다: API 명세 7장의 테스트 경로, 질문 유형의 `testedRule`(칸 `question_type.tested_target_rule`), Agent 의 `rule-test`. 대상 조건에서 고를 항목 목록(`applicant-sources`)은 남겼다. 표는 그대로 55개다.
+- 같은 날 지원자 파일 저장 점검: 병역을 블라인드에서 뺐다(신입 8칸 저장, 경력은 `experienced_applicant` 에 병역 칸 둘 더함. 저장만 하고 화면 · AI 에는 주지 않는다). 20자 넘는 접수번호와 에세이의 중복 접수번호는 파일을 받지 않는다(`APPLICANT_NO_TOO_LONG` · `DUPLICATE_IN_FILE`). 지원자 표의 등록 칸 · 삭제 유무 설명을 실제(다시 올리면 새로 넣는다)에 맞췄다.
 - 같은 날 신입 채용 시즌 목록: "조 · 면접위원" 칸을 뺐고, 서버가 바꾼 시즌의 수정한 사람은 "자동"으로 보인다.
 - 같은 날 신입 채용 시즌 상태를 면접 날짜로: 마감일 `closed_at` 을 면접 시작일 · 종료일(`interview_start_date` · `interview_end_date`) 두 칸으로 바꾸고, 상태는 면접 준비(시작일 전) · 면접 진행(면접 기간) · 마감(종료일 다음 날)으로 날짜로만 바뀐다(코드 READY · OPEN · CLOSED 는 그대로). 직접 마감하면 상태만 마감(날짜는 그대로, 마감한 시즌은 자동 작업이 건드리지 않음), 종료일 + 30일 뒤 자동 삭제. 면접위원은 면접 준비인 시즌의 조도 본다.
 - 같은 날(앞서) 신입 채용 시즌 마감 · 삭제: 마감일은 마지막 면접일(+3일 없앰, 직접 마감하면 그날), 마감일 다음 날 자동 마감(서버 작업은 하루 한 번 00:10, 서버가 뜰 때도 한 번), 마감일 + 30일이 지나면 서버가 시즌 줄의 `is_deleted` 를 Y 로 바꿔 지운다(그 아래 줄은 그대로). DB 는 칸 설명만.
