@@ -11,7 +11,7 @@
 | 파트 | 상태 | 이식 |
 |---|---|---|
 | ① 공통 규칙 · 시스템 · 코드 | 일부: 코드 관리 메뉴와 코드 그룹 · 코드 표를 없앴다(2026-12-15 협의. 지원자 유형 · 배지 색은 백엔드 enum(`ApplicantType` · `BadgeColor`)으로, 화면 이름은 `lib/labels.js`). `permission` 표는 그대로. 같은 날 질문 은행 표 · `agent.has_been_enabled` · `follow_up_setting.use_persona_tone` 도 없앴다(목업 세션 `docs/20261215/dev-db-review.md` 1절 2 · 4 · 6번) | - |
-| ② 페르소나 | 일부: `PERSONA_IN_USE` 는 없앴다(면접위원 묶음이 없어져 막을 것이 없다). 사용 중 다섯 한도 `PERSONA_LIMIT` · 고칠 때 `PERSONA_CHANGED` · 저장 알림은 하지 않음 | P034 |
+| ② 페르소나 | 끝: `PERSONA_IN_USE` 는 없앴다(면접위원 묶음이 없어져 막을 것이 없다). 2026-12-15 사용 중 다섯 한도(사용자 결정: 추가 · 수정 창은 막지 않고 사용 안 함으로 저장하고 안내, 스위치로 켤 때만 409 `PERSONA_LIMIT`), 고칠 때 `updatedAt` 을 견주는 409 `PERSONA_CHANGED`, 낡은 안내문. DB 는 `is_enabled` 칸 설명만 | P034 · 12/15 |
 | ③ 에이전트 | 끝: 한 화면, 질문 유형 순위 묶음 · 확인하려는 것 · 모자랄 때만, "우선순위 n"을 유형 순위로. 2026-12-15 사용자 지시로 "실제 지원자로 테스트"(API 명세 7장 테스트 경로 · `testedRule` · `question_type.tested_target_rule` · Agent rule-test)를 없앴다 | P018 · P019 |
 | ④ 신입 지원자 · 일정 | 끝: 시즌 유형(만들 때 고름, 지원자 유형 = 시즌 유형), 시즌 화면 세 탭, 지원자 탭 상태 칸 · 지원자 상세, 다시 올리면 통째로 | P012 ~ P016 · P020 |
 | ⑤ 신입 리포트 · 질문 | 끝: 면접 종류별 리포트 · 확인할 점, 질문 탭 목록 · 질문 상세(v9), 첫 질문 지수 등, 페르소나 묶음 · 칩, 면접위원 다시 만들기 · 묶음 · `creator_kind` 없앰, `prompt_version` | P017 · P021 ~ P029 |
@@ -74,11 +74,11 @@ DB 칸 · 처음 값은 같다.
 
 | 층 | 무엇 | 개발 지금 | 12/14 | 판정 |
 |---|---|---|---|---|
-| backend · 명세 | 사용 중 다섯까지, 넘으면 409 `PERSONA_LIMIT` | 없음 | 있음 | 새로 |
-| backend · 명세 | 고칠 때 `updatedAt`, 다르면 409 `PERSONA_CHANGED` | 없음(`PersonaDtos` 에 `updatedAt` 없음) | 있음 | 새로 |
+| backend · 명세 | 사용 중 다섯까지, 넘으면 409 `PERSONA_LIMIT` | 없음 | 있음 | 새로 → 12/15 함(추가 · 수정 창은 사용 안 함으로 저장, 스위치만 409) |
+| backend · 명세 | 고칠 때 `updatedAt`, 다르면 409 `PERSONA_CHANGED` | 없음(`PersonaDtos` 에 `updatedAt` 없음) | 있음 | 새로 → 12/15 함 |
 | backend | 지우기 막기 `PERSONA_IN_USE` 범위 | 면접위원 묶음 모두 셈 | 신입은 검사 안 함, 경력은 지금 쓰는 · 만드는 중 묶음의 질문 줄 | 고침(⑦ 뒤에 맞춤) |
 | backend | 저장 알림 "저장한 뒤에 만드는 질문부터 적용됩니다." | 없음 | 있음 | 새로 |
-| frontend | 한도 · 409 안내 | 없음 | 있음 | 새로 |
+| frontend | 한도 · 409 안내 | 없음 | 있음 | 새로 → 12/15 함 |
 
 ### ③ 2 에이전트 (P014 · P015 · P016)
 
