@@ -11,7 +11,7 @@
 | v9 | 무엇인가 | 12/14 DB 설계 | 개발(지금) |
 |---|---|---|---|
 | 페르소나 칩(기본 · 전통형 · 행동 탐색형 …) | 칩을 누르면 그 페르소나 말투의 질문으로 바뀌어 보인다 | **있음**: 6-2 "페르소나 묶음 미리 만들기"(`new_grad_question_set.persona_id` · `default_question_set_id`, `new_grad_question.default_question_id`), 6-4 면접위원 화면의 칩 | 없음. 페르소나 묶음은 면접위원이 고를 때만 만든다(`creator_kind` · `interviewer_employee_number`). `default_question_*` 칸이 없다 |
-| 질문 선정 근거 | 왜 이 질문인가(지원자 정보의 어디를 보고) | 칸은 없다. 다만 질문마다 바탕 **확인할 점**(`check_point_id` → `title` · `content` · `sources`)이 있다 | 확인할 점 표와 `check_point_id` 가 **이미 있다**. 화면에 안 보일 뿐 |
+| 질문 선정 근거 | 왜 이 질문인가(지원자 정보의 어디를 보고) | 칸은 없다. 다만 질문마다 바탕 **확인할 점**(`title` · `content` · `sources`)이 있다 | 확인할 점이 **이미 있다**(2026-12-15 부터 면접 종류별 리포트의 JSON 칸, 질문 유형으로 찾는다). 화면에 안 보일 뿐 |
 | 질문 우선순위 · 유형 | "2순위 · 자기소개서 연계형" | 있음(`question_type_priority` · `question_type_name`) | 있음(P019). 지금 카드에 "우선순위 n"으로 보인다 |
 | 첫 질문 지수(0 ~ 100) + 막대, "첫 질문 지수 순" 정렬 | 면접의 첫 질문으로 얼마나 알맞은가 | **없음** | 없음 |
 | 예상 답변 유형(칩 2 ~ 3개) | 지원자가 어떻게 답할지 | **없음** | 없음 |
@@ -24,7 +24,7 @@
 ### 2-1. 질문 선정 근거 — 새 칸 없이(권장)
 
 - 질문의 바탕 확인할 점을 보인다: `title`(굵게) + `content`, 참고한 정보(`sources`)는 작게.
-- 꼬리 질문 · 대체 질문은 `check_point_id` 가 없다(12/14 설계 CHECK). 이때는 줄을 그리지 않는다.
+- 꼬리 질문 · 대체 질문은 확인할 점이 없다(2026-12-15 부터 질문 줄에 `check_point_id` 가 없고, 묶음의 면접 종류별 리포트에서 질문 유형으로 찾는다). 이때는 줄을 그리지 않는다.
 - API: 바꿀 것이 없었다. `GET /new-grad/applicants/{no}` 의 `interviews[].questions[].checkPoint { title, detail } | null` 은 P018(2026-12-14)에서 이미 명세 10.2 에 있고 backend 도 준다(신입 지원자 상세가 쓰고 있었다). `sources` 는 싣지 않았다: 질문의 "참고한 지원자 정보"(`basis`)를 함께 보인다.
 - DB · agent · backend 변경 없음. **2-A 끝(P023)**: 질문 상세의 질문 카드를 펼치면 질문 선정 근거 · 질문 우선순위 · 참고한 지원자 정보(`PreparedQuestionList` 의 `expandable`). 예상 꼬리 질문은 고를 수 있게 늘 보인다.
 - 다른 안: v9 처럼 질문마다 따로 "선정 근거" 글을 agent 가 쓰게 하고 칸을 더한다(`selection_reason VARCHAR2(1000 CHAR)`). 확인할 점과 거의 같은 말이 되어 권하지 않는다.

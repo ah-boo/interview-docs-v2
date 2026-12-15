@@ -110,14 +110,14 @@ port-legacy-feature skill을 따라서,
 | 역량 사전(BARS) 초안·확정 | 일부 | backend 평가 항목(`criteria`) | 사전 편집 화면 없음. 항목은 시드·설정 |
 | 면접 차수(전형) | 있음 | backend `interview`, frontend 진행 현황 | 한 사람에 면접 여러 건 |
 | 사전 질문 초안 | 있음 | agent `briefing` | 사전 리포트(요약)와 함께 만든다 |
-| 질문 은행 + 임베딩 검색 | 일부 | backend `questionbank`, agent `matching` | 임베딩 없이 문자 n-gram 유사도(임베딩 provider 자리 있음) |
+| 질문 은행 + 임베딩 검색 | 없음 | - | 2026-12-15 에 질문 은행을 없앴다. agent `matching` 의 문자 n-gram 유사도는 화자 판정에 남아 있다 |
 | 실시간 전사(로컬 Whisper, SSE) | 있음(방식 다름) | agent `audio`·`live`, frontend 면접 방 | 사내 Whisper API, WebSocket |
 | 답변 끝 판정(Smart Turn), 잡음 억제 | 일부 | agent `audio` VAD | 에너지 기반 침묵 판정. 모델 기반은 자리 |
 | 화자: 질문 중/답변 듣는 중 전환 | 있음 + 자동 | agent `speaker`, frontend 화자 전환 | 자동 판정 체인이 기본, 수동 전환은 보조 |
-| 꼬리질문(질문 은행 후보 + AI 스트리밍) | 있음 | agent `followup` | 스트리밍 없이 묶음으로 |
+| 꼬리질문(질문 은행 후보 + AI 스트리밍) | 있음 | agent `followup` | 스트리밍 없이 묶음으로. 질문 은행 후보는 없다(2026-12-15) |
 | 금지 질문 규칙 | 있음 | agent `blind` | 블라인드와 한 규칙 파일 |
 | AI 참고 점수(근거 인용, 3회 중앙값) | 있음(단순화) | agent `evaluation` | 1회 채점 + 근거 seq. 중앙값은 필요 시 추가 |
-| 면접관 점수·메모, 차수 결정 | 일부 | backend `evaluation`, frontend 내 평가 | 차수 합격/불합격 결정 화면 없음(공식 평가는 채용 시스템) |
+| 면접관 점수·메모, 차수 결정 | 없음(2026-12-16 에 내 평가 · 내 메모를 없앴다) | - | 차수 합격/불합격 결정 화면 없음(공식 평가는 채용 시스템) |
 | 면접 뒤 녹음 재전사 | 있음 | agent 사후 STT | 녹음은 기본적으로 메모리에만 |
 | 면접관 일정·빈 시간 | 없음 | - | 범위 밖 |
 | 비식별화(가명 토큰, 누출 검수) | 없음 | - | 블라인드 컬럼 제거 + 금지 주제 검사로 대신 |
