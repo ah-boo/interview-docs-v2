@@ -43,7 +43,7 @@ DsInterview/
 
 | 문서 | 내용 |
 | --- | --- |
-| [32-db-erd-2026-12-16.html](32-db-erd-2026-12-16.html) | 전체 ERD(서버 없이 여는 HTML 한 파일). 표 51개와 FK 65개를 backend `f6163e7` 의 `db/oracle/` 두 파일에서 뽑아 그렸다. DB 가 바뀌면 다시 만든다. **2026-12-16 의 그림이라 표 · 칸 이름이 옛 이름이다**(2026-12-17 에 명명 규칙으로 모두 바꿨다. 표 사이의 관계는 그대로다). 지금 이름의 ERD · 칸 명세는 backend `docs/db-spec-oracle.md`(자동 생성)와 `docs/erd.md` 를 본다 |
+| [32-db-erd.html](32-db-erd.html) | 전체 ERD(서버 없이 여는 HTML 한 파일). 표 51개 · 칸 803개 · 외래 키 65개를 backend `eddccbf` 의 DB 설계로 그렸다(2026-12-17. 명명 규칙의 새 이름과 한글 이름. 칸에 마우스를 올리면 설명이 보인다). DB 가 바뀌면 `python tools/update_db_erd.py` 로 고친다(표나 외래 키가 새로 생기면 자리를 정해야 해서 멈춘다). 칸 명세는 backend `docs/db-spec-oracle.md` |
 | [29-question-detail-v9-plan-2026-12-15.md](29-question-detail-v9-plan-2026-12-15.md) | 신입 "질문 상세" 창 2단계 설계: v9 의 선정 근거(확인할 점) · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드 · 페르소나 칩 · 정렬, 단계 2-A ~ 2-C, 정할 것 5개 |
 | [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) | 12/14 DB 설계 · 목업과 개발의 차이(파트 ①~⑧ × DB · 명세 · backend · agent · 화면)와 **파트별 진행 상태(맨 앞)**, 정할 것 11개. P 번호는 옛 이식 단위의 기록이다 |
 | [27-mockup-design-gap-plan-2026-12-09.md](27-mockup-design-gap-plan-2026-12-09.md) | 목업(2026-12-09) · DB 설계와 개발 코드의 차이를 묶음으로 나눈 수정 계획과 **묶음별 진행 상태(맨 앞)**. 한 것, 남은 것, 계획과 다르게 한 것, 정해야 하는 것 |
