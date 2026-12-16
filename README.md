@@ -28,7 +28,7 @@ DsInterview/
 | 8 | [08-import-checklist.md](08-import-checklist.md) | 반입 전·후 체크리스트, 사내 자원에 붙이는 순서 |
 | 9 | [09-backlog.md](09-backlog.md) | 기능 후보 목록: 면접관·현업 입장에서 더 필요한 것, 우선순위 |
 | 10 | [10-roadmap.md](10-roadmap.md) | 개발 일정: 1단계의 범위와 끝나는 날짜(2027-01-15), 2 · 3단계(안), 보안에서 할 일, 주별 목표와 세 명의 담당, 받아야 하는 자료와 확인하는 주, 일정을 바꾸는 방법. 매주 바뀐다 |
-| 맨 먼저 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-16에 frontend `3b5f702`로 만든 것이다. 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
+| 맨 먼저 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-16에 frontend `191cca7`로 만든 것이다. 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
 | 맨 먼저 | [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) | 12/14 DB 설계 · 목업과 개발의 차이(파트 ①~⑧ × DB · 명세 · backend · agent · 화면)와 **파트별 진행 상태(맨 앞)**, 정할 것 11개. P 번호는 옛 이식 단위의 기록이다 |
 | 다음 | [29-question-detail-v9-plan-2026-12-15.md](29-question-detail-v9-plan-2026-12-15.md) | 신입 "질문 상세" 창 2단계 설계: v9 의 선정 근거(확인할 점) · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드 · 페르소나 칩 · 정렬, 단계 2-A ~ 2-C, 정할 것 5개 |
 | 지난 계획 | [27-mockup-design-gap-plan-2026-12-09.md](27-mockup-design-gap-plan-2026-12-09.md) | 목업(2026-12-09) · DB 설계와 개발 코드의 차이를 묶음으로 나눈 수정 계획과 **묶음별 진행 상태(맨 앞)**. 한 것, 남은 것, 계획과 다르게 한 것, 정해야 하는 것 |
