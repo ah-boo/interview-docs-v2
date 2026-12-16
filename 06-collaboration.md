@@ -90,6 +90,7 @@ API 명세 원본은 이 폴더의 [03-api-contract.md](03-api-contract.md)다. 
 | | `dsinterview-ui` | 이미 있는 화면 다듬기 · 검토 |
 | backend | `add-api-endpoint` | 엔드포인트 추가 |
 | | `add-entity-and-migration` | 테이블·컬럼 추가(Oracle 주의점) |
+| | `find-db-column` | DB 표 · 칸을 쓰기 전에 뜻 찾기(약어 이름을 추측하지 않는다) |
 | | `add-query-mapper` | 여러 표를 묶는 조회(MyBatis XML 매퍼) |
 | | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/ExperiencedSource`): 채용 시스템의 뷰를 읽는 구현(`ViewExperiencedSource`)에 실제 뷰 · 칸 이름을 맞추기(받은 것은 아직 없다. backend `docs/experienced-view.md`) |
 | agent | `add-provider` | LLM·STT 교체·추가 |

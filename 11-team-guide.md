@@ -158,6 +158,7 @@ dev에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 → 
   | 면접 방(실시간) 수정 | frontend | `work-on-live-room` |
   | 엔드포인트 추가 | backend | `add-api-endpoint` |
   | 테이블·컬럼 추가 | backend | `add-entity-and-migration` |
+  | DB 표·칸을 쓰기 전에 뜻 찾기(약어 이름을 추측하지 않는다. `python db/naming/find.py 낱말`) | backend | `find-db-column` |
   | 여러 표를 묶는 목록·검색·집계 조회(MyBatis) | backend | `add-query-mapper` |
   | 엑셀 양식 변경, 다른 입력 통로 추가(매칭 파일, 채용 시스템 DB) | backend | `add-candidate-source` |
   | LLM·STT 교체 | agent | `add-provider` |
