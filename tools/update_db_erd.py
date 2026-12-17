@@ -7,6 +7,7 @@
 db/naming/names.tsv(옛 이름 → 새 이름).
 하는 일: 그림의 배치(표의 자리 · 구역 · 관계선의 길)는 그대로 두고 표 이름 · 한글 이름 · 칸 · 타입 · 키 표시 · 관계 표시를 다시 쓴다.
 할 수 없는 일: 표나 외래 키가 새로 생기거나 없어지면 자리를 정할 수 없어 멈추고 무엇이 다른지 알려 준다.
+칸만 늘어도 표가 커져 관계선이 표에 닿지 않거나, 구역을 벗어나거나, 다른 표와 겹치면 멈춘다. 멈출 때는 파일을 바꾸지 않는다.
 """
 import html
 import io
@@ -94,6 +95,7 @@ if sorted(drawn) != sorted(tables):
 boxes = {}
 for m, t in zip(nodes, drawn):
     boxes[t] = [float(v) for v in re.search(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', m.group(0)).groups()]
+bands = [[float(v) for v in m] for m in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="12" class="c-lane er-band"', page)]
 resized = []
 
 
@@ -101,8 +103,8 @@ def draw(m, t):
     old, info = m.group(0), tables[t]
     x, y, w, h = boxes[t]
     height = (h - len(re.findall('data-er-row=', old)) * ROW) + len(info['cols']) * ROW
-    if height > h:
-        y -= height - h  # 아래 표 · 구역 테두리에 닿지 않게 위로 늘린다
+    if height > h and any(bx <= x and x + w <= bx + bw and by + 12 <= y - (height - h) and y + h <= by + bh for bx, by, bw, bh in bands):
+        y -= height - h  # 아래 표 · 구역 테두리에 닿지 않게 위로 늘린다. 위에 자리가 없으면 아래로 늘린다
     if height != h:
         resized.append(t)
     boxes[t] = [x, y, w, height]
@@ -149,6 +151,12 @@ def draw(m, t):
 
 
 drawn_nodes = [draw(m, t) for m, t in zip(nodes, drawn)]
+for i, (t, p) in enumerate(sorted(boxes.items())):
+    if not any(bx <= p[0] and by <= p[1] and p[0] + p[2] <= bx + bw and p[1] + p[3] <= by + bh for bx, by, bw, bh in bands):
+        raise SystemExit('표가 구역 밖으로 나갔다: %s %s' % (t, p))
+    for u, q in sorted(boxes.items())[i + 1:]:
+        if p[0] < q[0] + q[2] and q[0] < p[0] + p[2] and p[1] < q[1] + q[3] and q[1] < p[1] + p[3]:
+            raise SystemExit('표가 겹쳤다: %s · %s' % (t, u))
 for m, text in reversed(list(zip(nodes, drawn_nodes))):
     page = page[:m.start()] + text + page[m.end():]
 
