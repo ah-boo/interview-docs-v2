@@ -99,12 +99,33 @@ bands = [[float(v) for v in m] for m in re.findall(r'<rect x="([\d.]+)" y="([\d.
 resized = []
 
 
+def on_border(px, py, box):
+    """선의 끝이 표의 테두리에 있는지."""
+    x, y, w, h = box
+    return (px in (x, x + w) and y <= py <= y + h) or (py in (y, y + h) and x <= px <= x + w)
+
+
+ends = {}
+for m in re.finditer(r'<path data-edge-from="(\w+)" data-edge-to="(\w+)"[^>]*data-composition-points="([^"]+)"', page):
+    points = m.group(3).split(';')
+    for t, point in ((table_of(m.group(1)), points[0]), (table_of(m.group(2)), points[-1])):
+        ends.setdefault(t, []).append(tuple(map(float, point.split(','))))
+
+
+def fits(t, box):
+    """표 t 를 이 자리에 그려도 되는지: 구역 안, 다른 표와 12 넘게 떨어짐, 관계선의 끝이 모두 테두리에 있음."""
+    x, y, w, h = box
+    inside = any(bx <= x and x + w <= bx + bw and by + 12 <= y and y + h <= by + bh for bx, by, bw, bh in bands)
+    apart = all(x >= q[0] + q[2] or q[0] >= x + w or y >= q[1] + q[3] + 12 or q[1] >= y + h + 12 for u, q in boxes.items() if u != t)
+    return inside and apart and all(on_border(px, py, box) for px, py in ends.get(t, []))
+
+
 def draw(m, t):
     old, info = m.group(0), tables[t]
     x, y, w, h = boxes[t]
     height = (h - len(re.findall('data-er-row=', old)) * ROW) + len(info['cols']) * ROW
-    if height > h and any(bx <= x and x + w <= bx + bw and by + 12 <= y - (height - h) and y + h <= by + bh for bx, by, bw, bh in bands):
-        y -= height - h  # 아래 표 · 구역 테두리에 닿지 않게 위로 늘린다. 위에 자리가 없으면 아래로 늘린다
+    if height > h and not fits(t, [x, y, w, height]) and fits(t, [x, y - (height - h), w, height]):
+        y -= height - h  # 아래로 늘릴 자리가 없거나 선의 끝이 떨어지면 위로 늘린다. 둘 다 안 되면 아래 검사가 멈춘다
     if height != h:
         resized.append(t)
     boxes[t] = [x, y, w, height]
@@ -194,8 +215,7 @@ def edge(m):
             changed.append('%s.%s %s' % (child, '+'.join(cols), a))
     for p, t in ((0, child), (-1, parent)):  # 선의 끝이 표의 테두리에 있는지
         px, py = map(float, re.search(r'data-composition-points="([^"]+)"', tag).group(1).split(';')[p].split(','))
-        x, y, w, h = boxes[t]
-        if not ((px in (x, x + w) and y <= py <= y + h) or (py in (y, y + h) and x <= px <= x + w)):
+        if not on_border(px, py, boxes[t]):
             raise SystemExit('선의 끝이 표에서 떨어졌다: %s (%s, %s) %s' % (t, px, py, boxes[t]))
     return new
 
