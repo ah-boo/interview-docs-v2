@@ -22,7 +22,7 @@ DsInterview/
 | 문서 | 내용 |
 | --- | --- |
 | [11-team-guide.md](11-team-guide.md) | 팀원 가이드: 새로 합류한 사람이 첫 주에 알아야 할 것 한 장. 첫날 할 일, 매일·매주의 흐름, 꼭 지킬 것, 막혔을 때 볼 곳 |
-| [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-18에 frontend `f362abb`로 만든 것이다. 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
+| [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-18에 frontend `6dc9f1c`로 만든 것이다. 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
 
 ### 기본 문서
 
@@ -124,4 +124,4 @@ DsInterview/
 - DB 명명 규칙 초안(대문자 + 표준 약어. 표 51개 · 칸 이름 299가지의 바꾼 이름과 약어 사전)을 2026-12-16 에 올렸고 **2026-12-17 에 확정해 적용했다**(backend `docs/db-naming-rule.md`. 칸 이름은 298가지가 됐다. 유니크는 쓰지 않는다. 같은 날 main 에 합쳤다. 그 뒤 참석 여부 칸이 더해져 299가지, 개인정보의 암호문 · 해시 칸이 더해져 309가지다).
 - 개인정보 암호화(KMS)는 아직 없다. 암호문 · 해시 칸만 비워 둔 채 만들어 두었다(2026-12-17). 적용 방식이 나오면 8주 차에 붙인다(10).
 - AI 결과의 **품질**은 실제 모델을 붙인 뒤에 검증한다. fake는 모양과 흐름만 맞춘다.
-- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-18 것이다(frontend `f362abb`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
+- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-18 것이다(frontend `6dc9f1c`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
