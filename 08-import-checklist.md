@@ -127,7 +127,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 | 순서 | 붙일 것 | 레포 | 문서 | 확인할 것 |
 | --- | --- | --- | --- | --- |
-| 1 | Oracle | backend | `docs/database.md` | 스키마 생성(`db/oracle/schema.sql`), 한글·CLOB 저장, 시퀀스 권한 |
+| 1 | Oracle | backend | `docs/database.md` | 스키마 생성(`db/oracle/reset-app-tables.sql` → `schema.sql` → `design-constraints.sql` 순서. 통째로 다시 만든다), 한글·CLOB 저장, 시퀀스 권한. 2026-12-17 부터 표 · 칸 이름이 명명 규칙(`ITV_…`. backend `docs/db-naming-rule.md`)이라 **처음 돌릴 때 볼 것**: ① 개발 DB(`DEV_` 접두사)에서 제약 · 인덱스 이름 16개가 31 ~ 34자다(Oracle 12.2 이상이어야 한다), ② 기본값을 거는 `ALTER TABLE … MODIFY (칸 DEFAULT 값)` 78개와 정규식 CHECK 가 실제 Oracle 에서 도는지, ③ 유니크가 없으므로 빈 DB 에는 서버 한 대만 먼저 띄운다(backend `docs/setup.md` 5장) |
 | 2 | Redis(Sentinel) | backend, agent | 각 `docs/` | 토큰 저장, 방 이벤트가 agent 두 대 사이에 중계되는지 |
 | 3 | 사내 LLM | agent | `docs/providers.md` | 주소·인증 헤더·모델 이름, 한국어 출력, JSON 형식 출력이 되는지, 응답 시간, 동시 호출 한도 |
 | 4 | 사내 Whisper large-v3 | agent | `docs/providers.md`, `docs/audio-pipeline.md` | 요청 형식(파일 형식, 필드 이름), 응답에 구간 시각·화자 정보가 있는지, 30초 음성의 처리 시간, 동시 호출 한도 |

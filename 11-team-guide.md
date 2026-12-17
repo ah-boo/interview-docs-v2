@@ -52,6 +52,7 @@
 - 정하지 못한 것은 [05-open-questions.md](05-open-questions.md), 남은 일은 [09-backlog.md](09-backlog.md).
 - 현업의 답을 기다리는 것은 [05-open-questions.md](05-open-questions.md)(다음 회의에 가져갈 것은 59 ~ 63번, 66 ~ 69번. Hub 담당에게는 64 · 65번), 현업에 어렵다고 말할 것은 [15-feasibility.md](15-feasibility.md).
 - 사내에는 2026-12-15 부터 전체를 한 번에 옮기고, 사내 DB 는 지운 뒤 통째로 다시 만든다(backend `docs/database.md`).
+- DB 의 표 · 칸 이름은 명명 규칙을 따른다(2026-12-17. backend `docs/db-naming-rule.md`): 대문자 + 약어 + 종류 끝말(`ITV_NEW_APLCNT_MST`, `REG_DT`). 이름은 지어내지 않고 약어 사전(backend `db/naming/abbreviations.tsv`)에서 찾고, 유니크(UK)는 쓰지 않는다. Java 필드 이름과 API 응답은 풀어 쓴 영어 그대로다.
 
 ## 3. 첫날 할 일
 
@@ -157,6 +158,7 @@ dev에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 → 
   | 면접 방(실시간) 수정 | frontend | `work-on-live-room` |
   | 엔드포인트 추가 | backend | `add-api-endpoint` |
   | 테이블·컬럼 추가 | backend | `add-entity-and-migration` |
+  | DB 표·칸을 쓰기 전에 뜻 찾기(약어 이름을 추측하지 않는다. `python db/naming/find.py 낱말`) | backend | `find-db-column` |
   | 여러 표를 묶는 목록·검색·집계 조회(MyBatis) | backend | `add-query-mapper` |
   | 엑셀 양식 변경, 다른 입력 통로 추가(매칭 파일, 채용 시스템 DB) | backend | `add-candidate-source` |
   | LLM·STT 교체 | agent | `add-provider` |
