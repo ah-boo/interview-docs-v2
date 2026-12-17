@@ -125,7 +125,7 @@ def draw(m, t):
     x, y, w, h = boxes[t]
     height = (h - len(re.findall('data-er-row=', old)) * ROW) + len(info['cols']) * ROW
     if height > h and not fits(t, [x, y, w, height]) and fits(t, [x, y - (height - h), w, height]):
-        y -= height - h  # 아래로 늘릴 자리가 없거나 선의 끝이 떨어지면 위로 늘린다. 둘 다 안 되면 아래 검사가 멈춘다
+        y -= height - h  # 아래로 늘릴 자리가 없거나 선의 끝이 떨어지면 위로 늘린다. 둘 다 안 되면 아래로 늘리고, 겹치거나 구역을 벗어나거나 선이 떨어지면 아래 검사가 멈춘다(바짝 붙기만 한 것은 멈추지 않는다)
     if height != h:
         resized.append(t)
     boxes[t] = [x, y, w, height]
