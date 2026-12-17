@@ -43,7 +43,7 @@ DsInterview/
 
 | 문서 | 내용 |
 | --- | --- |
-| [32-db-erd.html](32-db-erd.html) | 전체 ERD(서버 없이 여는 HTML 한 파일). 표 51개 · 칸 803개 · 외래 키 65개를 backend `eddccbf` 의 DB 설계로 그렸다(2026-12-17. 명명 규칙의 새 이름과 한글 이름. 칸에 마우스를 올리면 설명이 보인다). DB 가 바뀌면 `python tools/update_db_erd.py` 로 고친다(표나 외래 키가 새로 생기면 자리를 정해야 해서 멈춘다). 칸 명세는 backend `docs/db-spec-oracle.md` |
+| [32-db-erd.html](32-db-erd.html) | 전체 ERD(서버 없이 여는 HTML 한 파일). 표 51개 · 칸 805개 · 외래 키 65개를 backend `f8de43e` 의 DB 설계로 그렸다(2026-12-17. 명명 규칙의 새 이름과 한글 이름. 칸에 마우스를 올리면 설명이 보인다). DB 가 바뀌면 `python tools/update_db_erd.py` 로 고친다(표나 외래 키가 새로 생기면 자리를 정해야 해서 멈춘다). 칸 명세는 backend `docs/db-spec-oracle.md` |
 | [29-question-detail-v9-plan-2026-12-15.md](29-question-detail-v9-plan-2026-12-15.md) | 신입 "질문 상세" 창 2단계 설계: v9 의 선정 근거(확인할 점) · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드 · 페르소나 칩 · 정렬, 단계 2-A ~ 2-C, 정할 것 5개 |
 | [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) | 12/14 DB 설계 · 목업과 개발의 차이(파트 ①~⑧ × DB · 명세 · backend · agent · 화면)와 **파트별 진행 상태(맨 앞)**, 정할 것 11개. P 번호는 옛 이식 단위의 기록이다 |
 | [27-mockup-design-gap-plan-2026-12-09.md](27-mockup-design-gap-plan-2026-12-09.md) | 목업(2026-12-09) · DB 설계와 개발 코드의 차이를 묶음으로 나눈 수정 계획과 **묶음별 진행 상태(맨 앞)**. 한 것, 남은 것, 계획과 다르게 한 것, 정해야 하는 것 |
@@ -124,4 +124,4 @@ DsInterview/
 - DB 명명 규칙 초안(대문자 + 표준 약어. 표 51개 · 칸 이름 299가지의 바꾼 이름과 약어 사전)을 2026-12-16 에 올렸고 **2026-12-17 에 확정해 적용했다**(backend `docs/db-naming-rule.md`. 칸 이름은 298가지가 됐다. 유니크는 쓰지 않는다. `명명규칙-테이블재설계` 브랜치, 아직 main 에 합치지 않았다).
 - 개인정보 암호화(KMS)는 아직 없다. 적용 방식이 나오면 8주 차에 붙인다(10).
 - AI 결과의 **품질**은 실제 모델을 붙인 뒤에 검증한다. fake는 모양과 흐름만 맞춘다.
-- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-17 것이다(frontend `b159899`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
+- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-17 것이다(frontend `07a25e5`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.

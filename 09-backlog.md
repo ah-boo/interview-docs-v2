@@ -42,6 +42,7 @@
 | 면접 일정 파일 올리기, 경력 지원자 가져오기 | 신입은 일정 파일 2종으로 조를 만든다. 경력은 가져오기 · 첨부 글자 추출 · 일정 맞추기를 만들었고 추출기는 견본이다(가져오는 곳은 위의 뷰 줄). 임시 자동 매칭은 없앴다 (2026-12-06) | backend `newgrad`, `experienced` |
 | 지원자 유형별 질문 | Agent가 유형 코드와 이름을 받아 질문 지시문에 싣는다. 유형별 질문 가이드를 받으면 에이전트 관리의 질문 유형에 넣는다([05-open-questions.md](05-open-questions.md) 32번). 사내 모델로 확인하지 못했다 (2026-12-06) | agent `app/prompts/briefing.py` |
 | 신입 조 면접의 "물었음" 저장 | 서버에 면접위원마다 따로 저장한다 (2026-12-05) | backend `newgrad/NewGradAskedMarks` |
+| 면접위원 참석 여부 저장 | 면접일에 면접 방(신입 조 면접 · 경력 면접 방)에 들어가면 저절로 참석으로 남긴다. 불참 값은 없다. DB 에만 있고 화면에는 보이지 않는다 (2026-12-17) | backend `ATND_YN`(`ITV_NEW_INTVR_SCHD` · `ITV_EXP_INTV_SCHD_INTVR`), API 명세 12.1 |
 | 리포트 메일 발송 | 보내는 틀을 만들고 꺼 두었다. 사내 메일 연결과 보내기 전 확인 단계는 남았다([05-open-questions.md](05-open-questions.md) 59번) | backend `experienced/ExpMailWork`, `mail` |
 | AI 작업 자동 재시도 | 사전 리포트 · 질문 · 리포트 만들기가 실패하면 정한 횟수만큼 다시 시도한다(기본 3번) (2026-12-06) | backend `application.yml` 의 `app.new-grad.generation`, `app.experienced.generation` · `report` |
 | 야간 배치, LLM 자동 전환 | 신입의 질문은 밤(21:00 ~ 06:00)에 미리 만든다. 주 모델이 실패하거나 느리면 대신 쓸 모델로 넘어간다([05-open-questions.md](05-open-questions.md) 65번). 음성 인식 자동 전환은 5장에 남아 있다 (2026-11-29) | backend `briefing`, agent `app/providers/failover.py` |
