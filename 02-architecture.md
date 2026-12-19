@@ -74,7 +74,7 @@
 | 인증(개발용 ↔ AD SSO) | backend `auth`, frontend 로그인 화면 | `AuthProvider` 구현 추가 |
 | 경력 지원자 · 일정 통로(견본 ↔ 채용 시스템의 읽기 전용 DB 테이블) | backend `experienced/ExperiencedSource`(`app.experienced.source`) | 설정을 바꾼다(`EXPERIENCED_SOURCE=view`). 뷰를 읽는 구현 `ViewExperiencedSource` 가 있다(2026-12-09). 사내에서는 접속 정보 · 뷰 이름(`app.experienced.view.names.*`) · 조회 XML 의 칸 이름 · 파일 API 를 맞춘다(backend `docs/experienced-view.md`). 채용 시스템에서 받은 것은 아직 없어 이름은 지어낸 것이다 |
 | 첨부파일 글자 추출(견본 ↔ 실제 추출기) | backend `experienced/AttachmentExtractor`(`app.experienced.extractor`) | 구현 추가 |
-| 사내 사람 정보(견본 ↔ 사내 USERS · DEPARTMENT) | backend `user/PersonDirectory`(`app.hr.mode`) | 구현 추가 |
+| 사내 사람 정보(사내 USERS · DEPARTMENT ↔ 견본) | backend `user/PersonDirectory`(`app.hr.mode`. 기본 `db` = 사내 표 읽기. 2026-12-18) | 설정만. 사내 표는 우리 표와 같은 DB 계정에 있어야 한다(backend `docs/inhouse-hr-tables.md`) |
 | 메일(끔 ↔ 로그 ↔ Knox 메일) | backend `mail/MailSender`(`MAIL_MODE`) | 설정. Knox 메일은 `mail/KnoxMailSender`를 사내에서 채운다 |
 | 엑셀 컬럼(신입 지원자 · 일정 파일) | backend `newgrad-columns.yml` | 설정만 |
 | 블라인드·금지 질문 기준 | backend `newgrad-columns.yml`(컬럼), agent `config/blind_rules.yaml`(주제·표현) | 설정만 |
