@@ -607,7 +607,7 @@ erDiagram
 ```
 
 - `ITV_EXP_MAIL_SEND.INTV_ID` 의 외래 키는 면접 일정이 아니라 `ITV_EXP_INTV_RPT`(AI 리포트)를 가리킨다.
-- "면접 하나에 방 하나"는 DB 제약이 아니라 서버가 면접 일정 줄을 잠가 지킨다(docs `33-unique-duplicate-review-2026-12-18.md` 4장).
+- "면접 하나에 방 하나"는 DB 제약이 아니라 서버가 면접 일정 줄을 잠가 지킨다(docs `21-unique-duplicate-review-2026-12-18.md` 4장).
 - 신입에는 면접 방이 없다. 신입의 면접 중 기록은 물었음 표시(`ITV_NEW_QST_ASK`)뿐이다.
 
 ## 5. 표 목록 (53개)

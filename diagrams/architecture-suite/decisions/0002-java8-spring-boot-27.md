@@ -33,5 +33,5 @@
 
 - backend `AGENTS.md` 1장 "스택 (바꾸지 않는다)", 2장 "Java 8 문법만", 7장 "JDK 는 8 이어야 한다"
 - backend `build.gradle`(Spring Boot `2.7.5`, `sourceCompatibility = '1.8'`), `README.md`
-- docs `11-team-guide.md` 141줄 "스택을 바꾸지 않는다", `17-notes-2026-11-26.md` 10번, `07-legacy-porting-guide.md` 71줄
+- docs `11-team-guide.md` 141줄 "스택을 바꾸지 않는다", `../../../minutes/04-notes-2026-11-26.md` 10번, `07-legacy-porting-guide.md` 71줄
 - 회의록(13 · 14 · 16 · 26 · 30 · 31): 이 결정에 대한 내용 없음

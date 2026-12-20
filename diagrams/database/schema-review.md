@@ -1,7 +1,7 @@
 # 스키마 검토 — 관계 · 정규화 · 제약 · 이름 규칙
 
 > 만든 날: 2026-12-21. **지금 있는 스키마를 읽고 적은 검토 문서다. 다시 설계하자는 제안이 아니고, 마이그레이션 파일도 만들지 않았다.**
-> 대상: backend `db/oracle/schema.sql` + `db/oracle/design-constraints.sql`. 배경: `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`, docs `33-unique-duplicate-review-2026-12-18.md`.
+> 대상: backend `db/oracle/schema.sql` + `db/oracle/design-constraints.sql`. 배경: `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`, docs `21-unique-duplicate-review-2026-12-18.md`.
 > 그림은 [erd.md](erd.md), 인덱스는 [index-review.md](index-review.md).
 
 ## 0. 어떻게 검토했나
