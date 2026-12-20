@@ -11,7 +11,7 @@
 1. [README.md](README.md)의 "지금 상태"와 [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) 맨 앞의 진행 상태를 같이 읽는다.
 2. 목업을 연다(3장 4번). 관리자로 신입(지원자 · 질문, 면접 일정)과 경력을 보고, 면접위원으로 신입 조 면접과 경력 면접 한 건을 면접 전 → 중 → 후로 따라가 본다.
 3. 이 문서의 1장과 2장을 읽는다: 무엇을 만들고, 어디까지 됐고, 무엇이 안 됐는가.
-4. [16-minutes-2026-11-25.md](16-minutes-2026-11-25.md)와 [26-minutes-2026-12-02.md](26-minutes-2026-12-02.md), [30-minutes-2026-12-10.md](30-minutes-2026-12-10.md), [31-minutes-2026-12-16.md](31-minutes-2026-12-16.md)를 읽는다. 지금 방향의 근거다(31번이 지금 기준이다).
+4. [minutes/16-minutes-2026-11-25.md](minutes/16-minutes-2026-11-25.md)와 [minutes/26-minutes-2026-12-02.md](minutes/26-minutes-2026-12-02.md), [minutes/30-minutes-2026-12-10.md](minutes/30-minutes-2026-12-10.md), [minutes/31-minutes-2026-12-16.md](minutes/31-minutes-2026-12-16.md)를 읽는다. 지금 방향의 근거다(31번이 지금 기준이다).
 5. [10-roadmap.md](10-roadmap.md)의 2장(1단계 범위)과 3장(주별 일정, 받아야 하는 자료)을 본다.
 6. 자리(A·B·C)를 정한다(4장).
 7. 각자 3장대로 로컬에서 띄운다.
@@ -19,7 +19,7 @@
 ## 1. 한눈에
 
 - **만드는 것**: DSInterview. 면접관이 면접 **전**에 지원자를 파악하고, 면접 **중**에 질문과 꼬리질문을 보며 진행하고, 면접 **후**에 평가와 보고서를 정리하도록 돕는 웹 서비스다. 합격 여부는 사람이 정하고 AI의 결과는 모두 참고용이다. → [01-scope.md](01-scope.md)
-- **방향(11/18 회의)**: 경력 채용(화상 면접)을 먼저 만든다. 신입(대면 면접)은 녹음과 실시간 꼬리질문을 쓰지 않고, 미리 만든 질문과 예상 꼬리질문만 준다. 면접 종류는 신입도 경력도 두 가지다(신입은 직무 면접 · 인성 면접, 경력은 기술면접 · HR면접. 2026-12-17 이름 바꿈). → [14-minutes-2026-11-18.md](14-minutes-2026-11-18.md)
+- **방향(11/18 회의)**: 경력 채용(화상 면접)을 먼저 만든다. 신입(대면 면접)은 녹음과 실시간 꼬리질문을 쓰지 않고, 미리 만든 질문과 예상 꼬리질문만 준다. 면접 종류는 신입도 경력도 두 가지다(신입은 직무 면접 · 인성 면접, 경력은 기술면접 · HR면접. 2026-12-17 이름 바꿈). → [minutes/14-minutes-2026-11-18.md](minutes/14-minutes-2026-11-18.md)
 - **레포 세 개**
 
   | 레포 | 맡는 것 | 스택 |
@@ -189,7 +189,7 @@ main에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 →
 | --- | --- |
 | 이 값·이 경로가 맞나 | 그 레포의 `docs/contract/api-contract.md` |
 | 왜 이렇게 만들었나, 가정이 뭔가 | [05-open-questions.md](05-open-questions.md), 그 레포의 `docs/open-questions.md` |
-| 현업이 뭐라고 했나 | [31-minutes-2026-12-16.md](31-minutes-2026-12-16.md)(지금 기준), [30-minutes-2026-12-10.md](30-minutes-2026-12-10.md), [26-minutes-2026-12-02.md](26-minutes-2026-12-02.md), [16-minutes-2026-11-25.md](16-minutes-2026-11-25.md), [14-minutes-2026-11-18.md](14-minutes-2026-11-18.md), [13-minutes-2026-11-11.md](13-minutes-2026-11-11.md) |
+| 현업이 뭐라고 했나 | [minutes/31-minutes-2026-12-16.md](minutes/31-minutes-2026-12-16.md)(지금 기준), [minutes/30-minutes-2026-12-10.md](minutes/30-minutes-2026-12-10.md), [minutes/26-minutes-2026-12-02.md](minutes/26-minutes-2026-12-02.md), [minutes/16-minutes-2026-11-25.md](minutes/16-minutes-2026-11-25.md), [minutes/14-minutes-2026-11-18.md](minutes/14-minutes-2026-11-18.md), [minutes/13-minutes-2026-11-11.md](minutes/13-minutes-2026-11-11.md) |
 | 이 기능은 할 예정인가 | [09-backlog.md](09-backlog.md), [10-roadmap.md](10-roadmap.md) |
 | 현업이 요구했는데 할 수 있나 | [15-feasibility.md](15-feasibility.md) |
 | 화자 구분이 왜 틀리나, 어떻게 나아지나 | [04-speaker-separation.md](04-speaker-separation.md) |
