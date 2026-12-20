@@ -23,6 +23,8 @@ DsInterview/
 | --- | --- |
 | [11-team-guide.md](11-team-guide.md) | 팀원 가이드: 새로 합류한 사람이 첫 주에 알아야 할 것 한 장. 첫날 할 일, 매일·매주의 흐름, 꼭 지킬 것, 막혔을 때 볼 곳 |
 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-20에 frontend `729ad1d`로 만든 것이다(조 화면 합치기 · 면접 준비 창 · 접속 중 표시 · 질문 스타일 · 시스템 관리 탭 합치기까지 든 판). 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
+| [diagrams/](diagrams/) | 구조 · 흐름 · ERD 그림 모음(2026-12-21. 도구별 폴더 열 개: 코드 지도 `floorplan`, 구조 · 순서 · ERD HTML `archify`, 손그림 풍 `archscribe`, C4 `c4`, 업무 흐름 `mermaid`, 편집용 `excalidraw`, ERD · 스키마 검토 `database`, 지식 그래프 `understand-anything`, 현재 구조 · 결정 기록 `architecture-suite`, 캔버스 `obsidian`) |
+| [reports/](reports/) | 보고 자료(2026-12-20): 상무 보고 · 현업 설명 · 개발자 상세 기획서 · 사용 안내서(면접위원 · 채용 담당자) · 요구사항 정의서. pptx 와 같은 내용의 HTML(`reports/html/`. 그림이 파일 안에 들어 있다) |
 
 ### 기본 문서
 
@@ -44,7 +46,7 @@ DsInterview/
 | 문서 | 내용 |
 | --- | --- |
 | [33-unique-duplicate-review-2026-12-18.md](33-unique-duplicate-review-2026-12-18.md) | 유니크를 뺀 뒤(2026-12-17) 같은 줄이 겹칠 수 있는 곳: 뺀 규칙 25개를 서버가 지금 막는 방법으로 나눈 표(한 대여도 겹침 5 · 두 대 이상이면 겹침 8 · 여러 대여도 막힘 12), 고치는 방법, 정할 것 3개. backend `c79165e` 의 코드를 읽은 결과다 |
-| [32-db-erd.html](32-db-erd.html) | 전체 ERD(서버 없이 여는 HTML 한 파일). 표 53개 · 칸 853개 · 외래 키 66개를 backend `main`(`5cc5925`)에 커밋 전 작업을 얹은 DB 설계로 그렸다(2026-12-20. 2026-12-18 에 더한 경력 JD · 신입 다시 만들기 예약 표 포함. 명명 규칙의 새 이름과 한글 이름. 칸에 마우스를 올리면 설명이 보인다). DB 가 바뀌면 `python tools/update_db_erd.py` 로 고친다(표나 외래 키가 새로 생기면 자리를 정해야 해서 멈춘다. 칸만 늘어도 표가 커져 관계선이 표에 닿지 않거나 구역을 벗어나거나 다른 표와 겹치면 멈춘다. 그때는 파일을 바꾸지 않으며 그림의 자리를 먼저 손본다). 칸 명세는 backend `docs/db-spec-oracle.md` |
+| [32-db-erd.html](32-db-erd.html) | 전체 ERD(서버 없이 여는 HTML 한 파일). 표 53개 · 칸 853개 · 외래 키 66개를 backend `main`(`5cc5925`)에 2026-12-18 ~ 20 작업을 얹은 DB 설계로 그렸다(2026-12-20. 이 작업은 2026-12-21 에 `main` 에 머지. 2026-12-18 에 더한 경력 JD · 신입 다시 만들기 예약 표 포함. 명명 규칙의 새 이름과 한글 이름. 칸에 마우스를 올리면 설명이 보인다). DB 가 바뀌면 `python tools/update_db_erd.py` 로 고친다(표나 외래 키가 새로 생기면 자리를 정해야 해서 멈춘다. 칸만 늘어도 표가 커져 관계선이 표에 닿지 않거나 구역을 벗어나거나 다른 표와 겹치면 멈춘다. 그때는 파일을 바꾸지 않으며 그림의 자리를 먼저 손본다). 칸 명세는 backend `docs/db-spec-oracle.md` |
 | [29-question-detail-v9-plan-2026-12-15.md](29-question-detail-v9-plan-2026-12-15.md) | 신입 "질문 상세" 창 2단계 설계: v9 의 선정 근거(확인할 점) · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드 · 페르소나 칩 · 정렬, 단계 2-A ~ 2-C, 정할 것 5개 |
 | [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) | 12/14 DB 설계 · 목업과 개발의 차이(파트 ①~⑧ × DB · 명세 · backend · agent · 화면)와 **파트별 진행 상태(맨 앞)**, 정할 것 11개. P 번호는 옛 이식 단위의 기록이다 |
 | [27-mockup-design-gap-plan-2026-12-09.md](27-mockup-design-gap-plan-2026-12-09.md) | 목업(2026-12-09) · DB 설계와 개발 코드의 차이를 묶음으로 나눈 수정 계획과 **묶음별 진행 상태(맨 앞)**. 한 것, 남은 것, 계획과 다르게 한 것, 정해야 하는 것 |
@@ -131,4 +133,4 @@ DsInterview/
 - 개인정보 암호화(KMS)는 아직 없다. 암호문 · 해시 칸만 비워 둔 채 만들어 두었다(2026-12-17). 적용 방식이 나오면 8주 차에 붙인다(10).
 - AI 결과의 **품질**은 실제 모델을 붙인 뒤에 검증한다. fake는 모양과 흐름만 맞춘다.
 - 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-20 것이다(frontend `729ad1d`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
-- 2026-12-18 ~ 20 의 작업은 **네 레포 모두 아직 커밋하지 않았다**(2026-12-20 에 `main` 최신본 — backend `5cc5925` · frontend `2c13c76` · agent `29f9ee1` · docs `5f7d9c3` — 위에 다시 얹어 두었다. 자세한 것은 [10-roadmap.md](10-roadmap.md) 8장 맨 위). 신입 면접 이름(기술면접 · 임원면접), 면접 종류별 다시 만들기 예약(표 `ITV_NEW_REGEN_SCHD`), 면접위원 참석 · 접속 중, 면접 종류 순서(직무 → 인성), 화면 다듬기(검토 반영 · 각진 스위치 · 시스템 상태 탭 합침 · 면접위원 첫 화면의 "다음 면접" · 좁은 창 비례 축소). 표는 53개(칸 853개 · 외래 키 66개)다. 확인: backend 테스트 270개 · agent 테스트 211개 · frontend `npm run check` 통과, 새 로컬 DB 로 띄워 관리자 · 면접위원 화면을 실제 연결로 봤다. 로컬 `data/` 는 2026-12-19 직원 칸 이름 바꾸기 때문에 지우고 다시 만들어야 한다(backend `docs/setup.md`).
+- 2026-12-18 ~ 20 의 작업은 **2026-12-21 에 네 레포 모두 `main` 에 합쳤다**(PR: docs #13 · backend #13 · agent #10 · frontend #14. 2026-12-20 에 `main` 최신본 — backend `5cc5925` · frontend `2c13c76` · agent `29f9ee1` · docs `5f7d9c3` — 위에 다시 얹은 것이다. 자세한 것은 [10-roadmap.md](10-roadmap.md) 8장 맨 위). 신입 면접 이름(기술면접 · 임원면접), 면접 종류별 다시 만들기 예약(표 `ITV_NEW_REGEN_SCHD`), 면접위원 참석 · 접속 중, 면접 종류 순서(직무 → 인성), 화면 다듬기(검토 반영 · 각진 스위치 · 시스템 상태 탭 합침 · 면접위원 첫 화면의 "다음 면접" · 좁은 창 비례 축소). 표는 53개(칸 853개 · 외래 키 66개)다. 확인: backend 테스트 270개 · agent 테스트 211개 · frontend `npm run check` 통과, 새 로컬 DB 로 띄워 관리자 · 면접위원 화면을 실제 연결로 봤다. 로컬 `data/` 는 2026-12-19 직원 칸 이름 바꾸기 때문에 지우고 다시 만들어야 한다(backend `docs/setup.md`).
