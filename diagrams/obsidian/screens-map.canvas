@@ -1,0 +1,380 @@
+{
+	"nodes": [
+		{
+			"id": "34ef93ee7b8e",
+			"type": "group",
+			"x": -1840,
+			"y": -500,
+			"width": 1900,
+			"height": 1380,
+			"label": "면접위원 화면",
+			"color": "5"
+		},
+		{
+			"id": "dea4fff692f4",
+			"type": "group",
+			"x": 560,
+			"y": -500,
+			"width": 1420,
+			"height": 1040,
+			"label": "관리자(채용 담당자) 화면",
+			"color": "6"
+		},
+		{
+			"id": "2c60cebd8fd1",
+			"type": "text",
+			"x": 120,
+			"y": -860,
+			"width": 380,
+			"height": 230,
+			"color": "3",
+			"text": "**로그인** `/login`\n개발용 로그인(사내에서는 AD SSO 로 바꾼다). 로그인하지 않고 다른 주소를 열면 로그인 뒤 그 화면으로 돌아간다. 없는 주소 · 권한이 없는 주소는 자기 역할의 처음 화면으로 간다"
+		},
+		{
+			"id": "a022188b43ba",
+			"type": "text",
+			"x": 120,
+			"y": -120,
+			"width": 380,
+			"height": 170,
+			"color": "3",
+			"text": "**화면 전환**\n머리줄의 \"관리자 | 면접위원\" 단추. 관리자만 쓴다. 관리자는 면접위원 화면도 열 수 있다"
+		},
+		{
+			"id": "051f435fce4d",
+			"type": "text",
+			"x": -1080,
+			"y": -420,
+			"width": 380,
+			"height": 210,
+			"color": "5",
+			"text": "**면접 일정** `/interviewer`\n면접위원의 처음 화면. 맨 위 \"다음 면접\" 한 줄과 신입 · 경력 카드. 왼쪽 메뉴: 면접 일정 · 신입 · 경력"
+		},
+		{
+			"id": "30f4d46d1d17",
+			"type": "text",
+			"x": -1760,
+			"y": -80,
+			"width": 380,
+			"height": 210,
+			"color": "5",
+			"text": "**신입 · 내 조** `/interviewer/new-grad`\n내가 들어가는 조의 목록"
+		},
+		{
+			"id": "b7dbab67b2a4",
+			"type": "text",
+			"x": -1760,
+			"y": 260,
+			"width": 380,
+			"height": 250,
+			"color": "5",
+			"text": "**조 화면** `/interviewer/new-grad/groups/{시즌}/{면접 종류}/{조 코드}/room`\n조의 지원자를 순번대로 넘기며 사전 리포트와 질문을 본다. 면접 당일에는 \"조 면접 입장\"이 질문 창을 띄운다. 면접일 전에는 읽기만 한다"
+		},
+		{
+			"id": "41896c847f95",
+			"type": "text",
+			"x": -620,
+			"y": -80,
+			"width": 380,
+			"height": 210,
+			"color": "5",
+			"text": "**경력 · 내 면접** `/interviewer/experienced`\n내가 들어가는 경력 면접의 목록과 다음 면접"
+		},
+		{
+			"id": "6026ef589874",
+			"type": "text",
+			"x": -1300,
+			"y": 260,
+			"width": 380,
+			"height": 250,
+			"color": "5",
+			"text": "**면접 전** `/interviews/exp/{면접 종류 코드}/{지원자 번호}`\n사전 리포트와 질문. 질문 스타일 칩으로 말투를 바꿔 본다"
+		},
+		{
+			"id": "7d7ce7edb3c8",
+			"type": "text",
+			"x": -840,
+			"y": 260,
+			"width": 380,
+			"height": 250,
+			"color": "5",
+			"text": "**면접 중(면접 방)** `…/room`\n왼쪽 메뉴 없이 화면 전체를 쓴다. 질문 나무, 받아 적은 대화, 꼬리 질문"
+		},
+		{
+			"id": "497ffb297ef2",
+			"type": "text",
+			"x": -380,
+			"y": 260,
+			"width": 380,
+			"height": 250,
+			"color": "5",
+			"text": "**면접 후** `…/review`\nAI 리포트와 대화 기록. 채용 시스템으로 가는 바로가기 단추가 있다"
+		},
+		{
+			"id": "f0eb822a7854",
+			"type": "text",
+			"x": -1300,
+			"y": 620,
+			"width": 380,
+			"height": 220,
+			"color": "2",
+			"text": "**채용 시스템의 바로가기**\n면접 종류 코드와 지원자 번호로 주소를 만들어 면접 전 화면을 바로 연다. 주소 규칙만 정해 만들었고 팝업으로 열기와 인증 연결은 아직이다"
+		},
+		{
+			"id": "1f4a1280b0b8",
+			"type": "text",
+			"x": -840,
+			"y": 620,
+			"width": 840,
+			"height": 220,
+			"text": "**경력 면접 화면 셋의 공통**\n면접 전 · 면접 후 화면 위쪽의 단계 탭(면접 전 · 면접 중 · 면접 후)으로 서로 오간다. \"경력 면접\"을 누르면 내 면접 목록으로 돌아간다. 옛 주소 `/interviews/{면접 키}` 는 새 주소로 바꿔 준다"
+		},
+		{
+			"id": "a39e953c402d",
+			"type": "text",
+			"x": 640,
+			"y": -420,
+			"width": 380,
+			"height": 210,
+			"color": "6",
+			"text": "**신입 · 채용 시즌 목록** `/new-grad`\n관리자의 처음 화면. 시즌을 만들고 고른다"
+		},
+		{
+			"id": "56e9db340a82",
+			"type": "text",
+			"x": 640,
+			"y": -60,
+			"width": 380,
+			"height": 240,
+			"color": "6",
+			"text": "**신입 · 시즌 하나** `/new-grad/seasons/{시즌}`\n탭: 지원자 · 질문 · 면접 일정. 엑셀 올리기, 질문 다시 만들기, 조 고치기. 지원자 줄에서 그 사람의 질문 · 일정 탭으로 간다"
+		},
+		{
+			"id": "06cfbb1a3d0a",
+			"type": "text",
+			"x": 1100,
+			"y": -60,
+			"width": 380,
+			"height": 150,
+			"text": "**관리자 왼쪽 메뉴**\n신입 · 경력 · 에이전트 관리 · 질문 스타일 · 시스템 관리"
+		},
+		{
+			"id": "f6b8dcc40319",
+			"type": "text",
+			"x": 1100,
+			"y": -420,
+			"width": 380,
+			"height": 240,
+			"color": "6",
+			"text": "**경력** `/experienced`\n탭: 지원자 · 질문 · 면접 일정 · AI 리포트. 채용 시스템에서 지원자 정보와 일정 가져오기. 지원자 줄에서 그 사람의 질문 · 일정 탭으로 간다"
+		},
+		{
+			"id": "0008dfcd73b1",
+			"type": "text",
+			"x": 1560,
+			"y": -420,
+			"width": 380,
+			"height": 210,
+			"color": "6",
+			"text": "**에이전트 관리** `/agent`\n지원자 유형 · 면접 종류를 고르고, 아래 탭에서 질문 유형 · 꼬리 질문 · 리포트 설정을 고친다"
+		},
+		{
+			"id": "0d4770307a76",
+			"type": "text",
+			"x": 1100,
+			"y": 260,
+			"width": 380,
+			"height": 210,
+			"color": "6",
+			"text": "**질문 스타일** `/personas`\n질문 스타일(페르소나) 목록, 추가 · 수정, 테스트"
+		},
+		{
+			"id": "e71029974e37",
+			"type": "text",
+			"x": 1560,
+			"y": 260,
+			"width": 380,
+			"height": 210,
+			"color": "6",
+			"text": "**시스템 관리** `/admin`\n탭: 사용자와 권한 · 시스템 상태(AI 모델 포함)"
+		}
+	],
+	"edges": [
+		{
+			"id": "28a6610da02f",
+			"fromNode": "2c60cebd8fd1",
+			"fromSide": "left",
+			"toNode": "051f435fce4d",
+			"toSide": "top",
+			"label": "면접위원으로 로그인"
+		},
+		{
+			"id": "58dafe935dcc",
+			"fromNode": "2c60cebd8fd1",
+			"fromSide": "right",
+			"toNode": "a39e953c402d",
+			"toSide": "top",
+			"label": "관리자로 로그인"
+		},
+		{
+			"id": "8eb7cf9c3db5",
+			"fromNode": "a022188b43ba",
+			"fromSide": "left",
+			"toNode": "051f435fce4d",
+			"toSide": "right",
+			"label": "면접위원 화면으로"
+		},
+		{
+			"id": "92c10fbd18c1",
+			"fromNode": "a022188b43ba",
+			"fromSide": "right",
+			"toNode": "a39e953c402d",
+			"toSide": "left",
+			"label": "관리자 화면으로"
+		},
+		{
+			"id": "9d33e7473ced",
+			"fromNode": "051f435fce4d",
+			"fromSide": "left",
+			"toNode": "30f4d46d1d17",
+			"toSide": "top",
+			"label": "신입 카드"
+		},
+		{
+			"id": "0822d0171671",
+			"fromNode": "051f435fce4d",
+			"fromSide": "right",
+			"toNode": "41896c847f95",
+			"toSide": "top",
+			"label": "경력 카드"
+		},
+		{
+			"id": "f10b0de45681",
+			"fromNode": "051f435fce4d",
+			"fromSide": "bottom",
+			"toNode": "6026ef589874",
+			"toSide": "top",
+			"label": "다음 면접(경력): 사전 리포트 보기"
+		},
+		{
+			"id": "e9beb131b41c",
+			"fromNode": "30f4d46d1d17",
+			"fromSide": "bottom",
+			"toNode": "b7dbab67b2a4",
+			"toSide": "top",
+			"label": "조 열기"
+		},
+		{
+			"id": "2f1d392e30fb",
+			"fromNode": "b7dbab67b2a4",
+			"fromSide": "left",
+			"toNode": "30f4d46d1d17",
+			"toSide": "left",
+			"label": "신입 면접으로 돌아가기"
+		},
+		{
+			"id": "2d460f744263",
+			"fromNode": "41896c847f95",
+			"fromSide": "left",
+			"toNode": "6026ef589874",
+			"toSide": "top",
+			"label": "끝나지 않은 면접"
+		},
+		{
+			"id": "3e8d5e7a2800",
+			"fromNode": "41896c847f95",
+			"fromSide": "bottom",
+			"toNode": "7d7ce7edb3c8",
+			"toSide": "top",
+			"label": "면접 방 입장"
+		},
+		{
+			"id": "892b5b999be1",
+			"fromNode": "41896c847f95",
+			"fromSide": "bottom",
+			"toNode": "497ffb297ef2",
+			"toSide": "top",
+			"label": "끝난 면접"
+		},
+		{
+			"id": "cfe7e52fd793",
+			"fromNode": "6026ef589874",
+			"fromSide": "right",
+			"toNode": "7d7ce7edb3c8",
+			"toSide": "left",
+			"label": "면접 방 입장"
+		},
+		{
+			"id": "74b15760212a",
+			"fromNode": "7d7ce7edb3c8",
+			"fromSide": "right",
+			"toNode": "497ffb297ef2",
+			"toSide": "left",
+			"label": "면접 종료"
+		},
+		{
+			"id": "18c9f1fb447e",
+			"fromNode": "f0eb822a7854",
+			"fromSide": "top",
+			"toNode": "6026ef589874",
+			"toSide": "bottom",
+			"label": "바로가기 주소"
+		},
+		{
+			"id": "8e642e4ab91b",
+			"fromNode": "a39e953c402d",
+			"fromSide": "bottom",
+			"toNode": "56e9db340a82",
+			"toSide": "top",
+			"label": "시즌 누르기"
+		},
+		{
+			"id": "92fdbb05a129",
+			"fromNode": "56e9db340a82",
+			"fromSide": "left",
+			"toNode": "a39e953c402d",
+			"toSide": "left",
+			"label": "채용 시즌 목록으로"
+		},
+		{
+			"id": "521028188712",
+			"fromNode": "06cfbb1a3d0a",
+			"fromSide": "left",
+			"toNode": "a39e953c402d",
+			"toSide": "right",
+			"label": "신입"
+		},
+		{
+			"id": "33879088f397",
+			"fromNode": "06cfbb1a3d0a",
+			"fromSide": "top",
+			"toNode": "f6b8dcc40319",
+			"toSide": "bottom",
+			"label": "경력"
+		},
+		{
+			"id": "cbc2a65c9c57",
+			"fromNode": "06cfbb1a3d0a",
+			"fromSide": "right",
+			"toNode": "0008dfcd73b1",
+			"toSide": "bottom",
+			"label": "에이전트 관리"
+		},
+		{
+			"id": "d0798103198a",
+			"fromNode": "06cfbb1a3d0a",
+			"fromSide": "bottom",
+			"toNode": "0d4770307a76",
+			"toSide": "top",
+			"label": "질문 스타일"
+		},
+		{
+			"id": "bfa9f869f672",
+			"fromNode": "06cfbb1a3d0a",
+			"fromSide": "right",
+			"toNode": "e71029974e37",
+			"toSide": "top",
+			"label": "시스템 관리"
+		}
+	]
+}

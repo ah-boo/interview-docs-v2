@@ -1,0 +1,123 @@
+{
+ "layout": "swimlane",
+ "style": "paper",
+ "animation": "flow",
+ "title": {
+  "prefix": "사람 눈으로 본",
+  "highlight": "면접 한 건의 흐름",
+  "subtitle": "평가는 이 서비스가 아니라 기존 채용 시스템(글린포)에서 적는다 · AI 결과는 참고용"
+ },
+ "signature": "interview-docs-v2",
+ "lanes": [
+  {
+   "title": "채용 담당자",
+   "subtitle": "지원자 · 일정을 준비",
+   "steps": [
+    {
+     "id": "r1",
+     "title": "면접 전\n지원자·일정\n등록",
+     "icon": "clipboard"
+    },
+    {
+     "id": "r2",
+     "title": "면접 전\n질문 확인\n· 재생성",
+     "icon": "eye"
+    }
+   ]
+  },
+  {
+   "title": "시스템(자동)",
+   "subtitle": "받아쓰기 · AI 리포트는\n경력(화상) 면접 기준",
+   "steps": [
+    {
+     "id": "s1",
+     "title": "면접 전\n사전 리포트\n· 질문 생성",
+     "icon": "brain"
+    },
+    {
+     "id": "s2",
+     "title": "면접 중\n받아쓰기\n· 꼬리질문",
+     "icon": "message"
+    },
+    {
+     "id": "s3",
+     "title": "면접 후\nAI 리포트\n작성",
+     "icon": "file"
+    },
+    {
+     "id": "s4",
+     "title": "면접 후\n리포트\n메일 발송",
+     "icon_file": "mail.svg"
+    }
+   ]
+  },
+  {
+   "title": "면접위원",
+   "subtitle": "평가 입력은 이 서비스에\n없다 (채용 시스템에서)",
+   "steps": [
+    {
+     "id": "i1",
+     "title": "면접 전\n사전 리포트\n· 질문 읽기",
+     "icon": "eye"
+    },
+    {
+     "id": "i2",
+     "title": "면접 중\n질문 화면\n보며 면접",
+     "icon_file": "person.svg"
+    },
+    {
+     "id": "i3",
+     "title": "면접 후\nAI 리포트\n· 대화 보기",
+     "icon": "file"
+    },
+    {
+     "id": "i4",
+     "title": "면접 후\n평가는 기존\n채용 시스템",
+     "icon": "check",
+     "color": "#d9534f"
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "from": "r1",
+   "to": "s1"
+  },
+  {
+   "from": "r1",
+   "to": "r2"
+  },
+  {
+   "from": "s1",
+   "to": "i1"
+  },
+  {
+   "from": "i1",
+   "to": "i2"
+  },
+  {
+   "from": "i2",
+   "to": "s2",
+   "label": "대화 음성"
+  },
+  {
+   "from": "s2",
+   "to": "s3",
+   "label": "면접 종료"
+  },
+  {
+   "from": "s3",
+   "to": "s4"
+  },
+  {
+   "from": "s3",
+   "to": "i3"
+  },
+  {
+   "from": "i3",
+   "to": "i4",
+   "label": "참고만"
+  }
+ ]
+}
