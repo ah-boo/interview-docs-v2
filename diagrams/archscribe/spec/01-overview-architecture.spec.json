@@ -1,0 +1,150 @@
+{
+ "layout": "graph",
+ "style": "paper",
+ "animation": "flow",
+ "direction": "down",
+ "title": {
+  "prefix": "한눈에 보는",
+  "highlight": "면접 지원 서비스",
+  "subtitle": "누가 쓰고, 세 부분이 어떻게 이어지며, 바깥의 어떤 시스템과 닿는가"
+ },
+ "signature": "interview-docs-v2",
+ "nodes": [
+  {
+   "id": "iv",
+   "label": "면접위원",
+   "body": "질문 · 리포트 보기",
+   "accent": "purple",
+   "x": 245,
+   "y": 240,
+   "icon_file": "person.svg"
+  },
+  {
+   "id": "rec",
+   "label": "채용 담당자",
+   "body": "지원자 · 일정 등록",
+   "accent": "green",
+   "x": 495,
+   "y": 240,
+   "icon_file": "person.svg"
+  },
+  {
+   "id": "fe",
+   "label": "화면",
+   "body": "웹 화면 · 마이크",
+   "icon": "globe",
+   "accent": "cyan",
+   "x": 370,
+   "y": 410
+  },
+  {
+   "id": "be",
+   "label": "서버",
+   "body": "기록 · 권한 · 엑셀",
+   "icon": "server",
+   "accent": "cyan",
+   "x": 370,
+   "y": 590
+  },
+  {
+   "id": "ag",
+   "label": "AI 에이전트",
+   "body": "받아쓰기 · 질문\n· 리포트",
+   "icon": "brain",
+   "accent": "cyan",
+   "x": 958,
+   "y": 590
+  },
+  {
+   "id": "db",
+   "label": "데이터베이스",
+   "body": "Oracle\n저장 · 조회",
+   "icon": "db",
+   "accent": "amber",
+   "x": 135,
+   "y": 790
+  },
+  {
+   "id": "hr",
+   "label": "채용 시스템",
+   "body": "글린포 · 경력\n지원자·일정 읽기",
+   "icon": "clipboard",
+   "accent": "muted",
+   "x": 370,
+   "y": 790
+  },
+  {
+   "id": "mail",
+   "label": "Knox 메일",
+   "body": "리포트 메일\n보내기",
+   "accent": "muted",
+   "x": 605,
+   "y": 790,
+   "icon_file": "mail.svg"
+  },
+  {
+   "id": "llm",
+   "label": "사내 LLM",
+   "body": "DS API Hub\n글 생성",
+   "icon": "model",
+   "accent": "muted",
+   "x": 840,
+   "y": 790
+  },
+  {
+   "id": "stt",
+   "label": "음성 인식",
+   "body": "Whisper\n음성 → 글",
+   "icon": "scan",
+   "accent": "muted",
+   "x": 1075,
+   "y": 790
+  }
+ ],
+ "edges": [
+  {
+   "from": "iv",
+   "to": "fe"
+  },
+  {
+   "from": "rec",
+   "to": "fe"
+  },
+  {
+   "from": "fe",
+   "to": "be",
+   "label": "조회 · 등록"
+  },
+  {
+   "from": "fe",
+   "to": "ag",
+   "label": "면접 음성"
+  },
+  {
+   "from": "be",
+   "to": "ag",
+   "label": "AI 작업 요청 ↔ 결과"
+  },
+  {
+   "from": "be",
+   "to": "db"
+  },
+  {
+   "from": "be",
+   "to": "hr"
+  },
+  {
+   "from": "be",
+   "to": "mail"
+  },
+  {
+   "from": "ag",
+   "to": "llm"
+  },
+  {
+   "from": "ag",
+   "to": "stt"
+  }
+ ],
+ "footer": "바깥 시스템 연결은 자리만 만든 상태(사내에서 실제 연동) · 평가 입력은 기존 채용 시스템에서 한다"
+}

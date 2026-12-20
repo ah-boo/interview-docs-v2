@@ -1,0 +1,4209 @@
+{
+ "version": "1.0.0",
+ "project": {
+  "name": "DSInterview",
+  "languages": [
+   "css",
+   "gradle",
+   "html",
+   "java",
+   "javascript",
+   "json",
+   "markdown",
+   "python",
+   "sql",
+   "toml",
+   "vue",
+   "xml",
+   "yaml"
+  ],
+  "frameworks": [
+   "Vue",
+   "Vite",
+   "Tailwind CSS",
+   "Pinia",
+   "Spring Boot",
+   "Spring Data JPA",
+   "MyBatis",
+   "FastAPI",
+   "LangGraph",
+   "LangChain",
+   "Pydantic",
+   "Uvicorn"
+  ],
+  "description": "면접 지원 서비스. 화면(Vue 3), 서버(Spring Boot), AI 에이전트(FastAPI · LangGraph) 세 레포가 하나의 제품이다. 면접 전에 사전 리포트와 질문을 만들고, 면접 중에 질문 창과 실시간 받아쓰기·꼬리 질문을 제공하며, 경력 면접 뒤에 AI 리포트를 만든다.",
+  "analyzedAt": "2026-12-20T22:43:51.679Z",
+  "gitCommitHash": ""
+ },
+ "nodes": [
+  {
+   "id": "domain:login-and-permission",
+   "type": "domain",
+   "name": "로그인·권한",
+   "summary": "누가 들어왔는지 확인해 토큰을 발급하고, 관리자(ADMIN)와 면접위원(INTERVIEWER) 두 역할을 가른다. 면접위원 권한은 신입·경력 면접 일정에서 저절로 생기고 기한이 지나면 사라지며, 관리자는 시스템 관리 화면에서 사람이나 부서 단위로 추가한다.",
+   "tags": [
+    "인증",
+    "권한",
+    "JWT",
+    "관리자",
+    "면접위원"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entities": [
+     "사용자(사번)",
+     "역할(ADMIN·INTERVIEWER)",
+     "권한 종류(ITV_PERM_MST)",
+     "권한 연결(ITV_PERM_ASGN)",
+     "면접위원 권한 상태(ACTIVE·SOON·NONE)",
+     "access 토큰(JWT)",
+     "refresh 토큰",
+     "사내 사람·부서 정보(USERS·DEPARTMENT)"
+    ],
+    "businessRules": [
+     "화면용 /api/v1/** 는 JWT 로, Agent 가 부르는 /internal/v1/** 는 X-Internal-Key 로 보호한다.",
+     "면접위원 권한은 면접 일정으로만 생기며, 만료·거두기는 권한 줄을 실제로 지운다.",
+     "관리자는 개인 줄과 부서 줄을 합쳐 판단한다.",
+     "쓸 수 있는 권한 줄이 없으면 로그인 때 403 GRANT_NONE 으로 막는다(설정으로 끌 수 있다).",
+     "개발용 로그인은 local 프로파일에서만 존재하며, AD SSO 로그인은 자리만 있고 아직 구현되지 않았다.",
+     "재직·휴직인 사람만 찾으며 퇴직자는 없는 사람으로 본다.",
+     "refresh 토큰은 local 에서는 메모리, dev·prod 에서는 Redis 에 둔다.",
+     "local 이 아닌 환경은 개발용 기본 비밀키로 뜨지 못하게 시작할 때 막는다."
+    ],
+    "crossDomainInteractions": [
+     "신입 평가위원조와 경력 면접 일정이 면접위원 권한의 근거가 된다.",
+     "면접 진행 화면과 API 는 로그인한 사람의 사번으로 자기 조·자기 면접만 걸러 준다."
+    ]
+   }
+  },
+  {
+   "id": "flow:dev-login",
+   "type": "flow",
+   "name": "개발용 로그인과 토큰 발급",
+   "summary": "계정을 골라 로그인하면 사번을 확인하고 권한을 맞춘 뒤 토큰을 발급해, 역할에 맞는 처음 화면으로 보낸다. local 프로파일에서만 쓸 수 있다.",
+   "tags": [
+    "로그인",
+    "토큰 발급"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/auth/dev-login",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:dev-login:select-account",
+   "type": "step",
+   "name": "계정 골라 로그인 요청",
+   "summary": "개발용 로그인 화면에서 계정 ID 를 골라 로그인을 요청한다. 권한이 없으면 서버의 안내 글을 보여 준다.",
+   "tags": [
+    "화면",
+    "로그인"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/auth/LoginPage.vue"
+  },
+  {
+   "id": "step:dev-login:receive-login",
+   "type": "step",
+   "name": "로그인 요청 받기",
+   "summary": "local 프로파일에서만 존재하는 개발용 로그인 API 가 요청을 받는다.",
+   "tags": [
+    "API",
+    "local 전용"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/DevLoginController.java"
+  },
+  {
+   "id": "step:dev-login:confirm-identity",
+   "type": "step",
+   "name": "사번 확인",
+   "summary": "비밀번호 없이 적은 사번을 그대로 믿어 누구인지 확인한다.",
+   "tags": [
+    "인증 제공자"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/DevLoginAuthProvider.java"
+  },
+  {
+   "id": "step:dev-login:sync-and-check-grant",
+   "type": "step",
+   "name": "권한 맞추기와 사용 가능 확인",
+   "summary": "면접 일정 근거로 면접위원 권한 줄을 맞추고, 쓸 수 있는 권한 줄(관리자·면접위원)이 있는지 확인한다.",
+   "tags": [
+    "권한",
+    "동기화"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/GrantService.java"
+  },
+  {
+   "id": "step:dev-login:issue-tokens",
+   "type": "step",
+   "name": "토큰 발급",
+   "summary": "refresh 토큰을 저장소에 넣고 역할이 담긴 access 토큰(JWT)을 만들어 사용자 정보와 함께 돌려준다.",
+   "tags": [
+    "토큰",
+    "JWT"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/AuthService.java"
+  },
+  {
+   "id": "step:dev-login:route-by-role",
+   "type": "step",
+   "name": "역할별 처음 화면으로 이동",
+   "summary": "로그인한 사용자와 역할을 스토어에 담고 역할에 맞는 처음 화면으로 보낸다.",
+   "tags": [
+    "화면 상태",
+    "역할"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/stores/auth.js"
+  },
+  {
+   "id": "flow:request-auth-and-token-refresh",
+   "type": "flow",
+   "name": "요청 인증과 토큰 갱신",
+   "summary": "화면의 모든 REST 요청에 실린 토큰을 검증하고, 토큰을 갱신하거나 인증에 실패하면 로그인 화면으로 돌려보낸다.",
+   "tags": [
+    "토큰 갱신",
+    "요청 검증"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/auth/refresh",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:request-auth-and-token-refresh:send-with-token",
+   "type": "step",
+   "name": "토큰을 실어 요청 보내기",
+   "summary": "화면의 HTTP 클라이언트가 sessionStorage 에 둔 토큰으로 백엔드를 부르고 필요하면 갱신을 요청한다.",
+   "tags": [
+    "HTTP 클라이언트"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/api/http.js"
+  },
+  {
+   "id": "step:request-auth-and-token-refresh:verify-bearer-token",
+   "type": "step",
+   "name": "Bearer 토큰 검증",
+   "summary": "/api/v1/** 요청의 Bearer 토큰을 검증해 로그인 사용자 정보를 보안 컨텍스트에 넣는다.",
+   "tags": [
+    "필터",
+    "JWT"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/JwtAuthenticationFilter.java"
+  },
+  {
+   "id": "step:request-auth-and-token-refresh:respond-unauthorized",
+   "type": "step",
+   "name": "만료·위조 요청 거절",
+   "summary": "토큰이 만료되었거나 위조면 보안 설정의 entry point 가 401 응답을 쓴다.",
+   "tags": [
+    "보안 설정",
+    "401"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/SecurityConfig.java"
+  },
+  {
+   "id": "step:request-auth-and-token-refresh:receive-refresh",
+   "type": "step",
+   "name": "토큰 갱신 요청 받기",
+   "summary": "인증 API 가 토큰 갱신(POST /auth/refresh)과 로그아웃, 내 정보 조회를 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/AuthController.java"
+  },
+  {
+   "id": "step:request-auth-and-token-refresh:reissue-tokens",
+   "type": "step",
+   "name": "토큰 다시 발급",
+   "summary": "저장된 refresh 토큰으로 사번을 찾고 쓴 토큰을 지운 뒤 새 토큰을 발급한다.",
+   "tags": [
+    "토큰"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/auth/AuthService.java"
+  },
+  {
+   "id": "step:request-auth-and-token-refresh:redirect-to-login",
+   "type": "step",
+   "name": "실패하면 로그인 화면으로",
+   "summary": "401 이 오면 가려던 주소를 남기고 로그인 화면으로 보낸다.",
+   "tags": [
+    "화면 상태"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/stores/auth.js"
+  },
+  {
+   "id": "flow:interviewer-grant-sync",
+   "type": "flow",
+   "name": "일정 기반 면접위원 권한 동기화",
+   "summary": "신입·경력 면접 일정에서 '누가 언제까지 면접을 맡았는가'를 읽어 면접위원 권한 줄을 만들거나 기한을 다시 계산하고, 사용자 목록에 권한 기간을 보여 준다. 사용자 목록을 읽을 때와 로그인할 때 돈다.",
+   "tags": [
+    "면접위원 권한",
+    "동기화"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "GET /api/v1/admin/users",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:interviewer-grant-sync:request-user-list",
+   "type": "step",
+   "name": "사용자 목록 요청 받기",
+   "summary": "시스템 관리 > 사용자와 권한 API 가 사용자 목록 요청을 받는다(관리자 전용).",
+   "tags": [
+    "API",
+    "관리자 전용"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/AdminUserController.java"
+  },
+  {
+   "id": "step:interviewer-grant-sync:start-sync",
+   "type": "step",
+   "name": "권한 동기화 시작",
+   "summary": "권한 근거를 모두 읽어 면접위원 권한 줄 맞추기를 차례로 돌린다.",
+   "tags": [
+    "권한"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/GrantService.java"
+  },
+  {
+   "id": "step:interviewer-grant-sync:read-new-grad-basis",
+   "type": "step",
+   "name": "신입 일정에서 근거 읽기",
+   "summary": "마감·삭제되지 않은 채용 시즌의 평가위원조에 든 면접위원과 그 조의 면접일을 읽는다.",
+   "tags": [
+    "신입",
+    "권한 근거"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGrantSource.java"
+  },
+  {
+   "id": "step:interviewer-grant-sync:read-experienced-basis",
+   "type": "step",
+   "name": "경력 일정에서 근거 읽기",
+   "summary": "지우지 않은 경력 면접 일정에서 면접위원 사번과 면접 날짜를 읽는다.",
+   "tags": [
+    "경력",
+    "권한 근거"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedGrantSource.java"
+  },
+  {
+   "id": "step:interviewer-grant-sync:sync-permission-rows",
+   "type": "step",
+   "name": "면접위원 권한 줄 맞추기",
+   "summary": "권한 연결 표(ITV_PERM_ASGN)에 면접위원 권한 줄을 만들거나 기한을 고친다.",
+   "tags": [
+    "권한 연결"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/PermissionService.java"
+  },
+  {
+   "id": "step:interviewer-grant-sync:show-grant-period",
+   "type": "step",
+   "name": "권한 기간 보여 주기",
+   "summary": "누가 면접위원·관리자인지와 면접위원 권한 기간이 언제까지인지 화면에 보여 준다.",
+   "tags": [
+    "화면",
+    "관리자"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/admin/UsersTab.vue"
+  },
+  {
+   "id": "flow:admin-role-management",
+   "type": "flow",
+   "name": "관리자 추가와 역할 변경",
+   "summary": "관리자가 사람이나 부서를 찾아 관리자 권한을 주거나 빼고 역할을 바꾼다.",
+   "tags": [
+    "관리자",
+    "사용자 관리"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/admin/users",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:admin-role-management:pick-person-or-department",
+   "type": "step",
+   "name": "사람·부서 골라 추가 요청",
+   "summary": "사용자와 권한 탭에서 관리자를 사람이나 부서 단위로 추가하고 역할을 고친다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/admin/UsersTab.vue"
+  },
+  {
+   "id": "step:admin-role-management:receive-admin-request",
+   "type": "step",
+   "name": "관리 요청 받기",
+   "summary": "사용자 목록·사람 찾기·관리자 추가·역할 바꾸기 API 가 요청을 받는다(관리자 전용).",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/AdminUserController.java"
+  },
+  {
+   "id": "step:admin-role-management:apply-admin-change",
+   "type": "step",
+   "name": "관리자 추가·역할 변경 처리",
+   "summary": "사람 찾기, 관리자 추가, 역할 변경, 부서 관리자 추가·빼기를 처리한다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/AdminUserService.java"
+  },
+  {
+   "id": "step:admin-role-management:lookup-person",
+   "type": "step",
+   "name": "사내 사람 정보에서 찾기",
+   "summary": "사내 사람 정보와 부서에서 이름·부서 등을 읽어 대상을 확인한다.",
+   "tags": [
+    "사내 정보"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/PersonDirectory.java"
+  },
+  {
+   "id": "step:admin-role-management:grant-personal-admin",
+   "type": "step",
+   "name": "개인 관리자 권한 주기·빼기",
+   "summary": "권한 연결 표에 개인 관리자 줄을 넣거나 뺀다.",
+   "tags": [
+    "권한 연결"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/PermissionService.java"
+  },
+  {
+   "id": "step:admin-role-management:grant-department-admin",
+   "type": "step",
+   "name": "부서 관리자 권한 주기·거두기",
+   "summary": "부서 단위의 관리자 권한 줄을 주고 거둔다.",
+   "tags": [
+    "부서 권한"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/user/DepartmentAdmins.java"
+  },
+  {
+   "id": "domain:new-grad-recruitment",
+   "type": "domain",
+   "name": "신입 채용 자료·일정 관리",
+   "summary": "신입(공채, 대면) 트랙에서 관리자가 채용 시즌을 만들고, 시즌별로 지원자 정보 엑셀 파일과 면접 일정 파일을 올려 평가위원조(조)를 편성한다. 지원자·일정·질문은 모두 채용 시즌에 속한다.",
+   "tags": [
+    "신입",
+    "채용 시즌",
+    "엑셀 올리기",
+    "조 편성"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entities": [
+     "채용 시즌(ITV_NEW_RECRT_MST)",
+     "신입 지원자(ITV_NEW_APLCNT_MST)",
+     "지원자 정보 파일 8종",
+     "평가위원조(ITV_NEW_INTVR_GRP)",
+     "지원자 일정(ITV_NEW_APLCNT_SCHD)",
+     "면접위원 일정(ITV_NEW_INTVR_SCHD)",
+     "면접 종류(인성·직무)",
+     "신입 유형(공채·인턴·장학생)"
+    ],
+    "businessRules": [
+     "채용 시즌 상태는 READY → OPEN → CLOSED 로 바뀌며 면접 날짜에 맞춰 자동 전환된다.",
+     "면접 종료일 + 30일이 지난 마감 시즌은 자동으로 지운다.",
+     "엑셀은 열 표(newgrad-columns.yml)의 허용 목록 방식으로 읽으며 블라인드 표시 열은 값을 읽지 않는다.",
+     "필수 열 누락, 접수번호 중복, 날짜 오류가 있으면 파일을 받지 않는다.",
+     "지원자의 유형은 채용 시즌의 유형을 따른다.",
+     "면접 일정은 채용 시즌·면접 종류마다 지원자 일정 파일과 면접위원 파일 두 개를 올린다.",
+     "면접일이 지난 조는 잠금으로 판정한다.",
+     "조 내용이 바뀔 때마다 수정일을 바꿔 동시 수정 여부를 알린다."
+    ],
+    "crossDomainInteractions": [
+     "올린 지원자 정보가 AI 사전 리포트·질문 생성의 재료가 된다.",
+     "평가위원조에 든 면접위원이 면접위원 권한의 근거가 된다.",
+     "조 편성이 면접위원의 내 조 목록과 조 면접 화면의 기준이 된다."
+    ]
+   }
+  },
+  {
+   "id": "flow:new-grad-season-create",
+   "type": "flow",
+   "name": "채용 시즌 등록",
+   "summary": "관리자가 시즌 이름과 유형 하나를 정해 새 신입 채용 시즌을 만든다.",
+   "tags": [
+    "채용 시즌"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/new-grad/seasons",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-season-create:enter-season-form",
+   "type": "step",
+   "name": "시즌 이름·유형 입력",
+   "summary": "채용 시즌 등록 팝업에서 시즌 이름과 유형 하나를 받는다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/SeasonCreateDialog.vue"
+  },
+  {
+   "id": "step:new-grad-season-create:receive-season-request",
+   "type": "step",
+   "name": "시즌 만들기 요청 받기",
+   "summary": "채용 시즌 API 가 목록·만들기·하나 보기·마감·지우기 요청을 받는다(관리자 전용).",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonController.java"
+  },
+  {
+   "id": "step:new-grad-season-create:create-season",
+   "type": "step",
+   "name": "시즌 만들기",
+   "summary": "채용 시즌 서비스가 새 시즌을 만든다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonService.java"
+  },
+  {
+   "id": "step:new-grad-season-create:check-applicant-type",
+   "type": "step",
+   "name": "고를 수 있는 신입 유형 확인",
+   "summary": "새 시즌에 고를 수 있는 신입 유형(구분이 신입인 유형)인지 확인한다.",
+   "tags": [
+    "유형"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradTypeSource.java"
+  },
+  {
+   "id": "step:new-grad-season-create:save-season",
+   "type": "step",
+   "name": "채용 시즌 저장",
+   "summary": "채용 시즌 한 줄을 표 ITV_NEW_RECRT_MST 에 저장한다.",
+   "tags": [
+    "엔티티"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRecruitment.java"
+  },
+  {
+   "id": "flow:new-grad-season-auto-close",
+   "type": "flow",
+   "name": "채용 시즌 상태 자동 전환과 마감",
+   "summary": "하루에 한 번(그리고 서버가 뜬 직후) 채용 시즌 상태를 면접 날짜에 맞추고 오래된 마감 시즌을 지운다.",
+   "tags": [
+    "채용 시즌",
+    "예약 작업"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "NewGradSeasonCloser 예약 작업(하루 한 번, 서버가 뜬 직후)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:new-grad-season-auto-close:run-daily-job",
+   "type": "step",
+   "name": "하루 한 번 실행",
+   "summary": "예약 작업이 하루에 한 번, 그리고 서버가 뜬 직후에 돈다.",
+   "tags": [
+    "예약 작업"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonCloser.java"
+  },
+  {
+   "id": "step:new-grad-season-auto-close:switch-season-state",
+   "type": "step",
+   "name": "면접 날짜에 맞춰 상태 전환",
+   "summary": "면접 날짜에 따라 시즌 상태를 READY → OPEN → CLOSED 로 바꾸고 자동 마감한다.",
+   "tags": [
+    "상태 전환"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonService.java"
+  },
+  {
+   "id": "step:new-grad-season-auto-close:delete-old-closed-season",
+   "type": "step",
+   "name": "지난 마감 시즌 지우기",
+   "summary": "면접 종료일 + 30일이 지난 마감 시즌에 지움 표시를 한다.",
+   "tags": [
+    "자동 삭제"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonService.java"
+  },
+  {
+   "id": "flow:new-grad-applicant-file-upload",
+   "type": "flow",
+   "name": "지원자 정보 파일 올리기",
+   "summary": "관리자가 채용 시즌별로 지원자 정보 엑셀 파일 8종을 올리면 열 표에 따라 읽고 검증해 지원자 표에 저장한다.",
+   "tags": [
+    "엑셀 올리기",
+    "지원자 정보",
+    "블라인드"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/new-grad/applicant-files",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-applicant-file-upload:pick-excel-files",
+   "type": "step",
+   "name": "엑셀 파일 고르기",
+   "summary": "엑셀 파일 여러 개를 한 번에 놓으면 파일 이름으로 어느 정보의 파일인지 알아맞히고, 이미 올린 정보를 바꿀 때는 확인을 받은 뒤 하나씩 올린다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/ExcelUploadDialog.vue"
+  },
+  {
+   "id": "step:new-grad-applicant-file-upload:receive-upload",
+   "type": "step",
+   "name": "파일 올리기 요청 받기",
+   "summary": "관리자 > 신입 API(/api/v1/new-grad, 채용 시즌 아래 경로)가 지원자 파일을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+  },
+  {
+   "id": "step:new-grad-applicant-file-upload:handle-applicant-upload",
+   "type": "step",
+   "name": "시즌별 올리기 처리",
+   "summary": "지원자 정보 파일 8종을 채용 시즌별로 올려 저장하는 일을 맡는다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradApplicantService.java"
+  },
+  {
+   "id": "step:new-grad-applicant-file-upload:read-excel-rows",
+   "type": "step",
+   "name": "엑셀을 줄 목록으로 읽기",
+   "summary": "첫 시트를 열 표에 따라 줄 목록으로 읽는다. 블라인드 열은 값을 읽지 않고, 필수 열 누락·접수번호 중복·날짜 오류가 있으면 파일을 받지 않는다.",
+   "tags": [
+    "엑셀",
+    "검증",
+    "블라인드"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/ExcelNewGradFileReader.java"
+  },
+  {
+   "id": "step:new-grad-applicant-file-upload:map-and-validate-rows",
+   "type": "step",
+   "name": "줄을 지원자 표 모양으로 변환·검증",
+   "summary": "줄의 칸을 열 표에 따라 맞추고 글자 길이·년월·여부·날짜·숫자 값을 변환·검증한다.",
+   "tags": [
+    "변환",
+    "검증"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRowMapper.java"
+  },
+  {
+   "id": "step:new-grad-applicant-file-upload:store-applicant-rows",
+   "type": "step",
+   "name": "지원자 표에 저장",
+   "summary": "지원자 정보를 채용 시즌별 줄 단위로 표 9개에 저장한다.",
+   "tags": [
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradStore.java"
+  },
+  {
+   "id": "flow:new-grad-schedule-file-upload",
+   "type": "flow",
+   "name": "면접 일정 파일 올리기와 조 묶기",
+   "summary": "관리자가 면접 종류별로 지원자 일정 파일과 면접위원 파일을 올리면 두 파일을 평가위원조로 이어 여러 보기로 확인한다.",
+   "tags": [
+    "면접 일정",
+    "엑셀 올리기",
+    "평가위원조"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/new-grad/schedule-files",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:place-schedule-files",
+   "type": "step",
+   "name": "일정 파일 놓기",
+   "summary": "면접 종류(기술·임원) × 파일(지원자 일정·면접위원)의 네 칸에 파일을 놓고 파일 이름으로 칸을 맞춰 올린다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/ScheduleUploadDialog.vue"
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:receive-schedule-upload",
+   "type": "step",
+   "name": "일정 파일 요청 받기",
+   "summary": "관리자 > 신입 API 가 면접 일정 파일을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:handle-schedule-upload",
+   "type": "step",
+   "name": "시즌·면접 종류별 올리기 처리",
+   "summary": "채용 시즌·면접 종류(인성·직무)마다 일정 파일 두 개를 올리는 일을 맡는다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleService.java"
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:read-schedule-rows",
+   "type": "step",
+   "name": "엑셀을 줄 목록으로 읽기",
+   "summary": "올린 일정 파일을 열 표에 따라 줄 목록으로 읽는다.",
+   "tags": [
+    "엑셀"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/ExcelNewGradFileReader.java"
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:store-schedule",
+   "type": "step",
+   "name": "달라진 일정 줄만 저장",
+   "summary": "원하는 일정 상태를 지금 줄과 견주어 달라진 줄만 지우고 새로 넣는다(평가위원조·지원자 일정·면접위원 일정).",
+   "tags": [
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleStore.java"
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:group-into-teams",
+   "type": "step",
+   "name": "조로 묶기",
+   "summary": "표 셋을 면접 종류 + 조 코드 기준의 조로 묶고 정렬하며 면접일이 지난 조는 잠금으로 판정한다.",
+   "tags": [
+    "조"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGroups.java"
+  },
+  {
+   "id": "step:new-grad-schedule-file-upload:review-schedule",
+   "type": "step",
+   "name": "일정 보기로 확인",
+   "summary": "목록·현황판·달력·카드 보기로 조를 확인한다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/ScheduleTab.vue"
+  },
+  {
+   "id": "flow:new-grad-group-edit",
+   "type": "flow",
+   "name": "조 편성 고치기",
+   "summary": "관리자가 면접 일정 화면에서 고른 조의 면접위원과 지원자를 그 자리에서 넣고 빼고 순번을 바꾼다.",
+   "tags": [
+    "조 편성",
+    "면접 일정"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "PUT /api/v1/new-grad/schedule/groups/{interviewType}/{code}",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-group-edit:edit-group-members",
+   "type": "step",
+   "name": "조의 면접위원·지원자 고치기",
+   "summary": "넣기·빼기·순번 바꾸기를 누를 때마다 조를 통째로 저장한다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/GroupEditor.vue"
+  },
+  {
+   "id": "step:new-grad-group-edit:receive-group-save",
+   "type": "step",
+   "name": "조 저장 요청 받기",
+   "summary": "관리자 > 신입 API 가 조 편성 수정을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+  },
+  {
+   "id": "step:new-grad-group-edit:save-group",
+   "type": "step",
+   "name": "조 수정 처리",
+   "summary": "평가위원조마다 지원자와 면접위원을 수정한다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleService.java"
+  },
+  {
+   "id": "step:new-grad-group-edit:apply-group-diff",
+   "type": "step",
+   "name": "달라진 줄만 반영",
+   "summary": "지금 줄과 견주어 달라진 줄만 지우고 새로 넣는다.",
+   "tags": [
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleStore.java"
+  },
+  {
+   "id": "step:new-grad-group-edit:touch-group-modified",
+   "type": "step",
+   "name": "조 수정일 바꾸기",
+   "summary": "조 내용이 바뀔 때마다 평가위원조의 수정일을 바꿔 동시 수정 여부를 알린다.",
+   "tags": [
+    "엔티티",
+    "동시 수정"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradInterviewerGroup.java"
+  },
+  {
+   "id": "domain:experienced-recruitment",
+   "type": "domain",
+   "name": "경력 채용 자료·일정 관리",
+   "summary": "경력(상시, 화상) 트랙에서는 파일을 올리는 대신 채용 시스템에서 지원자 정보와 면접 일정을 가져온다. 첨부파일은 원본을 받아 글자를 추출하고, 관리자는 가져온 일정과 추출 상태를 확인한다.",
+   "tags": [
+    "경력",
+    "가져오기",
+    "첨부파일",
+    "면접 일정"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entities": [
+     "경력 지원자(ITV_EXP_APLCNT_MST)",
+     "불러오기 기록(ITV_EXP_APLCNT_IMP)",
+     "불러오기 결과(NEW·EXISTS)",
+     "첨부파일(ITV_EXP_APLCNT_ATCH)",
+     "경력 면접 일정(ITV_EXP_INTV_SCHD)",
+     "면접 일정 × 면접위원(ITV_EXP_INTV_SCHD_INTVR)",
+     "JD(ITV_EXP_JD_MST)",
+     "경력 유형(CAREER_PHD·CAREER_MASTER·CAREER·PHD)"
+    ],
+    "businessRules": [
+     "불러오기는 한 번에 하나만 돌며 진행 중이면 409 IMPORT_RUNNING 을 낸다.",
+     "없는 지원자는 새로 받고, 수정된 지원자는 지우고 새로 만든다.",
+     "지난 면접이나 시작한 면접의 일정은 바꾸지 않는다.",
+     "지원자 유형은 불러올 때 서버가 학력과 근무경력으로 정하며 채용 시스템의 경력유형은 받지 않는다.",
+     "블라인드 항목(성별·국적)은 칸이 없고 블라인드 칸은 저장되지 않는다.",
+     "첨부파일 원본은 DB 에 넣지 않고 파일 저장소에 두며, 받기와 추출은 요청 스레드 밖의 작업 스레드에서 돈다.",
+     "추출 중으로 오래 남은 첨부파일은 실패로 돌리고, 받기 전으로 오래 남은 첨부파일은 다시 받는다.",
+     "운영(prod)에서는 견본(fake) 가져오는 곳·추출기로 뜨지 못하게 막는다."
+    ],
+    "crossDomainInteractions": [
+     "첨부파일 처리가 모두 끝나면 AI 사전 리포트와 기본 질문이 자동으로 만들어진다.",
+     "경력 면접 일정의 면접위원이 면접위원 권한의 근거가 된다.",
+     "면접 일정이 면접위원의 내 면접 목록과 면접 방의 기준이 된다."
+    ]
+   }
+  },
+  {
+   "id": "flow:exp-applicant-sync",
+   "type": "flow",
+   "name": "지원자 정보·면접 일정 가져오기",
+   "summary": "관리자가 가져오기를 누르면 채용 시스템에서 지원자 정보와 면접 일정을 받아 기록을 남기고 저장한다.",
+   "tags": [
+    "가져오기",
+    "채용 시스템"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/experienced/applicant-sync",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:exp-applicant-sync:click-sync",
+   "type": "step",
+   "name": "가져오기 누르기",
+   "summary": "경력 지원자 탭에서 채용 시스템의 지원자 정보 가져오기를 누른다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/experienced/ApplicantsTab.vue"
+  },
+  {
+   "id": "step:exp-applicant-sync:receive-sync-request",
+   "type": "step",
+   "name": "가져오기 요청 받기",
+   "summary": "관리자 > 경력 API(ADMIN 전용)가 지원자 정보 가져오기를 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedController.java"
+  },
+  {
+   "id": "step:exp-applicant-sync:coordinate-sync",
+   "type": "step",
+   "name": "불러오기 조율",
+   "summary": "지원자 정보와 면접 일정 불러오기를 한 번에 하나만 돌도록 조율한다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedSyncService.java"
+  },
+  {
+   "id": "step:exp-applicant-sync:begin-import-record",
+   "type": "step",
+   "name": "불러오기 기록 시작",
+   "summary": "불러오기 기록을 시작하며 이미 진행 중이면 409 IMPORT_RUNNING 을 낸다.",
+   "tags": [
+    "기록",
+    "중복 실행 방지"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpImports.java"
+  },
+  {
+   "id": "step:exp-applicant-sync:fetch-from-recruit-system",
+   "type": "step",
+   "name": "채용 시스템에서 받기",
+   "summary": "설정에 따라 채용 시스템의 뷰(view) 또는 견본(fake)에서 지원자 정보와 면접 일정을 받는다.",
+   "tags": [
+    "가져오는 곳"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedSource.java"
+  },
+  {
+   "id": "step:exp-applicant-sync:import-applicants",
+   "type": "step",
+   "name": "지원자 저장",
+   "summary": "없는 지원자는 새로 받고 수정된 지원자는 지우고 새로 만든다. 지원자 정보 받기와 면접 일정 받기는 각각 한 트랜잭션이다.",
+   "tags": [
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpImporter.java"
+  },
+  {
+   "id": "step:exp-applicant-sync:save-interview-schedules",
+   "type": "step",
+   "name": "면접 일정·면접위원 저장",
+   "summary": "면접ID 로 견주어 고치고 넣고 지움 표시하며, 지난 면접이나 시작한 면접은 바꾸지 않고 에이전트를 맞춘다.",
+   "tags": [
+    "면접 일정"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpInterviewSchedules.java"
+  },
+  {
+   "id": "flow:exp-auto-sync",
+   "type": "flow",
+   "name": "정해진 시각 자동 가져오기",
+   "summary": "정해진 시각에 관리자가 가져오기를 누른 것과 같이 지원자 정보와 면접 일정을 자동으로 가져온다.",
+   "tags": [
+    "자동 가져오기",
+    "예약 작업"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "ExpAutoSync 스케줄 작업(app.experienced.auto-sync-cron)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:exp-auto-sync:run-at-scheduled-time",
+   "type": "step",
+   "name": "정해진 시각에 실행",
+   "summary": "설정한 시각에 스케줄 작업이 돌며 이미 가져오는 중이면 건너뛴다.",
+   "tags": [
+    "예약 작업"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpAutoSync.java"
+  },
+  {
+   "id": "step:exp-auto-sync:call-sync-service",
+   "type": "step",
+   "name": "불러오기 조율 호출",
+   "summary": "관리자가 누른 것과 같은 불러오기 조율 서비스를 부른다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedSyncService.java"
+  },
+  {
+   "id": "step:exp-auto-sync:record-system-import",
+   "type": "step",
+   "name": "불러온 기록 남기기",
+   "summary": "상태와 건수, 누가(관리자 또는 시스템) 불러왔는지를 불러오기 기록에 남긴다.",
+   "tags": [
+    "기록"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpImport.java"
+  },
+  {
+   "id": "flow:exp-attachment-re-extract",
+   "type": "flow",
+   "name": "첨부파일 다시 추출",
+   "summary": "관리자가 추출 상태를 확인하고 다시 추출을 요청하면 작업 스레드에서 글자를 다시 뽑고 결과 상태를 남긴다.",
+   "tags": [
+    "첨부파일",
+    "글자 추출"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/experienced/applicants/{applicantId}/attachments/re-extract",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:exp-attachment-re-extract:check-extract-state",
+   "type": "step",
+   "name": "추출 상태 확인 후 다시 추출 요청",
+   "summary": "지원자 목록에서 첨부파일 추출 상태를 확인하고 다시 추출을 누른다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/experienced/ApplicantsTab.vue"
+  },
+  {
+   "id": "step:exp-attachment-re-extract:receive-re-extract",
+   "type": "step",
+   "name": "다시 추출 요청 받기",
+   "summary": "관리자 > 경력 API 가 첨부파일 다시 추출을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedController.java"
+  },
+  {
+   "id": "step:exp-attachment-re-extract:accept-re-extract",
+   "type": "step",
+   "name": "다시 추출 접수",
+   "summary": "지원자·질문 업무 로직이 첨부파일 다시 추출을 접수한다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedApplicantService.java"
+  },
+  {
+   "id": "step:exp-attachment-re-extract:run-extract-on-worker",
+   "type": "step",
+   "name": "작업 스레드에서 추출 실행",
+   "summary": "첨부파일 흐름 담당이 요청 스레드 밖의 작업 스레드에서 다시 추출을 돌린다.",
+   "tags": [
+    "작업 스레드"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpAttachments.java"
+  },
+  {
+   "id": "step:exp-attachment-re-extract:extract-text",
+   "type": "step",
+   "name": "글자 추출",
+   "summary": "첨부파일(워드·PPT·PDF·이미지)에서 글자를 뽑는 추출기를 부른다. 현재 구현은 견본용 하나다.",
+   "tags": [
+    "추출기"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/AttachmentExtractor.java"
+  },
+  {
+   "id": "step:exp-attachment-re-extract:record-extract-result",
+   "type": "step",
+   "name": "추출 결과·상태 기록",
+   "summary": "첨부파일의 상태(WAITING·DOWNLOAD_FAILED·RUNNING·OK·LOW·FAILED)와 추출 회차, 마지막 추출 결과를 남긴다.",
+   "tags": [
+    "엔티티",
+    "상태"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpAttachment.java"
+  },
+  {
+   "id": "flow:exp-schedule-view",
+   "type": "flow",
+   "name": "경력 면접 일정 보기",
+   "summary": "관리자가 채용 시스템에서 들어온 면접 일정을 날짜별로 보고 면접위원의 참석 표시를 확인한다(보기만).",
+   "tags": [
+    "면접 일정",
+    "조회"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "GET /api/v1/experienced/schedule",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:exp-schedule-view:open-schedule-tab",
+   "type": "step",
+   "name": "면접 일정 탭 열기",
+   "summary": "경력 > 면접 일정 탭에서 날짜별 일정과 면접위원 참석 표시를 본다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/experienced/ScheduleTab.vue"
+  },
+  {
+   "id": "step:exp-schedule-view:receive-schedule-query",
+   "type": "step",
+   "name": "일정 조회 요청 받기",
+   "summary": "관리자 > 경력 API 가 면접 일정 조회를 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedController.java"
+  },
+  {
+   "id": "step:exp-schedule-view:build-schedule-list",
+   "type": "step",
+   "name": "일정 응답 만들기",
+   "summary": "검색어·날짜는 SQL 조건으로 걸고 날짜별·면접 종류별 건수와 전체 수는 집계로 읽어 응답을 만든다.",
+   "tags": [
+    "조회"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpScheduleList.java"
+  },
+  {
+   "id": "step:exp-schedule-view:query-schedule-rows",
+   "type": "step",
+   "name": "일정 줄 조회",
+   "summary": "일정 줄·끝난 면접·면접위원을 읽고 건수를 집계하며 숨기는 지원자의 면접은 뺀다.",
+   "tags": [
+    "MyBatis",
+    "SQL"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/resources/mapper/experienced/ExperiencedScheduleQueryMapper.xml"
+  },
+  {
+   "id": "step:exp-schedule-view:shape-schedule-item",
+   "type": "step",
+   "name": "화면의 한 줄로 만들기",
+   "summary": "조회한 일정 줄을 응답의 한 줄로 만든다.",
+   "tags": [
+    "응답"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpScheduleItems.java"
+  },
+  {
+   "id": "domain:ai-briefing-generation",
+   "type": "domain",
+   "name": "AI 사전 리포트·질문 생성",
+   "summary": "적재된 지원자 자료로 면접 전에 읽을 AI 사전 리포트와 질문(예상 꼬리 질문 포함)을 만든다. 백엔드가 생성 작업을 접수·실행·재시도하고, Agent 의 LangGraph 가 블라인드 필터를 거쳐 요약과 질문을 만든다.",
+   "tags": [
+    "AI",
+    "사전 리포트",
+    "질문 생성",
+    "LangGraph",
+    "블라인드"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entities": [
+     "사전 리포트(ITV_NEW_PRE_RPT·ITV_EXP_PRE_RPT)",
+     "면접 종류별 리포트(ITV_NEW_TYPE_RPT·ITV_EXP_TYPE_RPT)",
+     "질문 묶음(ITV_NEW_QST_MST·ITV_EXP_QST_MST)",
+     "질문·예상 꼬리 질문(ITV_NEW_QST_DTL·ITV_EXP_QST_DTL)",
+     "확인할 점",
+     "다시 만들기 예약(ITV_NEW_REGEN_SCHD)",
+     "페르소나 질문 묶음",
+     "지원자 프로필(Agent 전달용)"
+    ],
+    "businessRules": [
+     "사전 리포트를 먼저 만든 뒤 질문을 만든다.",
+     "생성 줄을 '만드는 중'으로 넣고 트랜잭션이 끝난 뒤 요청 스레드 밖의 스레드풀에서 Agent 를 부르며, 다시 시도할 줄과 멈춘 줄을 주기적으로 살핀다.",
+     "Agent 로 보내는 지원자 프로필에는 이름·접수번호(수험번호)를 넣지 않고 블라인드 항목을 뺀다.",
+     "블라인드 필터가 모델에 넣기 전 금지 항목을 지우고, 모델이 낸 결과에 금지 항목이 걸리면 한 번 다시 만든다.",
+     "다시 만들면 새 줄이 생기고 지금 쓰는 줄(CUR_YN = Y)은 하나다.",
+     "신입은 면접일이 가까운 순으로, 동시 수 한도 안에서 접수한다.",
+     "경력은 맞는 JD 가 없으면 JD 없이 만든다.",
+     "신입 기본 질문 묶음이 끝나면 사용 중인 페르소나마다 말투만 바꾼 묶음을 만들며 이때 지원자 자료는 보내지 않는다.",
+     "모든 모델 호출은 Provider 인터페이스를 거쳐 동시 실행 제한·제한 시간·재시도·차단기가 적용된다."
+    ],
+    "crossDomainInteractions": [
+     "신입 지원자 파일과 경력 가져오기·첨부파일 추출 결과를 재료로 쓴다.",
+     "에이전트 관리의 질문 유형·생성 설정을 질문 만들기에 쓴다.",
+     "만든 사전 리포트와 질문을 면접위원 준비 화면과 면접 방이 읽는다."
+    ]
+   }
+  },
+  {
+   "id": "flow:new-grad-fill-missing-briefs",
+   "type": "flow",
+   "name": "사전 리포트 없는 신입 지원자 모두 만들기",
+   "summary": "관리자가 '사전 리포트가 없는 지원자 모두 만들기'를 누르면 미생성·실패 지원자를 면접일이 가까운 순으로 접수해 사전 리포트와 질문을 만든다.",
+   "tags": [
+    "신입",
+    "사전 리포트",
+    "질문 생성"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/new-grad/pre-interview-reports/regenerate-missing",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:click-fill-missing",
+   "type": "step",
+   "name": "빠진 것 채우기 누르기",
+   "summary": "신입 지원자 탭에서 사전 리포트·질문 상태를 확인하고 빠진 것 채우기를 누른다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/ApplicantsTab.vue"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:receive-fill-request",
+   "type": "step",
+   "name": "요청 받기",
+   "summary": "관리자 > 신입 API 가 빠진 사전 리포트 만들기를 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:queue-by-interview-date",
+   "type": "step",
+   "name": "면접일 가까운 순으로 접수",
+   "summary": "주기 실행 작업이 미생성·실패 지원자를 면접일이 가까운 순으로, 동시 수 한도 안에서 한 명씩 접수한다.",
+   "tags": [
+    "주기 작업",
+    "동시 수 제한"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradBriefFill.java"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:mark-generating",
+   "type": "step",
+   "name": "'만드는 중' 줄 넣기",
+   "summary": "사전 리포트와 질문 생성 줄을 '만드는 중'으로 넣고, 사전 리포트를 먼저 만든 뒤 질문을 만들도록 총괄한다.",
+   "tags": [
+    "생성 총괄"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGeneration.java"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:run-on-ai-thread-pool",
+   "type": "step",
+   "name": "AI 작업 스레드풀에서 실행",
+   "summary": "요청 스레드 밖의 AI 작업 스레드풀에서 만들기를 돌리고 다시 시도할 줄과 멈춘 줄을 주기적으로 확인한다.",
+   "tags": [
+    "스레드풀",
+    "재시도"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGenerationRunner.java"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:build-blind-profile",
+   "type": "step",
+   "name": "Agent 로 보낼 프로필 만들기",
+   "summary": "올린 지원자 정보 줄에서 프로필을 만든다. 블라인드 값은 이미 버려져 있고 이름·접수번호는 넣지 않는다.",
+   "tags": [
+    "블라인드",
+    "프로필"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradCandidates.java"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:call-agent",
+   "type": "step",
+   "name": "Agent 호출",
+   "summary": "Agent 내부 API 를 동기로 불러 사전 리포트와 질문을 만들게 한다.",
+   "tags": [
+    "Agent 호출"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agent/HttpAgentClient.java"
+  },
+  {
+   "id": "step:new-grad-fill-missing-briefs:restyle-per-persona",
+   "type": "step",
+   "name": "페르소나별 말투 바꾸기",
+   "summary": "기본 질문 묶음이 끝나면 사용 중인 페르소나마다 만든 질문의 말투만 바꾼다.",
+   "tags": [
+    "페르소나",
+    "LangGraph"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/restyle.py"
+  },
+  {
+   "id": "flow:night-auto-generation",
+   "type": "flow",
+   "name": "저녁 자동 생성",
+   "summary": "정해진 저녁 시간대에 아직 만든 적 없는 신입 질문·사전 리포트를 자동으로 접수한다.",
+   "tags": [
+    "저녁 자동 생성",
+    "스케줄 배치",
+    "신입"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "BriefingNightBatch 스케줄 배치(정해진 저녁 시간대)",
+    "entryType": "cron"
+   }
+  },
+  {
+   "id": "step:night-auto-generation:run-night-batch",
+   "type": "step",
+   "name": "저녁 시간대에 실행",
+   "summary": "스케줄 배치가 정해진 저녁 시간대에 돌며 사내 LLM 호출 제한에 맞춰 동시에 도는 수를 제한한다.",
+   "tags": [
+    "스케줄 배치"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/briefing/BriefingNightBatch.java"
+  },
+  {
+   "id": "step:night-auto-generation:collect-targets",
+   "type": "step",
+   "name": "만들 대상 모으기",
+   "summary": "마감하지 않은 모든 채용 시즌에서 아직 만들지 않았거나 지원자 정보가 바뀌어 다시 만들 것을 알려 준다.",
+   "tags": [
+    "대상 수집"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradNightBatch.java"
+  },
+  {
+   "id": "step:night-auto-generation:accept-generation",
+   "type": "step",
+   "name": "생성 접수",
+   "summary": "생성 줄을 '만드는 중'으로 넣어 사전 리포트와 질문 만들기를 접수한다.",
+   "tags": [
+    "생성 총괄"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGeneration.java"
+  },
+  {
+   "id": "step:night-auto-generation:run-generation",
+   "type": "step",
+   "name": "스레드풀에서 만들기",
+   "summary": "AI 작업 스레드풀에서 Agent 를 불러 만들고 다시 시도를 관리한다.",
+   "tags": [
+    "스레드풀"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGenerationRunner.java"
+  },
+  {
+   "id": "step:night-auto-generation:show-night-batch-state",
+   "type": "step",
+   "name": "저녁 자동 생성 현황 보기",
+   "summary": "시스템 상태 화면의 '저녁 자동 생성' 칸이 읽는 관리자 전용 API 로 현황을 준다.",
+   "tags": [
+    "API",
+    "현황"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/briefing/BriefingNightController.java"
+  },
+  {
+   "id": "flow:new-grad-regenerate-check",
+   "type": "flow",
+   "name": "확인 필요 질문 다시 만들기(즉시·예약)",
+   "summary": "관리자가 확인이 필요한 지원자의 질문을 지금 바로 만들지, 시각을 정해 그때부터 만들지 골라 다시 만든다.",
+   "tags": [
+    "신입",
+    "다시 만들기",
+    "예약"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/new-grad/questions/regenerate-check",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-regenerate-check:choose-now-or-later",
+   "type": "step",
+   "name": "즉시·예약 고르기",
+   "summary": "'질문 n명 다시 만들기' 창에서 지금 바로 만들지 시각을 정할지 고른다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/newgrad/RegenerateAllDialog.vue"
+  },
+  {
+   "id": "step:new-grad-regenerate-check:receive-regenerate-check",
+   "type": "step",
+   "name": "요청 받기",
+   "summary": "관리자 > 신입 API 가 확인 필요 모두 다시 만들기를 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+  },
+  {
+   "id": "step:new-grad-regenerate-check:accept-regenerate",
+   "type": "step",
+   "name": "다시 만들기 접수",
+   "summary": "지원자·질문 서비스가 필요한 지원자만 질문·사전 리포트를 다시 만들도록 접수한다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradApplicantService.java"
+  },
+  {
+   "id": "step:new-grad-regenerate-check:save-regen-plan",
+   "type": "step",
+   "name": "예약 저장",
+   "summary": "예약한 다시 만들기를 채용 시즌 × 면접 종류마다 하나씩 저장하며, 다 접수했거나 취소·마감되면 줄을 지운다.",
+   "tags": [
+    "예약"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRegenPlan.java"
+  },
+  {
+   "id": "step:new-grad-regenerate-check:run-plan-in-turn",
+   "type": "step",
+   "name": "예약을 차례로 실행",
+   "summary": "예약을 주기적으로 차례로 돌리며, 만드는 중인 질문 묶음이 동시 수보다 적을 때만 면접일이 가까운 것부터 접수한다.",
+   "tags": [
+    "주기 작업"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRegenPlanRunner.java"
+  },
+  {
+   "id": "step:new-grad-regenerate-check:generate-again",
+   "type": "step",
+   "name": "사전 리포트·질문 다시 만들기",
+   "summary": "생성 총괄이 사전 리포트를 먼저, 질문을 그다음에 만들고 오류 시 다시 시도·실패 처리를 한다.",
+   "tags": [
+    "생성 총괄"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGeneration.java"
+  },
+  {
+   "id": "flow:exp-auto-generation",
+   "type": "flow",
+   "name": "경력 사전 리포트·기본 질문 자동 생성",
+   "summary": "경력 지원자의 첨부파일 처리가 모두 끝나면 사람이 누르지 않아도 사전 리포트를 만들고 유형에 맞는 면접 종류마다 기본 질문을 만든다.",
+   "tags": [
+    "경력",
+    "자동 생성",
+    "사전 리포트"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "ExpAutoGeneration 자동 생성 규칙(첨부파일 처리가 모두 끝났을 때)",
+    "entryType": "event"
+   }
+  },
+  {
+   "id": "step:exp-auto-generation:apply-auto-rule",
+   "type": "step",
+   "name": "자동 생성 규칙 적용",
+   "summary": "첨부파일 처리가 모두 끝나면 사전 리포트를 만들고 유형에 맞는 면접 종류마다 기본 질문을 만들며, 다시 추출로 글이 달라지면 다시 만든다.",
+   "tags": [
+    "자동 생성 규칙"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpAutoGeneration.java"
+  },
+  {
+   "id": "step:exp-auto-generation:mark-generating",
+   "type": "step",
+   "name": "'만드는 중' 줄 넣기",
+   "summary": "사전 리포트·면접 종류별 리포트·질문 묶음 줄을 만드는 중으로 넣고, 사전 리포트가 끝난 뒤 질문이 돌도록 순서를 관리한다.",
+   "tags": [
+    "생성 총괄"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpGeneration.java"
+  },
+  {
+   "id": "step:exp-auto-generation:run-on-thread-pool",
+   "type": "step",
+   "name": "스레드풀에서 실행",
+   "summary": "요청 스레드 밖의 스레드풀에서 만들기를 돌리고 다시 시도할 줄과 멈춘 줄을 주기적으로 살핀다.",
+   "tags": [
+    "스레드풀",
+    "재시도"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpGenerationRunner.java"
+  },
+  {
+   "id": "step:exp-auto-generation:build-blind-profile",
+   "type": "step",
+   "name": "블라인드 처리한 프로필 만들기",
+   "summary": "가져온 지원자 정보 줄에서 블라인드 처리한 Agent 전달용 프로필을 만든다.",
+   "tags": [
+    "블라인드",
+    "프로필"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpCandidates.java"
+  },
+  {
+   "id": "step:exp-auto-generation:find-job-description",
+   "type": "step",
+   "name": "맞는 JD 찾기",
+   "summary": "사업부·직무 코드로 지원자에 맞는 JD 를 찾아 Agent 로 보낼 글로 만들며, 맞는 JD 가 없으면 JD 없이 만든다.",
+   "tags": [
+    "JD"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpJobDescriptions.java"
+  },
+  {
+   "id": "step:exp-auto-generation:call-agent",
+   "type": "step",
+   "name": "Agent 호출",
+   "summary": "Agent 내부 API 를 동기로 불러 사전 리포트와 질문을 만들게 한다.",
+   "tags": [
+    "Agent 호출"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agent/HttpAgentClient.java"
+  },
+  {
+   "id": "step:exp-auto-generation:save-pre-report",
+   "type": "step",
+   "name": "사전 리포트 결과 저장",
+   "summary": "사전 리포트를 한 번 만든 결과를 새 줄로 저장하며 지금 쓰는 줄은 지원자마다 하나다.",
+   "tags": [
+    "엔티티"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpPreInterviewReport.java"
+  },
+  {
+   "id": "flow:agent-briefing-graph",
+   "type": "flow",
+   "name": "Agent 사전 리포트 그래프 실행",
+   "summary": "백엔드의 호출을 받은 Agent 가 블라인드 필터 → 요약 → 면접 종류별 요약 → JD·이력서 질문 → 확인할 점 질문 → 금지 항목 검사 순으로 사전 리포트와 질문을 만든다.",
+   "tags": [
+    "Agent",
+    "LangGraph",
+    "블라인드",
+    "프롬프트"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /internal/v1/briefings",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:agent-briefing-graph:receive-briefing-call",
+   "type": "step",
+   "name": "사전 리포트 요청 받기",
+   "summary": "백엔드 → Agent 내부 REST API 가 사전 리포트 요청을 동기로 받는다(내부 키로 보호).",
+   "tags": [
+    "API",
+    "내부 키"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/api/internal.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:invoke-compiled-graph",
+   "type": "step",
+   "name": "컴파일해 둔 그래프 부르기",
+   "summary": "한 번만 컴파일해 둔 LangGraph 를 창구(GraphRunner)로 부른다.",
+   "tags": [
+    "그래프 실행"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/runner.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:filter-blind-input",
+   "type": "step",
+   "name": "입력에서 금지 항목 지우기",
+   "summary": "모델에 넣기 전 프로필의 금지 키를 지우고 금지 항목이 있는 문장을 가린다.",
+   "tags": [
+    "블라인드"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/blind/filter.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:summarize",
+   "type": "step",
+   "name": "요약 만들기",
+   "summary": "사전 리포트 그래프가 지원자 자료의 요약을 만든다.",
+   "tags": [
+    "요약"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/briefing.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:kind-summary-and-check-points",
+   "type": "step",
+   "name": "면접 종류별 요약·확인할 점 만들기",
+   "summary": "면접 종류별 요약과 확인할 점을 질문 유형마다 만든다.",
+   "tags": [
+    "면접 종류별 리포트"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/briefing_kind.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:jd-and-resume-questions",
+   "type": "step",
+   "name": "JD·이력서 기반 질문 만들기",
+   "summary": "JD 기반 질문과 이력서 기반 질문, 예상 꼬리 질문의 프롬프트로 질문을 만든다.",
+   "tags": [
+    "프롬프트",
+    "질문"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/prompts/briefing.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:questions-from-check-points",
+   "type": "step",
+   "name": "확인할 점에서 질문 만들기",
+   "summary": "확인할 점 하나에서 질문 하나를 만드는 프롬프트로 질문을 만든다.",
+   "tags": [
+    "프롬프트",
+    "확인할 점"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/prompts/briefing_kind.py"
+  },
+  {
+   "id": "step:agent-briefing-graph:check-banned-and-redo",
+   "type": "step",
+   "name": "금지 항목 검사와 1회 재생성",
+   "summary": "모델이 낸 요약·질문에 금지 항목이 있는지 검사하고 걸리면 한 번 다시 만든 뒤 마무리한다.",
+   "tags": [
+    "블라인드",
+    "검사"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/blind/filter.py"
+  },
+  {
+   "id": "domain:interview-conduct",
+   "type": "domain",
+   "name": "면접 진행(질문 창·면접 방·받아쓰기·꼬리 질문)",
+   "summary": "면접위원이 사전 리포트와 질문을 읽고 면접을 진행한다. 신입은 조 화면에서 질문 창을 띄워 물은 질문을 표시하고, 경력은 면접 방에서 실시간 받아쓰기와 AI 꼬리 질문 추천을 받는다.",
+   "tags": [
+    "면접위원",
+    "면접 방",
+    "받아쓰기",
+    "꼬리 질문",
+    "질문 창"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entities": [
+     "면접 방(ITV_EXP_INTV_SESS)",
+     "방 입장권(JWT)",
+     "받아 적은 말(ITV_EXP_INTV_UTTR, LIVE·POST)",
+     "꼬리 질문 추천(ITV_EXP_FLW_RCMD)",
+     "꼬리 질문 채택(ITV_EXP_FLW_ADPT)",
+     "물었음 표시(ITV_NEW_QST_ASK·ITV_EXP_QST_ASK)",
+     "평가위원조",
+     "질문 스타일(페르소나)",
+     "접속 중 표시"
+    ],
+    "businessRules": [
+     "면접 방·질문·받아 적은 말은 그 면접 일정의 면접위원(사번)만 읽고 쓸 수 있다.",
+     "내 조·내 면접만 보이며 경력에서 면접위원이 아니면 404 MY_INTERVIEW_NOT_FOUND 다.",
+     "면접 하나에 방 하나다.",
+     "물었음 표시와 꼬리 질문 채택은 면접위원마다 따로 남는다.",
+     "전사로 맞춘 질문에는 메인 면접위원의 물었음을 저절로 붙인다.",
+     "WebSocket 은 연결 후 auth → ready 순서이며 백엔드가 발급한 입장권으로 인증한다.",
+     "큐가 밀리면 단계를 건너뛰거나 청크를 버려 면접 흐름을 멈추지 않는다.",
+     "백엔드 저장이 실패해도 재시도 큐에 넣어 순서대로 다시 보낸다.",
+     "꼬리 질문은 한 방에서 동시에 하나만 만들며 후보 2~3개를 낸다.",
+     "화면이 20초마다 알린 마지막 참석 일시가 설정한 시간 안이면 접속 중으로 본다.",
+     "Agent 는 DB 에 직접 닿지 않고 백엔드 내부 API 에 저장을 맡긴다."
+    ],
+    "crossDomainInteractions": [
+     "AI 가 만든 사전 리포트와 질문을 읽어 보여 준다.",
+     "면접 방을 끝내면 면접 후 AI 리포트 작업이 시작된다.",
+     "에이전트 관리의 꼬리 질문 추천 지침과 질문 스타일(페르소나)을 쓴다."
+    ]
+   }
+  },
+  {
+   "id": "flow:exp-interview-prep",
+   "type": "flow",
+   "name": "경력 면접 준비(사전 리포트·질문 읽기)",
+   "summary": "면접위원이 내 경력 면접을 골라 지원자의 사전 리포트와 준비된 질문·예상 꼬리 질문을 읽고 질문 스타일로 말투를 바꿔 본다.",
+   "tags": [
+    "경력",
+    "면접 준비",
+    "사전 리포트"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "GET /api/v1/me/experienced/interviews/{id}",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:exp-interview-prep:see-my-interviews",
+   "type": "step",
+   "name": "내 경력 면접 일정표 보기",
+   "summary": "내가 면접위원인 경력 면접을 시각 순 일정표로 보고 다음 면접까지 남은 시간을 확인한다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/ExperiencedPage.vue"
+  },
+  {
+   "id": "step:exp-interview-prep:resolve-interview-key",
+   "type": "step",
+   "name": "면접 키 찾아 화면 열기",
+   "summary": "주소의 면접 종류 코드와 지원자 번호로 면접 키를 찾아 해당 화면을 연다.",
+   "tags": [
+    "화면",
+    "들머리"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/ExpInterviewEntry.vue"
+  },
+  {
+   "id": "step:exp-interview-prep:receive-my-interview-query",
+   "type": "step",
+   "name": "내 면접 조회 요청 받기",
+   "summary": "면접위원 > 경력 API 가 로그인한 사람의 사번으로 걸러 면접 목록·상세와 면접 키를 준다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedMyController.java"
+  },
+  {
+   "id": "step:exp-interview-prep:check-interviewer-and-load",
+   "type": "step",
+   "name": "면접위원 확인 후 자료 모으기",
+   "summary": "면접위원인지 확인하고 사전 리포트와 준비된 질문(페르소나별 포함)을 준다. 면접위원이 아니면 404 다.",
+   "tags": [
+    "서비스",
+    "권한 검사"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedMyService.java"
+  },
+  {
+   "id": "step:exp-interview-prep:build-brief",
+   "type": "step",
+   "name": "사전 리포트 응답 만들기",
+   "summary": "이력은 가져온 줄에서, 한 줄 요약·주요 내용·확인할 점은 AI 가 만든 요약에서 채우고 최종 학력·총 경력도 계산한다.",
+   "tags": [
+    "사전 리포트"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpBrief.java"
+  },
+  {
+   "id": "step:exp-interview-prep:read-prep-page",
+   "type": "step",
+   "name": "사전 리포트·질문 읽기",
+   "summary": "사전 리포트와 준비된 질문·예상 꼬리 질문을 읽고 면접 방에 들어간다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/PrepPage.vue"
+  },
+  {
+   "id": "step:exp-interview-prep:switch-question-style",
+   "type": "step",
+   "name": "질문 스타일로 말투 바꿔 보기",
+   "summary": "'기본'과 사용 중인 질문 스타일 칩을 눌러 그 스타일의 말투로 바꾼 질문을 읽는다.",
+   "tags": [
+    "페르소나"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/PersonaChips.vue"
+  },
+  {
+   "id": "flow:new-grad-group-interview",
+   "type": "flow",
+   "name": "신입 조 면접(질문 창·물었음 표시)",
+   "summary": "면접위원이 내 조를 골라 지원자를 순번대로 넘기며 사전 리포트와 질문을 보고, 면접 당일에는 질문 창을 띄워 물은 질문을 표시한다.",
+   "tags": [
+    "신입",
+    "조 면접",
+    "질문 창",
+    "물었음"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/me/new-grad/seasons/{seasonId}/groups/{type}/{code}/enter",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:new-grad-group-interview:see-my-groups",
+   "type": "step",
+   "name": "내 조 목록 보기",
+   "summary": "내가 면접위원으로 들어가는 평가위원조와 그 조의 지원자를 면접일별로 보고 조 화면으로 들어간다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/NewGradPage.vue"
+  },
+  {
+   "id": "step:new-grad-group-interview:load-group-and-applicant",
+   "type": "step",
+   "name": "조와 지원자 자료 읽기",
+   "summary": "조와 고른 지원자의 사전 리포트·질문을 읽고 지원자를 넘긴다.",
+   "tags": [
+    "화면 데이터"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/useNewGradGroup.js"
+  },
+  {
+   "id": "step:new-grad-group-interview:receive-group-request",
+   "type": "step",
+   "name": "조 요청 받기",
+   "summary": "면접위원 > 신입 API 가 조 목록, 조 면접 입장·접속 표시, 사전 리포트와 질문, 물었음 표시를 받으며 로그인한 사람의 사번으로 거른다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradMyController.java"
+  },
+  {
+   "id": "step:new-grad-group-interview:serve-my-group",
+   "type": "step",
+   "name": "내 조의 사전 리포트·질문 제공",
+   "summary": "진행 중(OPEN)인 채용 시즌에서 내가 평가위원으로 든 조와, 지원자마다 사전 리포트와 그 조 면접 종류의 질문을 제공한다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradMyService.java"
+  },
+  {
+   "id": "step:new-grad-group-interview:open-question-window",
+   "type": "step",
+   "name": "질문 창 띄우기",
+   "summary": "다른 화면 위에 늘 떠 있는 작은 질문 창을 띄운다(Document Picture-in-Picture, 없으면 일반 팝업).",
+   "tags": [
+    "질문 창"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/lib/floatWindow.js"
+  },
+  {
+   "id": "step:new-grad-group-interview:report-presence",
+   "type": "step",
+   "name": "들어왔음·접속 중 알리기",
+   "summary": "조 화면에 들어왔음과 지금 있음을 20초마다 서버에 알리고 그 조 면접위원의 참석·접속 중 목록을 받는다.",
+   "tags": [
+    "접속 표시"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/useGroupEnter.js"
+  },
+  {
+   "id": "step:new-grad-group-interview:judge-online",
+   "type": "step",
+   "name": "접속 중 판단",
+   "summary": "마지막 참석 일시가 설정한 시간 안이면 접속 중으로 본다.",
+   "tags": [
+    "접속 표시"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/common/Presence.java"
+  },
+  {
+   "id": "step:new-grad-group-interview:mark-asked",
+   "type": "step",
+   "name": "물었음 표시 저장",
+   "summary": "면접위원마다 따로 남기는 질문의 물었음 표시를 읽고 쓰며, 표시를 끄면 줄을 실제로 지운다.",
+   "tags": [
+    "물었음"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradAskedMarks.java"
+  },
+  {
+   "id": "flow:exp-room-open-and-connect",
+   "type": "flow",
+   "name": "경력 면접 방 열기와 실시간 연결",
+   "summary": "면접위원이 면접 방을 열면 백엔드가 방과 입장권을 주고, 화면이 그 입장권으로 Agent WebSocket 에 인증해 실시간 연결을 맺는다.",
+   "tags": [
+    "면접 방",
+    "WebSocket",
+    "입장권"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/interviews/{id}/room",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:exp-room-open-and-connect:enter-room-page",
+   "type": "step",
+   "name": "면접 방 화면 열기",
+   "summary": "사전 리포트, 질문·꼬리 질문 나무, 실시간 대화를 한 화면에 두고 마이크·PC 소리 켜기와 면접 시작·종료를 맡는다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/room/RoomPage.vue"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:receive-room-request",
+   "type": "step",
+   "name": "방 요청 받기",
+   "summary": "경력 면접 방 API 가 방 열기·조회·시작·끝·입장권 요청을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomController.java"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:check-room-access",
+   "type": "step",
+   "name": "면접위원인지 검사",
+   "summary": "면접을 찾고 그 면접 일정의 면접위원(사번)인지 검사한다.",
+   "tags": [
+    "권한 검사"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomAccess.java"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:open-room-and-issue-ticket",
+   "type": "step",
+   "name": "방 열기와 입장권 발급",
+   "summary": "방을 열고 시작하며 Agent 접속용 입장권을 발급한다.",
+   "tags": [
+    "서비스",
+    "입장권"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomService.java"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:restore-room-data",
+   "type": "step",
+   "name": "방 자료 읽어 복구",
+   "summary": "백엔드에서 방·질문·받아 적은 말·꼬리 질문을 읽어 복구하고, 끊기면 입장권을 새로 받아 다시 붙는다.",
+   "tags": [
+    "화면 데이터",
+    "복구"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/room/use-room.js"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:authenticate-socket",
+   "type": "step",
+   "name": "입장권으로 소켓 인증",
+   "summary": "Agent WebSocket 에 입장권으로 인증하고 JSON 메시지와 소리 프레임을 보낸다.",
+   "tags": [
+    "WebSocket"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/room/room-socket.js"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:verify-ticket",
+   "type": "step",
+   "name": "입장권 검증",
+   "summary": "백엔드가 발급한 방 입장권(HS256 JWT)을 검증한다.",
+   "tags": [
+    "입장권"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/live/ticket.py"
+  },
+  {
+   "id": "step:exp-room-open-and-connect:ready-connection",
+   "type": "step",
+   "name": "연결 준비 완료 알림",
+   "summary": "auth 뒤 ready 를 보내고 바이너리 오디오와 텍스트 명령 수신 등 연결의 수명을 다룬다.",
+   "tags": [
+    "WebSocket"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/live/ws.py"
+  },
+  {
+   "id": "flow:live-transcription",
+   "type": "flow",
+   "name": "실시간 받아쓰기",
+   "summary": "면접 방에서 보낸 소리를 Agent 가 말소리 단위로 잘라 받아 적고, 다듬기·화자 판정·질문 매칭을 거쳐 백엔드에 저장한다.",
+   "tags": [
+    "받아쓰기",
+    "STT",
+    "화자 판정",
+    "질문 매칭"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "WEBSOCKET /ws/v1/rooms/{room_id}",
+    "entryType": "event"
+   }
+  },
+  {
+   "id": "step:live-transcription:capture-microphone",
+   "type": "step",
+   "name": "마이크 소리 프레임 만들기",
+   "summary": "마이크 소리를 16kHz PCM16 프레임으로 만들어 100ms 마다 넘기며 PC 소리를 섞을 수 있다.",
+   "tags": [
+    "오디오"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/room/use-microphone.js"
+  },
+  {
+   "id": "step:live-transcription:run-room-pipeline",
+   "type": "step",
+   "name": "방 파이프라인 실행",
+   "summary": "방 하나의 실시간 파이프라인이 프레임을 받아 단계를 차례로 돌리고, 큐가 밀리면 단계를 건너뛰거나 청크를 버린다.",
+   "tags": [
+    "파이프라인"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/live/session.py"
+  },
+  {
+   "id": "step:live-transcription:chunk-by-speech",
+   "type": "step",
+   "name": "말소리 기준으로 자르기",
+   "summary": "침묵이 이어지면 청크를 끝내고 최대 길이를 넘으면 강제로 잘라 발화 청크를 만든다.",
+   "tags": [
+    "VAD",
+    "청크"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/audio/chunker.py"
+  },
+  {
+   "id": "step:live-transcription:transcribe",
+   "type": "step",
+   "name": "음성 전사(STT)",
+   "summary": "STT 공급자가 청크를 글로 받아 적는다(HTTP 로 부르는 Whisper 구현).",
+   "tags": [
+    "STT"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/providers/whisper_http.py"
+  },
+  {
+   "id": "step:live-transcription:refine-utterance",
+   "type": "step",
+   "name": "읽기 좋게 다듬기",
+   "summary": "전사 한 발화를 읽기 좋게 고치고 뜻이 바뀐 것 같으면 원문을 그대로 쓴다.",
+   "tags": [
+    "다듬기"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/refine.py"
+  },
+  {
+   "id": "step:live-transcription:judge-speaker",
+   "type": "step",
+   "name": "화자 판정",
+   "summary": "MANUAL → CHANNEL → QUESTION_MATCH → 규칙 → LLM 순으로 면접관·지원자를 판정한다.",
+   "tags": [
+    "화자 판정"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/speaker/chain.py"
+  },
+  {
+   "id": "step:live-transcription:match-question",
+   "type": "step",
+   "name": "질문 매칭",
+   "summary": "발화가 준비된 질문이나 방금 제안한 꼬리 질문 중 어느 것과 비슷한지 찾는다.",
+   "tags": [
+    "질문 매칭"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/matching/matcher.py"
+  },
+  {
+   "id": "step:live-transcription:save-utterance",
+   "type": "step",
+   "name": "받아 적은 말 저장",
+   "summary": "Agent 콜백을 받아 받아 적은 말을 저장하고, 전사로 맞춘 질문에 메인 면접위원의 물었음을 저절로 붙인다.",
+   "tags": [
+    "콜백",
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomCallbacks.java"
+  },
+  {
+   "id": "flow:live-follow-up-recommendation",
+   "type": "flow",
+   "name": "실시간 꼬리 질문 추천과 채택",
+   "summary": "지원자 답이 끝났다고 보이거나 면접위원이 요청하면 Agent 가 꼬리 질문 후보를 만들어 백엔드에 저장하고, 면접위원이 골라 채택한다.",
+   "tags": [
+    "꼬리 질문",
+    "추천",
+    "채택"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "FollowUpScheduler(지원자 답이 끝났다고 보이거나 면접위원이 요청할 때)",
+    "entryType": "event"
+   }
+  },
+  {
+   "id": "step:live-follow-up-recommendation:schedule-follow-up",
+   "type": "step",
+   "name": "꼬리 질문 생성 시점 잡기",
+   "summary": "일정 시간 새 말소리가 없으면 만들고 면접관이 요청하면 바로 만들며 한 방에서 동시에 하나만 만든다.",
+   "tags": [
+    "스케줄러"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/live/followups.py"
+  },
+  {
+   "id": "step:live-follow-up-recommendation:generate-candidates",
+   "type": "step",
+   "name": "후보 2~3개 만들기",
+   "summary": "최근 문답 + 지원자 요약 + 이미 한 질문으로 후보 2~3개를 만들고 금지 항목 검사·중복 제거를 한다.",
+   "tags": [
+    "LangGraph",
+    "블라인드"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/followup.py"
+  },
+  {
+   "id": "step:live-follow-up-recommendation:send-to-backend",
+   "type": "step",
+   "name": "백엔드에 저장 맡기기",
+   "summary": "Agent 가 백엔드 클라이언트로 꼬리 질문 저장을 맡긴다.",
+   "tags": [
+    "백엔드 호출"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/backend/client.py"
+  },
+  {
+   "id": "step:live-follow-up-recommendation:receive-callback",
+   "type": "step",
+   "name": "콜백 받기",
+   "summary": "Agent 가 부르는 방 콜백 API 가 꼬리 질문 추천을 받으며 X-Internal-Key 로 인증한다.",
+   "tags": [
+    "내부 API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpInternalRoomController.java"
+  },
+  {
+   "id": "step:live-follow-up-recommendation:save-recommendation",
+   "type": "step",
+   "name": "추천 저장",
+   "summary": "Agent 가 보낸 꼬리 질문 추천을 중복 없이 저장한다.",
+   "tags": [
+    "콜백",
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomCallbacks.java"
+  },
+  {
+   "id": "step:live-follow-up-recommendation:adopt-in-tree",
+   "type": "step",
+   "name": "질문 나무에서 채택",
+   "summary": "준비된 질문과 꼬리 질문을 한 나무로 보여 주고 추천된 꼬리 질문 채택(누르기·숫자 키)을 받는다.",
+   "tags": [
+    "화면",
+    "채택"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/room/QuestionTreePane.vue"
+  },
+  {
+   "id": "step:live-follow-up-recommendation:record-adoption",
+   "type": "step",
+   "name": "채택 기록",
+   "summary": "꼬리 질문 추천의 채택을 면접위원마다 따로 기록한다.",
+   "tags": [
+    "서비스",
+    "채택"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomService.java"
+  },
+  {
+   "id": "domain:post-interview-report-and-agent-ops",
+   "type": "domain",
+   "name": "면접 후 AI 리포트·에이전트 설정·운영",
+   "summary": "경력 면접이 끝나면 받아 적은 말로 AI 리포트를 만들고, 다시 받아 적은 전사가 오면 다시 만들어 면접위원에게 메일로 보낸다. 관리자는 면접 종류(에이전트)마다 질문·꼬리 질문·리포트의 AI 설정을 고치고 시스템 상태를 확인한다.",
+   "tags": [
+    "AI 리포트",
+    "메일",
+    "에이전트 관리",
+    "시스템 상태"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entities": [
+     "면접 후 AI 리포트(ITV_EXP_INTV_RPT)",
+     "리포트 근거(LIVE·REFINED)",
+     "보정 전사",
+     "메일 발송(ITV_EXP_MAIL_SEND)",
+     "에이전트(면접 종류, ITV_AGENT_MST)",
+     "질문 유형(ITV_QST_TYPE)",
+     "질문 준비 설정(ITV_QST_GEN_SET)",
+     "꼬리 질문 추천 설정(ITV_FLW_SET)",
+     "리포트 작성 설정·항목(ITV_RPT_SET·ITV_RPT_ITM)",
+     "페르소나(ITV_PERSONA_MST)"
+    ],
+    "businessRules": [
+     "면접마다 AI 리포트는 한 줄이며 방을 끝내면 PENDING 으로 넣고 주기적으로 가져가 만든다.",
+     "처음에는 실시간으로 받아 적은 말(LIVE)로 만들고, 다시 받아 적은 전사가 오면 그 전사(REFINED)로 다시 만든다.",
+     "다시 받아 적은 전사로 만든 리포트(REFINED)가 저장되면 면접위원에게 메일을 보내며 실패하면 정해진 횟수까지 다시 시도한다.",
+     "메일의 제목·본문은 저장하지 않고 발송 상태만 둔다.",
+     "경력용 DETAILED 리포트는 총평 → 역량별 분석 → 이력 검증 → 다음 차수 확인점 순으로 만든다.",
+     "에이전트를 만들 때 질문 준비·꼬리 질문·리포트 설정 세 줄을 함께 만들고, 지우면 지움 표시를 한다.",
+     "질문 유형은 우선순위가 작을수록 먼저 질문을 만들며, 설정은 저장한 뒤에 만드는 질문부터 쓰인다.",
+     "경력 면접 평가가 리포트 항목 ID 를 가리키므로 항목을 모두 지우고 다시 넣지 않는다.",
+     "AI 모델 목록과 상태는 Agent 의 /health 를 그대로 보여 주는 읽기 전용이다."
+    ],
+    "crossDomainInteractions": [
+     "면접 방이 끝나면 받아 적은 말을 근거로 리포트를 만든다.",
+     "질문 유형·생성 설정이 사전 리포트·질문 생성에 쓰인다.",
+     "꼬리 질문 추천 지침이 면접 중 꼬리 질문 생성에 쓰인다."
+    ]
+   }
+  },
+  {
+   "id": "flow:exp-post-interview-report",
+   "type": "flow",
+   "name": "면접 종료 후 AI 리포트 만들기",
+   "summary": "면접위원이 면접 방을 끝내면 대기 줄을 넣고 주기적으로 가져가 Agent 에 방 마무리와 리포트 생성을 불러 AI 리포트를 저장하고, 면접위원이 면접 후 화면에서 본다.",
+   "tags": [
+    "AI 리포트",
+    "경력",
+    "면접 후"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/rooms/{id}/end",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:exp-post-interview-report:end-interview",
+   "type": "step",
+   "name": "면접 종료 누르기",
+   "summary": "면접 방 화면에서 면접을 종료한다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/room/RoomPage.vue"
+  },
+  {
+   "id": "step:exp-post-interview-report:end-room",
+   "type": "step",
+   "name": "방 끝내기",
+   "summary": "면접 방을 끝 상태로 바꾸고 리포트 작업에 면접이 끝났음을 알린다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomService.java"
+  },
+  {
+   "id": "step:exp-post-interview-report:queue-and-poll-report",
+   "type": "step",
+   "name": "PENDING 줄 넣고 주기적으로 가져가기",
+   "summary": "방을 끝내면 리포트 줄을 PENDING 으로 넣고 주기적으로 가져가 만들며 실패 시 다시 시도한다.",
+   "tags": [
+    "작업 대기열",
+    "재시도"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpReportWork.java"
+  },
+  {
+   "id": "step:exp-post-interview-report:call-agent-finalize-and-report",
+   "type": "step",
+   "name": "Agent 에 방 마무리·리포트 생성 호출",
+   "summary": "Agent 내부 API 로 방 마감과 리포트 생성을 동기로 부른다.",
+   "tags": [
+    "Agent 호출"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agent/HttpAgentClient.java"
+  },
+  {
+   "id": "step:exp-post-interview-report:receive-report-call",
+   "type": "step",
+   "name": "Agent 가 요청 받기",
+   "summary": "Agent 내부 REST API 가 방 마무리(finalize)와 보고서 요청을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/api/internal.py"
+  },
+  {
+   "id": "step:exp-post-interview-report:build-detailed-report",
+   "type": "step",
+   "name": "리포트 그래프 실행",
+   "summary": "경력용 DETAILED 형식으로 총평 → 역량별 분석 → 이력 검증 → 다음 차수 확인점을 단계별로 만들고 확인할 점의 확인 여부도 판정한다.",
+   "tags": [
+    "LangGraph",
+    "리포트"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/graphs/report.py"
+  },
+  {
+   "id": "step:exp-post-interview-report:save-report",
+   "type": "step",
+   "name": "AI 리포트 저장",
+   "summary": "경력 면접 한 건의 면접 뒤 AI 리포트를 면접마다 한 줄로 저장한다.",
+   "tags": [
+    "엔티티"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpInterviewReport.java"
+  },
+  {
+   "id": "step:exp-post-interview-report:review-report",
+   "type": "step",
+   "name": "면접 후 화면에서 보기",
+   "summary": "끝난 면접의 AI 리포트와 대화 기록을 탭으로 나눠 본다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/interviewer/ReviewPage.vue"
+  },
+  {
+   "id": "flow:refined-transcript-and-report-redo",
+   "type": "flow",
+   "name": "사후 받아쓰기(보정 전사)와 리포트 다시 만들기",
+   "summary": "방이 끝난 뒤 Agent 가 모아 둔 방 전체 음성을 다시 전사해 보정 전사를 백엔드에 올리고, 백엔드는 그 전사로 리포트를 다시 만든다.",
+   "tags": [
+    "사후 STT",
+    "보정 전사",
+    "AI 리포트"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /internal/v1/rooms/{room_id}/finalize",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:receive-finalize",
+   "type": "step",
+   "name": "방 마무리 요청 받기",
+   "summary": "Agent 내부 REST API 가 방 마무리(finalize) 요청을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/api/internal.py"
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:finalize-room-session",
+   "type": "step",
+   "name": "방 세션 마무리",
+   "summary": "방 세션 관리자가 방을 마무리하고 정리한다.",
+   "tags": [
+    "방 세션"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/live/manager.py"
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:re-transcribe-whole-audio",
+   "type": "step",
+   "name": "방 전체 음성 다시 전사",
+   "summary": "모아 둔 방 전체 음성을 더 긴 청크로 다시 전사하고, 실패하면 일정 시간 음성을 보관하며 다시 시도한다.",
+   "tags": [
+    "사후 STT"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/live/post_stt.py"
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:upload-refined-transcript",
+   "type": "step",
+   "name": "보정 전사 올리기",
+   "summary": "Agent 가 백엔드 클라이언트로 보정 전사 저장을 맡긴다.",
+   "tags": [
+    "백엔드 호출"
+   ],
+   "complexity": "simple",
+   "filePath": "agent/app/backend/client.py"
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:receive-refined-callback",
+   "type": "step",
+   "name": "보정 전사 콜백 받기",
+   "summary": "방 콜백 API 가 다시 받아 적은 전사를 받으며 X-Internal-Key 로 인증한다.",
+   "tags": [
+    "내부 API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpInternalRoomController.java"
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:save-refined-transcript",
+   "type": "step",
+   "name": "다시 받아 적은 전사 저장",
+   "summary": "콜백 처리 로직이 다시 받아 적은 전사를 실시간 전사와 구분해 저장한다.",
+   "tags": [
+    "콜백",
+    "저장"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomCallbacks.java"
+  },
+  {
+   "id": "step:refined-transcript-and-report-redo:redo-report-with-refined",
+   "type": "step",
+   "name": "보정 전사로 리포트 다시 만들기",
+   "summary": "다시 받아 적은 전사가 오면 리포트 줄을 다시 대기로 두어 그 전사(REFINED)로 다시 만든다.",
+   "tags": [
+    "재생성"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpReportWork.java"
+  },
+  {
+   "id": "flow:report-mail-delivery",
+   "type": "flow",
+   "name": "AI 리포트 메일 발송",
+   "summary": "보정 전사로 만든 리포트가 저장되면 면접위원마다 발송 줄을 넣고 주기적으로 가져가 메일을 보내며, 관리자는 발송 여부를 확인한다.",
+   "tags": [
+    "메일",
+    "AI 리포트"
+   ],
+   "complexity": "moderate",
+   "domainMeta": {
+    "entryPoint": "ExpMailWork(REFINED 리포트가 저장되면 PENDING 줄을 넣고 주기적으로 발송)",
+    "entryType": "event"
+   }
+  },
+  {
+   "id": "step:report-mail-delivery:request-mail-after-report",
+   "type": "step",
+   "name": "리포트 저장 후 메일 요청",
+   "summary": "보정 전사 기반 리포트가 저장되면 리포트 작업이 메일 작업에 발송을 요청한다.",
+   "tags": [
+    "작업"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpReportWork.java"
+  },
+  {
+   "id": "step:report-mail-delivery:queue-and-send",
+   "type": "step",
+   "name": "면접위원마다 PENDING 줄 넣고 발송",
+   "summary": "면접위원마다 PENDING 줄을 넣고 주기적으로 가져가 보내며 실패하면 정해진 횟수까지 다시 시도한다.",
+   "tags": [
+    "메일 작업",
+    "재시도"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpMailWork.java"
+  },
+  {
+   "id": "step:report-mail-delivery:send-mail",
+   "type": "step",
+   "name": "메일 한 통 보내기",
+   "summary": "설정한 방식(app.mail.mode)의 구현으로 메일 한 통을 보낸다. 로그에만 남기는 구현과 사내 메일 구현의 자리가 있다.",
+   "tags": [
+    "메일 발송"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/mail/MailSender.java"
+  },
+  {
+   "id": "step:report-mail-delivery:record-delivery-state",
+   "type": "step",
+   "name": "발송 상태 기록",
+   "summary": "면접위원 한 명에게 보내는 메일 발송 한 건의 상태를 남긴다(제목·본문은 저장하지 않는다).",
+   "tags": [
+    "엔티티"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExpMailDelivery.java"
+  },
+  {
+   "id": "step:report-mail-delivery:admin-check-delivery",
+   "type": "step",
+   "name": "관리자가 발송 여부 확인",
+   "summary": "끝난 면접 한 건의 AI 리포트 내용과 면접위원마다 메일이 갔는지를 보기만 한다.",
+   "tags": [
+    "화면",
+    "관리자"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/experienced/ReportDialog.vue"
+  },
+  {
+   "id": "flow:agent-kind-ai-settings",
+   "type": "flow",
+   "name": "면접 종류(에이전트) 추가와 AI 설정",
+   "summary": "관리자가 구분 → 유형 → 면접 종류를 골라 면접 종류를 추가하고, 그 면접 종류의 질문 유형·생성 설정, 꼬리 질문 추천 지침, 리포트 작성 기준을 탭별로 고친다.",
+   "tags": [
+    "에이전트 관리",
+    "질문 유형",
+    "설정"
+   ],
+   "complexity": "complex",
+   "domainMeta": {
+    "entryPoint": "POST /api/v1/agents",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:agent-kind-ai-settings:pick-agent-kind",
+   "type": "step",
+   "name": "구분·유형·면접 종류 고르기",
+   "summary": "에이전트 관리 화면에서 구분(신입·경력) → 유형 → 면접 종류를 고르고 하위 탭에서 AI 설정을 고친다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/agent/AgentPage.vue"
+  },
+  {
+   "id": "step:agent-kind-ai-settings:fill-kind-dialog",
+   "type": "step",
+   "name": "면접 종류 추가 입력",
+   "summary": "이름·면접 종류 코드(경력만)·시작 방법(빈 설정 / 다른 면접 종류에서 복사)·면접 AI 사용 여부를 받는다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/agent/AgentKindDialog.vue"
+  },
+  {
+   "id": "step:agent-kind-ai-settings:receive-agent-request",
+   "type": "step",
+   "name": "에이전트 관리 요청 받기",
+   "summary": "관리자 전용 에이전트 관리 API 가 요청 본문을 받아 서비스에서 검사하게 한다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agentconfig/AgentConfigController.java"
+  },
+  {
+   "id": "step:agent-kind-ai-settings:create-agent-with-settings",
+   "type": "step",
+   "name": "에이전트와 설정 세 줄 만들기",
+   "summary": "에이전트를 만들 때 질문 준비·꼬리 질문·리포트 설정 세 줄을 함께 만든다.",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agentconfig/AgentConfigService.java"
+  },
+  {
+   "id": "step:agent-kind-ai-settings:edit-question-prep",
+   "type": "step",
+   "name": "질문 유형·금지 질문·생성 설정 고치기",
+   "summary": "질문 유형(우선순위 순), 공통 금지 질문, 질문 생성 설정을 조회·저장·정렬·가져오기 한다.",
+   "tags": [
+    "질문 준비"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agentconfig/QuestionPrepService.java"
+  },
+  {
+   "id": "step:agent-kind-ai-settings:edit-follow-up-guideline",
+   "type": "step",
+   "name": "꼬리 질문 추천 지침 고치기·시험",
+   "summary": "면접 중 AI 가 실시간 꼬리 질문을 만들 때 따르는 지침을 조회·저장·시험한다.",
+   "tags": [
+    "꼬리 질문 설정"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agentconfig/FollowUpSettingService.java"
+  },
+  {
+   "id": "step:agent-kind-ai-settings:edit-report-criteria",
+   "type": "step",
+   "name": "리포트 작성 기준 고치기",
+   "summary": "면접이 끝난 뒤 AI 가 리포트를 쓸 때 따르는 리포트 항목·항목별 정리 내용·지침을 조회·저장한다.",
+   "tags": [
+    "리포트 설정"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/agentconfig/ReportSettingService.java"
+  },
+  {
+   "id": "flow:system-status-check",
+   "type": "flow",
+   "name": "시스템 상태 확인",
+   "summary": "백엔드·DB·Agent·STT·LLM 의 상태와 AI 리포트 대기 시간, 대기열을 조립해 화면에 보여 준다.",
+   "tags": [
+    "시스템 상태",
+    "운영"
+   ],
+   "complexity": "simple",
+   "domainMeta": {
+    "entryPoint": "GET /api/v1/system/status",
+    "entryType": "http"
+   }
+  },
+  {
+   "id": "step:system-status-check:open-status-tab",
+   "type": "step",
+   "name": "시스템 상태 탭 열기",
+   "summary": "서비스 연결 상태, 지금 요청하면 기다리는 시간, AI 모델, 일별 면접 세션, 분석 작업 대기열과 야간 작업을 관리자에게 보여 준다.",
+   "tags": [
+    "화면"
+   ],
+   "complexity": "simple",
+   "filePath": "frontend/src/features/admin/SystemStatusTab.vue"
+  },
+  {
+   "id": "step:system-status-check:receive-status-query",
+   "type": "step",
+   "name": "상태 조회 요청 받기",
+   "summary": "로그인한 사용자 모두가 쓰는 시스템 상태 API 가 요청을 받는다.",
+   "tags": [
+    "API"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/systemstatus/SystemStatusController.java"
+  },
+  {
+   "id": "step:system-status-check:assemble-status",
+   "type": "step",
+   "name": "상태 조립",
+   "summary": "백엔드·DB·Agent·STT·LLM 의 상태와 AI 리포트 대기 시간 평균, 대기열 등을 조립한다(읽기 전용).",
+   "tags": [
+    "서비스"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/systemstatus/SystemStatusService.java"
+  },
+  {
+   "id": "step:system-status-check:read-experienced-stats",
+   "type": "step",
+   "name": "경력 면접 집계 읽기",
+   "summary": "면접 방을 시작한 때와 AI 리포트 작업의 대기·걸린 시간 집계를 준다.",
+   "tags": [
+    "집계"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedStatusService.java"
+  },
+  {
+   "id": "step:system-status-check:read-ai-models",
+   "type": "step",
+   "name": "AI 모델 목록·상태 읽기",
+   "summary": "Agent 의 /health 가 주는 models 를 그대로 옮겨 AI 모델 목록과 상태를 보여 준다.",
+   "tags": [
+    "AI 모델"
+   ],
+   "complexity": "simple",
+   "filePath": "backend/src/main/java/com/interview/systemstatus/AiModelService.java"
+  }
+ ],
+ "edges": [
+  {
+   "source": "domain:login-and-permission",
+   "target": "flow:dev-login",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:dev-login",
+   "target": "step:dev-login:select-account",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:dev-login",
+   "target": "step:dev-login:receive-login",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:dev-login",
+   "target": "step:dev-login:confirm-identity",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:dev-login",
+   "target": "step:dev-login:sync-and-check-grant",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:dev-login",
+   "target": "step:dev-login:issue-tokens",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:dev-login",
+   "target": "step:dev-login:route-by-role",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:login-and-permission",
+   "target": "flow:request-auth-and-token-refresh",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:request-auth-and-token-refresh",
+   "target": "step:request-auth-and-token-refresh:send-with-token",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:request-auth-and-token-refresh",
+   "target": "step:request-auth-and-token-refresh:verify-bearer-token",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:request-auth-and-token-refresh",
+   "target": "step:request-auth-and-token-refresh:respond-unauthorized",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:request-auth-and-token-refresh",
+   "target": "step:request-auth-and-token-refresh:receive-refresh",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:request-auth-and-token-refresh",
+   "target": "step:request-auth-and-token-refresh:reissue-tokens",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:request-auth-and-token-refresh",
+   "target": "step:request-auth-and-token-refresh:redirect-to-login",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:login-and-permission",
+   "target": "flow:interviewer-grant-sync",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:interviewer-grant-sync",
+   "target": "step:interviewer-grant-sync:request-user-list",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:interviewer-grant-sync",
+   "target": "step:interviewer-grant-sync:start-sync",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:interviewer-grant-sync",
+   "target": "step:interviewer-grant-sync:read-new-grad-basis",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:interviewer-grant-sync",
+   "target": "step:interviewer-grant-sync:read-experienced-basis",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:interviewer-grant-sync",
+   "target": "step:interviewer-grant-sync:sync-permission-rows",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:interviewer-grant-sync",
+   "target": "step:interviewer-grant-sync:show-grant-period",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:login-and-permission",
+   "target": "flow:admin-role-management",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:admin-role-management",
+   "target": "step:admin-role-management:pick-person-or-department",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:admin-role-management",
+   "target": "step:admin-role-management:receive-admin-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:admin-role-management",
+   "target": "step:admin-role-management:apply-admin-change",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:admin-role-management",
+   "target": "step:admin-role-management:lookup-person",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:admin-role-management",
+   "target": "step:admin-role-management:grant-personal-admin",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:admin-role-management",
+   "target": "step:admin-role-management:grant-department-admin",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "flow:new-grad-season-create",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-season-create",
+   "target": "step:new-grad-season-create:enter-season-form",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:new-grad-season-create",
+   "target": "step:new-grad-season-create:receive-season-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:new-grad-season-create",
+   "target": "step:new-grad-season-create:create-season",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:new-grad-season-create",
+   "target": "step:new-grad-season-create:check-applicant-type",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:new-grad-season-create",
+   "target": "step:new-grad-season-create:save-season",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "flow:new-grad-season-auto-close",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-season-auto-close",
+   "target": "step:new-grad-season-auto-close:run-daily-job",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:new-grad-season-auto-close",
+   "target": "step:new-grad-season-auto-close:switch-season-state",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:new-grad-season-auto-close",
+   "target": "step:new-grad-season-auto-close:delete-old-closed-season",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "flow:new-grad-applicant-file-upload",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-applicant-file-upload",
+   "target": "step:new-grad-applicant-file-upload:pick-excel-files",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:new-grad-applicant-file-upload",
+   "target": "step:new-grad-applicant-file-upload:receive-upload",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:new-grad-applicant-file-upload",
+   "target": "step:new-grad-applicant-file-upload:handle-applicant-upload",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:new-grad-applicant-file-upload",
+   "target": "step:new-grad-applicant-file-upload:read-excel-rows",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:new-grad-applicant-file-upload",
+   "target": "step:new-grad-applicant-file-upload:map-and-validate-rows",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:new-grad-applicant-file-upload",
+   "target": "step:new-grad-applicant-file-upload:store-applicant-rows",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "flow:new-grad-schedule-file-upload",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:place-schedule-files",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:receive-schedule-upload",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:handle-schedule-upload",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:read-schedule-rows",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:store-schedule",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:group-into-teams",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:new-grad-schedule-file-upload",
+   "target": "step:new-grad-schedule-file-upload:review-schedule",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "flow:new-grad-group-edit",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-group-edit",
+   "target": "step:new-grad-group-edit:edit-group-members",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:new-grad-group-edit",
+   "target": "step:new-grad-group-edit:receive-group-save",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:new-grad-group-edit",
+   "target": "step:new-grad-group-edit:save-group",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:new-grad-group-edit",
+   "target": "step:new-grad-group-edit:apply-group-diff",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:new-grad-group-edit",
+   "target": "step:new-grad-group-edit:touch-group-modified",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "flow:exp-applicant-sync",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:click-sync",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:receive-sync-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:coordinate-sync",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:begin-import-record",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:fetch-from-recruit-system",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:import-applicants",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:exp-applicant-sync",
+   "target": "step:exp-applicant-sync:save-interview-schedules",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "flow:exp-auto-sync",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-auto-sync",
+   "target": "step:exp-auto-sync:run-at-scheduled-time",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:exp-auto-sync",
+   "target": "step:exp-auto-sync:call-sync-service",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:exp-auto-sync",
+   "target": "step:exp-auto-sync:record-system-import",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "flow:exp-attachment-re-extract",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-attachment-re-extract",
+   "target": "step:exp-attachment-re-extract:check-extract-state",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:exp-attachment-re-extract",
+   "target": "step:exp-attachment-re-extract:receive-re-extract",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:exp-attachment-re-extract",
+   "target": "step:exp-attachment-re-extract:accept-re-extract",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:exp-attachment-re-extract",
+   "target": "step:exp-attachment-re-extract:run-extract-on-worker",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:exp-attachment-re-extract",
+   "target": "step:exp-attachment-re-extract:extract-text",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:exp-attachment-re-extract",
+   "target": "step:exp-attachment-re-extract:record-extract-result",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "flow:exp-schedule-view",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-schedule-view",
+   "target": "step:exp-schedule-view:open-schedule-tab",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:exp-schedule-view",
+   "target": "step:exp-schedule-view:receive-schedule-query",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:exp-schedule-view",
+   "target": "step:exp-schedule-view:build-schedule-list",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:exp-schedule-view",
+   "target": "step:exp-schedule-view:query-schedule-rows",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:exp-schedule-view",
+   "target": "step:exp-schedule-view:shape-schedule-item",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:ai-briefing-generation",
+   "target": "flow:new-grad-fill-missing-briefs",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:click-fill-missing",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:receive-fill-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:queue-by-interview-date",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:mark-generating",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:run-on-ai-thread-pool",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:build-blind-profile",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:call-agent",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:new-grad-fill-missing-briefs",
+   "target": "step:new-grad-fill-missing-briefs:restyle-per-persona",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:ai-briefing-generation",
+   "target": "flow:night-auto-generation",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:night-auto-generation",
+   "target": "step:night-auto-generation:run-night-batch",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:night-auto-generation",
+   "target": "step:night-auto-generation:collect-targets",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:night-auto-generation",
+   "target": "step:night-auto-generation:accept-generation",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:night-auto-generation",
+   "target": "step:night-auto-generation:run-generation",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:night-auto-generation",
+   "target": "step:night-auto-generation:show-night-batch-state",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:ai-briefing-generation",
+   "target": "flow:new-grad-regenerate-check",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-regenerate-check",
+   "target": "step:new-grad-regenerate-check:choose-now-or-later",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:new-grad-regenerate-check",
+   "target": "step:new-grad-regenerate-check:receive-regenerate-check",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:new-grad-regenerate-check",
+   "target": "step:new-grad-regenerate-check:accept-regenerate",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:new-grad-regenerate-check",
+   "target": "step:new-grad-regenerate-check:save-regen-plan",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:new-grad-regenerate-check",
+   "target": "step:new-grad-regenerate-check:run-plan-in-turn",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:new-grad-regenerate-check",
+   "target": "step:new-grad-regenerate-check:generate-again",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:ai-briefing-generation",
+   "target": "flow:exp-auto-generation",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:apply-auto-rule",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:mark-generating",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:run-on-thread-pool",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:build-blind-profile",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:find-job-description",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:call-agent",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:exp-auto-generation",
+   "target": "step:exp-auto-generation:save-pre-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:ai-briefing-generation",
+   "target": "flow:agent-briefing-graph",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:receive-briefing-call",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:invoke-compiled-graph",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:filter-blind-input",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:summarize",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:kind-summary-and-check-points",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:jd-and-resume-questions",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:questions-from-check-points",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:agent-briefing-graph",
+   "target": "step:agent-briefing-graph:check-banned-and-redo",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:interview-conduct",
+   "target": "flow:exp-interview-prep",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:see-my-interviews",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:resolve-interview-key",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:receive-my-interview-query",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:check-interviewer-and-load",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:build-brief",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:read-prep-page",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:exp-interview-prep",
+   "target": "step:exp-interview-prep:switch-question-style",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:interview-conduct",
+   "target": "flow:new-grad-group-interview",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:see-my-groups",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:load-group-and-applicant",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:receive-group-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:serve-my-group",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:open-question-window",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:report-presence",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:judge-online",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:new-grad-group-interview",
+   "target": "step:new-grad-group-interview:mark-asked",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:interview-conduct",
+   "target": "flow:exp-room-open-and-connect",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:enter-room-page",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:receive-room-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:check-room-access",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:open-room-and-issue-ticket",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:restore-room-data",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:authenticate-socket",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:verify-ticket",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:exp-room-open-and-connect",
+   "target": "step:exp-room-open-and-connect:ready-connection",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:interview-conduct",
+   "target": "flow:live-transcription",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:capture-microphone",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:run-room-pipeline",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:chunk-by-speech",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:transcribe",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:refine-utterance",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:judge-speaker",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:match-question",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:live-transcription",
+   "target": "step:live-transcription:save-utterance",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:interview-conduct",
+   "target": "flow:live-follow-up-recommendation",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:schedule-follow-up",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:generate-candidates",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:send-to-backend",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:receive-callback",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:save-recommendation",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:adopt-in-tree",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:live-follow-up-recommendation",
+   "target": "step:live-follow-up-recommendation:record-adoption",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "flow:exp-post-interview-report",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:end-interview",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:end-room",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:queue-and-poll-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:call-agent-finalize-and-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:receive-report-call",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:build-detailed-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:save-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:exp-post-interview-report",
+   "target": "step:exp-post-interview-report:review-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "flow:refined-transcript-and-report-redo",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:receive-finalize",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:finalize-room-session",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:re-transcribe-whole-audio",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:upload-refined-transcript",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:receive-refined-callback",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:save-refined-transcript",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:refined-transcript-and-report-redo",
+   "target": "step:refined-transcript-and-report-redo:redo-report-with-refined",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "flow:report-mail-delivery",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:report-mail-delivery",
+   "target": "step:report-mail-delivery:request-mail-after-report",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:report-mail-delivery",
+   "target": "step:report-mail-delivery:queue-and-send",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:report-mail-delivery",
+   "target": "step:report-mail-delivery:send-mail",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:report-mail-delivery",
+   "target": "step:report-mail-delivery:record-delivery-state",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:report-mail-delivery",
+   "target": "step:report-mail-delivery:admin-check-delivery",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "flow:agent-kind-ai-settings",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:pick-agent-kind",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.1
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:fill-kind-dialog",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.3
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:receive-agent-request",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:create-agent-with-settings",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:edit-question-prep",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:edit-follow-up-guideline",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.9
+  },
+  {
+   "source": "flow:agent-kind-ai-settings",
+   "target": "step:agent-kind-ai-settings:edit-report-criteria",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "flow:system-status-check",
+   "type": "contains_flow",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "flow:system-status-check",
+   "target": "step:system-status-check:open-status-tab",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.2
+  },
+  {
+   "source": "flow:system-status-check",
+   "target": "step:system-status-check:receive-status-query",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.4
+  },
+  {
+   "source": "flow:system-status-check",
+   "target": "step:system-status-check:assemble-status",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "flow:system-status-check",
+   "target": "step:system-status-check:read-experienced-stats",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "flow:system-status-check",
+   "target": "step:system-status-check:read-ai-models",
+   "type": "flow_step",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "domain:ai-briefing-generation",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "올린 신입 지원자 정보로 AI 사전 리포트와 질문을 만든다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "domain:ai-briefing-generation",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "경력 지원자의 첨부파일 처리가 모두 끝나면 사전 리포트와 기본 질문을 자동으로 만든다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "domain:login-and-permission",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "신입 평가위원조에 든 면접위원과 그 조의 면접일이 면접위원 권한의 근거가 된다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "domain:login-and-permission",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "경력 면접 일정의 면접위원과 면접 날짜가 면접위원 권한의 근거가 된다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:ai-briefing-generation",
+   "target": "domain:interview-conduct",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "만들어진 사전 리포트와 질문·예상 꼬리 질문을 면접위원 준비 화면, 조 화면, 면접 방이 읽는다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:new-grad-recruitment",
+   "target": "domain:interview-conduct",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "평가위원조 편성이 면접위원의 내 조 목록과 조 면접의 기준이 된다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:experienced-recruitment",
+   "target": "domain:interview-conduct",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "경력 면접 일정과 면접위원이 내 면접 목록과 면접 방 접근의 기준이 된다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:login-and-permission",
+   "target": "domain:interview-conduct",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "로그인한 사람의 사번으로 자기 조·자기 면접만 걸러 주고 면접 방은 그 면접의 면접위원만 쓸 수 있다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:interview-conduct",
+   "target": "domain:post-interview-report-and-agent-ops",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "면접 방을 끝내면 받아 적은 말을 근거로 면접 후 AI 리포트 작업이 시작된다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "domain:ai-briefing-generation",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "에이전트 관리의 질문 유형·금지 질문·생성 설정과 페르소나가 질문 만들기에 쓰인다.",
+   "weight": 0.6
+  },
+  {
+   "source": "domain:post-interview-report-and-agent-ops",
+   "target": "domain:interview-conduct",
+   "type": "cross_domain",
+   "direction": "forward",
+   "description": "에이전트 관리의 꼬리 질문 추천 지침이 면접 중 실시간 꼬리 질문 생성에 쓰인다.",
+   "weight": 0.6
+  }
+ ],
+ "layers": [],
+ "tour": []
+}
