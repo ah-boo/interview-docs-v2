@@ -2,16 +2,16 @@
 
 > 다루는 것: 이 프로젝트를 처음 받은 사람이 알아야 할 것을 한 장으로 모았다. 무엇을 만드는지, 지금 어디까지 됐는지, 첫날 할 일, 자리마다 먼저 할 일, 매일·매주의 흐름, 꼭 지킬 것, 막혔을 때 볼 곳.
 >
-> **2026-11-30에 0 · 2 · 3 · 8 · 9장을 다시 썼다.** 2026-11-27에 받은 새 목업(v2)을 기준으로 화면과 서버를 다시 만들었고, 11/25 회의의 결정(평가 기능 제외, 지원자 · 면접위원이라는 말, 신입은 조 단위, 여러 페르소나, 메일)이 들어가 있다. 지금 상태는 [README.md](README.md)의 "지금 상태"와 [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) 맨 앞에 있다. 11/30 인수인계 문서(19번)는 2026-12-15 에 지웠다(git 기록에 있다).
+> **2026-11-30에 0 · 2 · 3 · 8 · 9장을 다시 썼다.** 2026-11-27에 받은 새 목업(v2)을 기준으로 화면과 서버를 다시 만들었고, 11/25 회의의 결정(평가 기능 제외, 지원자 · 면접위원이라는 말, 신입은 조 단위, 여러 페르소나, 메일)이 들어가 있다. 지금 상태는 [README.md](README.md)의 "지금 상태"와 [18-db-screen-port-plan-2026-12-14.md](18-db-screen-port-plan-2026-12-14.md) 맨 앞에 있다. 11/30 인수인계 문서(19번)는 2026-12-15 에 지웠다(git 기록에 있다).
 >
 > 4 ~ 7장(자리, 매일 · 매주의 흐름, 꼭 지킬 것)은 2026-11-19에 쓴 것이다(5 · 6장의 브랜치 규칙만 2026-12-18 실제에 맞춰 고침: `dev` 브랜치와 주간 태그는 쓰지 않는다). 4장의 "이번 주 · 다음 주" 표는 그때의 것이라 [10-roadmap.md](10-roadmap.md)를 본다. 여기는 요약이고 규칙의 원본은 각 문서에 있다. 이 문서와 원본이 다르면 원본이 맞다.
 
 ## 0. 처음 모여서 같이 볼 순서
 
-1. [README.md](README.md)의 "지금 상태"와 [28-db-screen-port-plan-2026-12-14.md](28-db-screen-port-plan-2026-12-14.md) 맨 앞의 진행 상태를 같이 읽는다.
+1. [README.md](README.md)의 "지금 상태"와 [18-db-screen-port-plan-2026-12-14.md](18-db-screen-port-plan-2026-12-14.md) 맨 앞의 진행 상태를 같이 읽는다.
 2. 목업을 연다(3장 4번). 관리자로 신입(지원자 · 질문, 면접 일정)과 경력을 보고, 면접위원으로 신입 조 면접과 경력 면접 한 건을 면접 전 → 중 → 후로 따라가 본다.
 3. 이 문서의 1장과 2장을 읽는다: 무엇을 만들고, 어디까지 됐고, 무엇이 안 됐는가.
-4. [minutes/16-minutes-2026-11-25.md](minutes/16-minutes-2026-11-25.md)와 [minutes/26-minutes-2026-12-02.md](minutes/26-minutes-2026-12-02.md), [minutes/30-minutes-2026-12-10.md](minutes/30-minutes-2026-12-10.md), [minutes/31-minutes-2026-12-16.md](minutes/31-minutes-2026-12-16.md)를 읽는다. 지금 방향의 근거다(31번이 지금 기준이다).
+4. [minutes/03-minutes-2026-11-25.md](minutes/03-minutes-2026-11-25.md)와 [minutes/05-minutes-2026-12-02.md](minutes/05-minutes-2026-12-02.md), [minutes/06-minutes-2026-12-10.md](minutes/06-minutes-2026-12-10.md), [minutes/07-minutes-2026-12-16.md](minutes/07-minutes-2026-12-16.md)를 읽는다. 지금 방향의 근거다(31번이 지금 기준이다).
 5. [10-roadmap.md](10-roadmap.md)의 2장(1단계 범위)과 3장(주별 일정, 받아야 하는 자료)을 본다.
 6. 자리(A·B·C)를 정한다(4장).
 7. 각자 3장대로 로컬에서 띄운다.
@@ -19,7 +19,7 @@
 ## 1. 한눈에
 
 - **만드는 것**: DSInterview. 면접관이 면접 **전**에 지원자를 파악하고, 면접 **중**에 질문과 꼬리질문을 보며 진행하고, 면접 **후**에 평가와 보고서를 정리하도록 돕는 웹 서비스다. 합격 여부는 사람이 정하고 AI의 결과는 모두 참고용이다. → [01-scope.md](01-scope.md)
-- **방향(11/18 회의)**: 경력 채용(화상 면접)을 먼저 만든다. 신입(대면 면접)은 녹음과 실시간 꼬리질문을 쓰지 않고, 미리 만든 질문과 예상 꼬리질문만 준다. 면접 종류는 신입도 경력도 두 가지다(신입은 직무 면접 · 인성 면접, 경력은 기술면접 · HR면접. 2026-12-17 이름 바꿈). → [minutes/14-minutes-2026-11-18.md](minutes/14-minutes-2026-11-18.md)
+- **방향(11/18 회의)**: 경력 채용(화상 면접)을 먼저 만든다. 신입(대면 면접)은 녹음과 실시간 꼬리질문을 쓰지 않고, 미리 만든 질문과 예상 꼬리질문만 준다. 면접 종류는 신입도 경력도 두 가지다(신입은 직무 면접 · 인성 면접, 경력은 기술면접 · HR면접. 2026-12-17 이름 바꿈). → [minutes/02-minutes-2026-11-18.md](minutes/02-minutes-2026-11-18.md)
 - **레포 세 개**
 
   | 레포 | 맡는 것 | 스택 |
@@ -50,7 +50,7 @@
 | 확인 | frontend `npm run check`, backend 테스트 248건, agent 테스트 209건(2026-12-18). 세 서비스를 함께 띄운 확인 일부 | Oracle, Redis, 리눅스 서버에서 돌려 본 적이 없다. 함께 띄워서도 면접 방과 "차례로 도는 것"은 보지 못했다([08-import-checklist.md](08-import-checklist.md)의 "2026-11-29 반입 전 확인 기록") |
 
 - 정하지 못한 것은 [05-open-questions.md](05-open-questions.md), 남은 일은 [09-backlog.md](09-backlog.md).
-- 현업의 답을 기다리는 것은 [05-open-questions.md](05-open-questions.md)(다음 회의에 가져갈 것은 59 ~ 63번, 66 ~ 69번. Hub 담당에게는 64 · 65번), 현업에 어렵다고 말할 것은 [15-feasibility.md](15-feasibility.md).
+- 현업의 답을 기다리는 것은 [05-open-questions.md](05-open-questions.md)(다음 회의에 가져갈 것은 59 ~ 63번, 66 ~ 69번. Hub 담당에게는 64 · 65번), 현업에 어렵다고 말할 것은 [12-feasibility.md](12-feasibility.md).
 - 사내에는 2026-12-15 부터 전체를 한 번에 옮기고, 사내 DB 는 지운 뒤 통째로 다시 만든다(backend `docs/database.md`).
 - DB 의 표 · 칸 이름은 명명 규칙을 따른다(2026-12-17. backend `docs/db-naming-rule.md`): 대문자 + 약어 + 종류 끝말(`ITV_NEW_APLCNT_MST`, `REG_DT`). 이름은 지어내지 않고 약어 사전(backend `db/naming/abbreviations.tsv`)에서 찾고, 유니크(UK)는 쓰지 않는다. Java 필드 이름과 API 응답은 풀어 쓴 영어 그대로다.
 - 사람 이름 · 메일 · 전화번호 · 주민번호 · 계좌번호 · 생일 칸을 만들 때는 `_ENC`(암호문) · `_HASH`(해시) 칸을 함께 만든다(2026-12-17. 빠지면 backend 빌드가 실패한다). 지금은 비워 두고 평문 칸으로 개발한다. 암호화는 사내에서 붙인다.
@@ -94,10 +94,10 @@
 | --- | --- | --- | --- |
 | A | 11/18 반영분을 사내 레포에 올리기. Oracle에 스키마 올리기(새 표와 열 포함), Redis 연결 | Oracle·Redis로 전체 흐름 확인. 임시 로그인. 면접 대상자 엑셀 샘플을 받으면 올려 보기. 보안 7 · 9 · 13번: 사내 개발 서버의 키를 환경변수로, 임시 로그인을 열면 접속할 수 있는 곳 제한, HTTPS와 WebSocket 설정 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | backend `docs/database.md`, [08-import-checklist.md](08-import-checklist.md) 3장 |
 | B | 사내 LLM·Whisper에 접속되는지 확인. Agent 문서를 11/18 반영 상태로 맞추기. agent 테스트 돌리기 | 사내 LLM으로 사전 리포트 만들기. Agent에 면접자 유형 반영, 면접 중 꼬리질문에 페르소나 반영(예상 꼬리질문과 면접 전 질문의 페르소나는 2026-11-30에 만들었다. 사내 모델로 확인한다). 보안 7 · 8 · 10번: Agent에 개발용 기본 키 검사, API 문서 화면 끄기, 사내 AI에 자료를 보내도 되는지 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | agent `docs/providers.md`, `docs/prompts.md`, `docs/open-questions.md`, API 명세 4.1 |
-| C | 4주 차 목업 확인. 1단계 범위 자료와 [15-feasibility.md](15-feasibility.md) 다듬기. 현업에 받을 자료 다시 요청 | 11/25 회의 시연과 1단계 범위 합의. 회의 의견을 [09-backlog.md](09-backlog.md)에 적기 | frontend `docs/setup.md`, [05-open-questions.md](05-open-questions.md) |
+| C | 4주 차 목업 확인. 1단계 범위 자료와 [12-feasibility.md](12-feasibility.md) 다듬기. 현업에 받을 자료 다시 요청 | 11/25 회의 시연과 1단계 범위 합의. 회의 의견을 [09-backlog.md](09-backlog.md)에 적기 | frontend `docs/setup.md`, [05-open-questions.md](05-open-questions.md) |
 
 - 리뷰는 영역이 다른 사람이 본다. → [10-roadmap.md](10-roadmap.md) 4장
-- 받을 자료가 와야 시작할 수 있는 일이 많다(신입 엑셀·매칭 파일, 경력 DB 테이블, 평가 양식, 질문 가이드, 용어집). 무엇을 누구에게 받는지와 오지 않았을 때의 대안은 [10-roadmap.md](10-roadmap.md) 3장의 "받아야 하는 자료"와 [15-feasibility.md](15-feasibility.md) 2장에 있다. 오기 전에는 가상 데이터로 만든다.
+- 받을 자료가 와야 시작할 수 있는 일이 많다(신입 엑셀·매칭 파일, 경력 DB 테이블, 평가 양식, 질문 가이드, 용어집). 무엇을 누구에게 받는지와 오지 않았을 때의 대안은 [10-roadmap.md](10-roadmap.md) 3장의 "받아야 하는 자료"와 [12-feasibility.md](12-feasibility.md) 2장에 있다. 오기 전에는 가상 데이터로 만든다.
 
 ## 5. 매일의 흐름
 
@@ -123,7 +123,7 @@ main에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 →
 | --- | --- |
 | 월 | 지난 회의의 의견을 후보에서 골라 이번 주 할 일을 정한다. 받아야 하는 자료가 왔는지 본다 |
 | 화 | 오전에 합치기 마감. 세 서비스를 띄워 통합 확인. 여러 레포에 걸친 작업은 같은 때에 합친다(주간 태그는 붙이지 않는다). 큰 변경은 이날 합치지 않는다 |
-| 수 | 현업 회의. 목업(한 파일)으로 시연하고, 사내 연결 결과는 개발 서버에서 보여 준다. 나온 의견은 받아 적고 그 자리에서 날짜를 약속하지 않는다. 어려운 것은 그 자리에서 어렵다고 말한다([15-feasibility.md](15-feasibility.md)) |
+| 수 | 현업 회의. 목업(한 파일)으로 시연하고, 사내 연결 결과는 개발 서버에서 보여 준다. 나온 의견은 받아 적고 그 자리에서 날짜를 약속하지 않는다. 어려운 것은 그 자리에서 어렵다고 말한다([12-feasibility.md](12-feasibility.md)) |
 | 목·금 | 개발 |
 
 현업 의견과 작업 중에 나온 아이디어는 [09-backlog.md](09-backlog.md)에 후보로 넣고(적는 법은 그 문서 맨 위), 다음 월요일에 넣을지 정한다. → [10-roadmap.md](10-roadmap.md) 5·6장
@@ -189,9 +189,9 @@ main에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 →
 | --- | --- |
 | 이 값·이 경로가 맞나 | 그 레포의 `docs/contract/api-contract.md` |
 | 왜 이렇게 만들었나, 가정이 뭔가 | [05-open-questions.md](05-open-questions.md), 그 레포의 `docs/open-questions.md` |
-| 현업이 뭐라고 했나 | [minutes/31-minutes-2026-12-16.md](minutes/31-minutes-2026-12-16.md)(지금 기준), [minutes/30-minutes-2026-12-10.md](minutes/30-minutes-2026-12-10.md), [minutes/26-minutes-2026-12-02.md](minutes/26-minutes-2026-12-02.md), [minutes/16-minutes-2026-11-25.md](minutes/16-minutes-2026-11-25.md), [minutes/14-minutes-2026-11-18.md](minutes/14-minutes-2026-11-18.md), [minutes/13-minutes-2026-11-11.md](minutes/13-minutes-2026-11-11.md) |
+| 현업이 뭐라고 했나 | [minutes/07-minutes-2026-12-16.md](minutes/07-minutes-2026-12-16.md)(지금 기준), [minutes/06-minutes-2026-12-10.md](minutes/06-minutes-2026-12-10.md), [minutes/05-minutes-2026-12-02.md](minutes/05-minutes-2026-12-02.md), [minutes/03-minutes-2026-11-25.md](minutes/03-minutes-2026-11-25.md), [minutes/02-minutes-2026-11-18.md](minutes/02-minutes-2026-11-18.md), [minutes/01-minutes-2026-11-11.md](minutes/01-minutes-2026-11-11.md) |
 | 이 기능은 할 예정인가 | [09-backlog.md](09-backlog.md), [10-roadmap.md](10-roadmap.md) |
-| 현업이 요구했는데 할 수 있나 | [15-feasibility.md](15-feasibility.md) |
+| 현업이 요구했는데 할 수 있나 | [12-feasibility.md](12-feasibility.md) |
 | 화자 구분이 왜 틀리나, 어떻게 나아지나 | [04-speaker-separation.md](04-speaker-separation.md) |
 | 사내 자원(DB, LLM, Whisper, SSO)에 어떻게 붙이나 | [08-import-checklist.md](08-import-checklist.md) 3장, 각 레포 `docs/` |
 | 기존 사내 코드의 기능을 옮기려면 | [07-legacy-porting-guide.md](07-legacy-porting-guide.md) |

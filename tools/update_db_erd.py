@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""전체 ERD(32-db-erd.html)를 backend 의 지금 DB 설계로 고친다(2026-12-17. 표준 라이브러리만 쓴다).
+"""전체 ERD(20-db-erd.html)를 backend 의 지금 DB 설계로 고친다(2026-12-17. 표준 라이브러리만 쓴다).
 
   python tools/update_db_erd.py [backend 폴더]      기본은 옆 폴더 ../interview-backend-v2
 
@@ -19,7 +19,7 @@ import sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '..', 'interview-backend-v2'))
-ERD = os.path.join(HERE, '32-db-erd.html')
+ERD = os.path.join(HERE, '20-db-erd.html')
 COMMON = ['REG_ID', 'REG_DT', 'UPD_ID', 'UPD_DT', 'DEL_YN']
 ROW, HEAD = 20, 30
 

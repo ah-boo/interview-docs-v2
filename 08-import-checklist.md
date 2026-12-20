@@ -56,7 +56,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 네 레포는 GitHub 에 공개되어 있다. 아래는 지어낸 견본이 아니라 실제 회사 · 실제 회의에서 온 것이다. 공개 레포에 둘지, 들여갈 때만 넣을지는 사람이 정한다(2026-11-29 점검에서 찾았고, 지우지 않았다).
 
 - `confluence/DSInterview-architecture-v2.pptx`: 받은 PPT 를 틀로 써서 회사 로고 그림이 들어 있다.
-- 현업 회의록과 인계 내용: `minutes/13-minutes-2026-11-11.md`, `minutes/14-minutes-2026-11-18.md`, `minutes/16-minutes-2026-11-25.md`, `17-notes-2026-11-26.md`. `05-open-questions.md`, `10-roadmap.md`, `15-feasibility.md` 에도 현업 질의와 일정이 있다.
+- 현업 회의록과 인계 내용: `minutes/01-minutes-2026-11-11.md`, `minutes/02-minutes-2026-11-18.md`, `minutes/03-minutes-2026-11-25.md`, `minutes/04-notes-2026-11-26.md`. `05-open-questions.md`, `10-roadmap.md`, `12-feasibility.md` 에도 현업 질의와 일정이 있다.
 - 회사를 특정하는 이름: 견본 데이터의 실제 회사 이름(frontend `src/mocks/newgrad.js`, `src/mocks/server.js`), 사내 모델 · 사내 서비스 · 사내 메신저의 이름(세 레포의 코드와 문서 곳곳).
 - git 의 지난 커밋에는 지금 지워도 남는다.
 
@@ -97,7 +97,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 인터넷이 아예 없는 것은 아니다(2026-11-30 사용자 확인). 패키지는 사내 미러를 거쳐 받는 것으로 알고 있지만 확실하지 않다(같은 날 사용자). 사내에서 가장 먼저 확인한다: 미러의 주소, 외부 저장소(npm · Maven · pip)에 바로 닿는지. 아래는 사내 미러에서 받는 것을 기준으로 적었다.
 
-**미러와 견줄 목록**: [22-packages-2026-11-30.csv](22-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 431건이다(frontend npm 230, backend Maven 138 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
+**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 431건이다(frontend npm 230, backend Maven 138 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
 
 - [ ] **frontend**: `package-lock.json` 포함. 사내 npm 미러에 모든 패키지·버전이 있는지 목록으로 확인(`npm ls --all`). 글꼴(Pretendard)은 npm 패키지로 번들돼 있어 CDN이 필요 없다
 - [ ] **backend**: Gradle wrapper(`gradlew`, `gradle/wrapper/`) 포함. 사내에서 Gradle 7.5.1 배포본을 받을 주소로 `gradle-wrapper.properties`의 `distributionUrl`을 바꿔야 할 수 있다. 의존성 목록(`./gradlew dependencies`)을 사내 Maven 미러와 대조
@@ -202,6 +202,6 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 - 화자 구분이 얼마나 맞아야 쓸 수 있는가(05의 1장 26번). 11/18 회의에서 답이 나오지 않았다
 - 블라인드·금지 질문 기준
 - 평가 항목과 채용 시스템 입력 화면 캡처. 11/18: 평가 의견란의 초안은 DS 전사 공통 양식의 항목에 맞추기로 했다. 양식은 아직 받지 못했다(05의 1장 9 · 33번). 11/25 회의에서 평가 기능을 빼기로 해 지금은 받을 필요가 없다
-- Knox Teams 음성·자막 API 가능 여부. 12/2 회의에서 쓸 수 없다고 나왔다([minutes/26-minutes-2026-12-02.md](minutes/26-minutes-2026-12-02.md))
+- Knox Teams 음성·자막 API 가능 여부. 12/2 회의에서 쓸 수 없다고 나왔다([minutes/05-minutes-2026-12-02.md](minutes/05-minutes-2026-12-02.md))
 - 직무 면접과 인성 면접의 진행 방식(동시 / 차수). 11/18 회의에서도 답이 없었다(05의 1장 1번)
 - 면접 방의 마이크 구성(한 대 / 지원자용·면접관용 분리). 11/18: 신입은 실시간 녹음을 하지 않기로 해 지금은 정할 필요가 없다(05의 1장 8번)
