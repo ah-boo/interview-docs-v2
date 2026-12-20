@@ -95,14 +95,14 @@ DsInterview/
 | 레포 | 먼저 볼 것 | 그 밖 |
 | --- | --- | --- |
 | frontend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `realtime-room.md`, `ui-guide.md`, `setup.md`, `auth.md`, `open-questions.md`, `licenses.md` |
-| backend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `database.md`, `db-spec-oracle.md`, `erd.md`, `db-v2/20261204/`, `experienced-view.md`, `auth.md`, `mail.md`, `open-questions.md`, `licenses.md` |
+| backend | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `database.md`, `db-naming-rule.md`, `db-spec-oracle.md`, `erd.md`, `db-v2/20261204/`, `experienced-view.md`, `auth.md`, `mail.md`, `open-questions.md`, `licenses.md` |
 | agent | `README.md`, `AGENTS.md` | `docs/architecture.md`, `setup.md`, `providers.md`, `audio-pipeline.md`, `speaker-separation.md`, `concurrency.md`, `blind-rules.md`, `prompts.md`, `open-questions.md`, `licenses.md` |
 
 세 레포 모두 `docs/contract/api-contract.md`(API 명세 복사본)와 `.opencode/skills/`(OpenCode용 작업 절차)가 있다.
 
 ## 지금 상태
 
-- 반입은 1주 차에 끝났다. 그 뒤에 바뀐 것은 주차별로 사내 레포에 올린다.
+- 반입은 1주 차에 끝났다. 그 뒤에 바뀐 것은 주차별로 사내 레포에 올렸고, 2026-12-15 부터는 전체를 한 번에 옮긴다(위 "사내 반영").
 - 11/18 · 11/25 · 12/2 현업 회의의 결정은 API 명세와 세 레포에 반영했다. 지금 기준 회의록은 31번이다(12/16. 12/10 · 12/16 회의의 결정은 아직 다 반영하지 않았다). 1단계 개발은 2027-01-15에 끝내는 것이 목표다(10).
 - **fake AI**(가짜 LLM·STT)로 전체 흐름이 돈다. 실제 사내 LLM·Whisper·Oracle·Redis Sentinel·AD SSO는 사내에서 설정을 바꿔 붙인다(08). 첨부 글자 추출 · 사내 사람 정보는 견본 구현이다(prod 에서는 견본이면 서버가 뜨지 않는다). 경력 지원자 가져오기는 채용 시스템의 뷰를 읽는 구현은 만들었다(2026-12-09. backend `docs/experienced-view.md`). 뷰 · 칸 이름과 파일 API 의 모양은 지어낸 것이고, 기본 설정은 견본(`fake`)이다.
 - 2026-12-09 · 12-10 에 목업(2026-12-09)과의 차이를 줄였다: 관리자의 화면 전환 버튼, 사전 리포트만 다시 만들기, 고른 질문 · 예상 꼬리 질문만 다시 만들기, 면접위원의 질문별 페르소나, 경력 면접 후 화면의 메일 칸 삭제와 글로벌인재포털 바로가기. 남은 것은 27번 맨 앞의 "진행 상태"에 있다. 사내 이식(P001 ~ P011)은 마쳤다.

@@ -90,11 +90,11 @@
 
 자리마다 먼저 할 일이다. 주별 전체는 [10-roadmap.md](10-roadmap.md) 3장에 있다.
 
-| 자리 | 이번 주(3주 차, ~11/20) | 다음 주(4주 차, 11/23~27) | 먼저 읽을 것 |
+| 자리 | 3주 차(~11/20. 그때 적은 것) | 4주 차(11/23~27. 그때 적은 것) | 먼저 읽을 것 |
 | --- | --- | --- | --- |
 | A | 11/18 반영분을 사내 레포에 올리기. Oracle에 스키마 올리기(새 표와 열 포함), Redis 연결 | Oracle·Redis로 전체 흐름 확인. 임시 로그인. 면접 대상자 엑셀 샘플을 받으면 올려 보기. 보안 7 · 9 · 13번: 사내 개발 서버의 키를 환경변수로, 임시 로그인을 열면 접속할 수 있는 곳 제한, HTTPS와 WebSocket 설정 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | backend `docs/database.md`, [08-import-checklist.md](08-import-checklist.md) 3장 |
 | B | 사내 LLM·Whisper에 접속되는지 확인. Agent 문서를 11/18 반영 상태로 맞추기. agent 테스트 돌리기 | 사내 LLM으로 사전 리포트 만들기. Agent에 면접자 유형 반영, 면접 중 꼬리질문에 페르소나 반영(예상 꼬리질문과 면접 전 질문의 페르소나는 2026-11-30에 만들었다. 사내 모델로 확인한다). 보안 7 · 8 · 10번: Agent에 개발용 기본 키 검사, API 문서 화면 끄기, 사내 AI에 자료를 보내도 되는지 확인([10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일") | agent `docs/providers.md`, `docs/prompts.md`, `docs/open-questions.md`, API 명세 4.1 |
-| C | 4주 차 목업 확인. 1단계 범위 자료와 [15-feasibility.md](15-feasibility.md) 다듬기. 현업에 받을 자료 다시 요청 | 11/25 회의 시연과 1단계 범위 합의. 회의 의견을 [09-backlog.md](09-backlog.md)에 적기 | frontend `docs/setup.md`의 "주차별 목업", [05-open-questions.md](05-open-questions.md) |
+| C | 4주 차 목업 확인. 1단계 범위 자료와 [15-feasibility.md](15-feasibility.md) 다듬기. 현업에 받을 자료 다시 요청 | 11/25 회의 시연과 1단계 범위 합의. 회의 의견을 [09-backlog.md](09-backlog.md)에 적기 | frontend `docs/setup.md`, [05-open-questions.md](05-open-questions.md) |
 
 - 리뷰는 영역이 다른 사람이 본다. → [10-roadmap.md](10-roadmap.md) 4장
 - 받을 자료가 와야 시작할 수 있는 일이 많다(신입 엑셀·매칭 파일, 경력 DB 테이블, 평가 양식, 질문 가이드, 용어집). 무엇을 누구에게 받는지와 오지 않았을 때의 대안은 [10-roadmap.md](10-roadmap.md) 3장의 "받아야 하는 자료"와 [15-feasibility.md](15-feasibility.md) 2장에 있다. 오기 전에는 가상 데이터로 만든다.

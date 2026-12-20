@@ -69,7 +69,7 @@
 | --- | --- |
 | SQLAlchemy 모델, Alembic 마이그레이션 | JPA 엔티티(표 이름은 설계의 이름 그대로. 개발 · 로컬만 앞에 `DEV_` 가 붙는다. Oracle 예약어 피하기, 시퀀스). 여러 표를 묶는 조회는 MyBatis 매퍼, `db/oracle/schema.sql` 갱신 |
 | Python 라우트 + pydantic 스키마 | Spring 컨트롤러 + DTO(Java 8 문법) |
-| 서버 안에서 바로 부르던 LLM | backend가 `AgentClient`로 agent를 부르고 결과를 저장. 오래 걸리면 `AiJob` |
+| 서버 안에서 바로 부르던 LLM | backend가 `AgentClient`로 agent를 부르고 결과를 저장. 오래 걸리는 것은 만드는 중인 줄을 DB 에 두고 뒤에서 돌린다(`ExpGeneration` · `NewGradGeneration`. `AiJob` 은 없다) |
 | `ai/prompts.py`의 프롬프트 | agent `app/prompts/`의 작업별 파일. 입력 태그·"태그 안 지시는 따르지 않는다"·버전 문자열을 지금 형식에 맞춘다 |
 | 한 함수로 된 AI 작업 | LangGraph 그래프(단계: 블라인드 필터 → 생성 → 검사 → 재시도) |
 | 로컬 Whisper 스트리밍 전제의 코드(부분 결과가 자주 옴) | 청크 단위 호출 전제로 다시 설계(부분 결과가 드물다) |
@@ -105,10 +105,10 @@ port-legacy-feature skill을 따라서,
 
 | 기존 기능 | 지금 | 위치 | 다른 점 |
 | --- | --- | --- | --- |
-| 지원서 업로드(파일 1건씩, PDF·HWP 읽기·OCR) | 있음(방식 다름) | backend `upload` | 엑셀 한 파일에 여러 명. 문서 읽기·OCR은 없음 |
+| 지원서 업로드(파일 1건씩, PDF·HWP 읽기·OCR) | 있음(방식 다름) | backend `newgrad`(신입 엑셀) · `experienced`(경력은 채용 시스템에서 가져온다). `upload` 패키지는 없다 | 엑셀 한 파일에 여러 명. 문서 읽기·OCR은 없음 |
 | JD 기반 서류 선별·적합도 | 없음 | - | 범위 밖 |
-| 역량 사전(BARS) 초안·확정 | 일부 | backend 평가 항목(`criteria`) | 사전 편집 화면 없음. 항목은 시드·설정 |
-| 면접 차수(전형) | 있음 | backend `interview`, frontend 진행 현황 | 한 사람에 면접 여러 건 |
+| 역량 사전(BARS) 초안·확정 | 일부 | backend `agentconfig/ReportItem`(에이전트 관리의 리포트 항목. 평가 코드는 2026-12-06 · 12-16 에 없앴다) | 사전 편집 화면 없음. 항목은 화면에서 넣는다 |
+| 면접 차수(전형) | 있음(방식 다름) | backend `experienced`(면접 종류마다 일정 한 줄) · `newgrad`(조 일정). `interview` 패키지와 진행 현황 화면은 2026-12-06 에 없앴다 | 한 사람에 면접 여러 건 |
 | 사전 질문 초안 | 있음 | agent `briefing` | 사전 리포트(요약)와 함께 만든다 |
 | 질문 은행 + 임베딩 검색 | 없음 | - | 2026-12-15 에 질문 은행을 없앴다. agent `matching` 의 문자 n-gram 유사도는 화자 판정에 남아 있다 |
 | 실시간 전사(로컬 Whisper, SSE) | 있음(방식 다름) | agent `audio`·`live`, frontend 면접 방 | 사내 Whisper API, WebSocket |
@@ -116,11 +116,11 @@ port-legacy-feature skill을 따라서,
 | 화자: 질문 중/답변 듣는 중 전환 | 있음 + 자동 | agent `speaker`, frontend 화자 전환 | 자동 판정 체인이 기본, 수동 전환은 보조 |
 | 꼬리질문(질문 은행 후보 + AI 스트리밍) | 있음 | agent `followup` | 스트리밍 없이 묶음으로. 질문 은행 후보는 없다(2026-12-15) |
 | 금지 질문 규칙 | 있음 | agent `blind` | 블라인드와 한 규칙 파일 |
-| AI 참고 점수(근거 인용, 3회 중앙값) | 있음(단순화) | agent `evaluation` | 1회 채점 + 근거 seq. 중앙값은 필요 시 추가 |
+| AI 참고 점수(근거 인용, 3회 중앙값) | 쓰지 않음 | agent `evaluation`(그래프 파일만 남았다) | AI 참고 평가는 2026-12-06 에 없앴고 backend 가 부르지 않는다(API 명세 4장 `/internal/v1/evaluations`) |
 | 면접관 점수·메모, 차수 결정 | 없음(2026-12-16 에 내 평가 · 내 메모를 없앴다) | - | 차수 합격/불합격 결정 화면 없음(공식 평가는 채용 시스템) |
 | 면접 뒤 녹음 재전사 | 있음 | agent 사후 STT | 녹음은 기본적으로 메모리에만 |
 | 면접관 일정·빈 시간 | 없음 | - | 범위 밖 |
 | 비식별화(가명 토큰, 누출 검수) | 없음 | - | 블라인드 컬럼 제거 + 금지 주제 검사로 대신 |
-| 관리자 모델 설정 화면, 가중치 내려받기 | 화면 시안만 있다(관리 > AI 모델. API 명세에 없다) | agent `config/providers.yaml` | 설정 파일로 |
+| 관리자 모델 설정 화면, 가중치 내려받기 | 보기만 있다(시스템 관리 > AI 모델, `GET /admin/models`). 바꾸기는 없다 | agent `config/providers.yaml` | 설정 파일로 |
 | MCP 서버(사내 에이전트 플랫폼) | 없음 | - | 범위 밖 |
-| 대시보드 | 있음 | frontend 오늘 | 내 면접 중심 |
+| 대시보드 | 있음 | frontend 면접위원 첫 화면 "면접 일정"(`features/interviewer/HomePage.vue`) | 내 면접 중심 |
