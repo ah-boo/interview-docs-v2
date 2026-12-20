@@ -33,7 +33,7 @@ DsInterview/
 | 3 | [03-api-contract.md](03-api-contract.md) | REST · WebSocket · 내부 API의 정확한 모양(원본) |
 | 4 | [04-speaker-separation.md](04-speaker-separation.md) | Whisper에 화자분리가 없을 때의 대응책과 측정 결과 |
 | 5 | [05-open-questions.md](05-open-questions.md) | 현업 확인이 필요한 것, 가정으로 만든 것, 답이 오면 바꿀 위치 |
-| 6 | [06-collaboration.md](06-collaboration.md) | 3명 브랜치 규칙(`dev` + `main`), API 변경 절차, OpenCode 사용법과 skill 목록 |
+| 6 | [06-collaboration.md](06-collaboration.md) | 3명 브랜치 규칙(작업 브랜치를 PR 로 `main`에 합친다. `dev` 브랜치와 주간 태그는 쓰지 않는다. 2026-12-18 실제에 맞춰 고침), API 변경 절차, OpenCode 사용법과 skill 목록 |
 | 7 | [07-legacy-porting-guide.md](07-legacy-porting-guide.md) | 기존 사내 코드(Python + Vue)의 기능을 가져오는 절차, 기능 대응표 |
 | 8 | [08-import-checklist.md](08-import-checklist.md) | 반입 전·후 체크리스트, 사내 자원에 붙이는 순서 |
 | 9 | [09-backlog.md](09-backlog.md) | 기능 후보 목록: 면접관·현업 입장에서 더 필요한 것, 우선순위 |
