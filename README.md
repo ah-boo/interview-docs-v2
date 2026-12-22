@@ -25,6 +25,7 @@ DsInterview/
 | [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-21에 frontend `0a24f3a`로 만든 것이다(조 화면 합치기 · 면접 준비 창 · 접속 중 표시 · 질문 스타일 · 시스템 관리 탭 합치기 · 경력 HR면접을 기술면접 뒤에 만들기까지 든 판). 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
 | [diagrams/](diagrams/) | 구조 · 흐름 · ERD 그림 모음(2026-12-21. 도구별 폴더 열 개: 코드 지도 `floorplan`, 구조 · 순서 · ERD HTML `archify`, 손그림 풍 `archscribe`, C4 `c4`, 업무 흐름 `mermaid`, 편집용 `excalidraw`, ERD · 스키마 검토 `database`, 지식 그래프 `understand-anything`, 현재 구조 · 결정 기록 `architecture-suite`, 캔버스 `obsidian`) |
 | [reports/](reports/) | 보고 자료(2026-12-20): 상무 보고 · 현업 설명 · 개발자 상세 기획서 · 사용 안내서(면접위원 · 채용 담당자) · 요구사항 정의서. pptx 와 같은 내용의 HTML(`reports/html/`. 그림이 파일 안에 들어 있다) |
+| [storyboard/](storyboard/) | 화면 시나리오(2026-12-22, pptx 91장): 업무 흐름도와 화면 이동도, 화면 65개의 설명, 부록(화면 목록 · 상태 변화 · 확정 전 항목 · 확인할 것). 다시 만드는 법은 [storyboard/README.md](storyboard/README.md) |
 
 ### 기본 문서
 
