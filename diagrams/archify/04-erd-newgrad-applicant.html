@@ -8044,8 +8044,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <text x="54" y="2298" class="t-primary" font-size="12" font-weight="600">기본 키</text>
           </g>
           <g data-legend-semantic-kind="fk" data-legend-x="138" data-legend-baseline="2298" data-legend-width="92">
-            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="외래 키" x="132" y="2283" width="104" height="22" rx="11"/><rect x="138" y="2288" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text x="149" y="2298" class="t-messagebus" text-anchor="middle" font-size="9" font-weight="600">FK</text>
-            <text x="168" y="2298" class="t-primary" font-size="12" font-weight="600">외래 키</text>
+            <rect class="er-legend-hit" tabindex="0" role="img" aria-label="참조(제약 없음)" x="132" y="2283" width="104" height="22" rx="11"/><rect x="138" y="2288" width="22" height="13" rx="3" class="er-key-badge" data-er-badge="fk"/><text x="149" y="2298" class="t-messagebus" text-anchor="middle" font-size="9" font-weight="600">FK</text>
+            <text x="168" y="2298" class="t-primary" font-size="12" font-weight="600">참조</text>
           </g>
           <g data-legend-semantic-kind="one" data-legend-x="252" data-legend-baseline="2298" data-legend-width="83">
             <line x1="248" y1="2286" x2="248" y2="2302" class="er-legend-divider" stroke-width="1"/><rect class="er-legend-hit" tabindex="0" role="img" aria-label="하나" x="256" y="2283" width="85" height="22" rx="11"/><line x1="262" y1="2294" x2="290" y2="2294" class="er-legend-route" stroke-width="1.5"/><line x1="290" y1="2287" x2="290" y2="2301" class="er-legend-edge" stroke-width="2"/><g class="er-legend-glyph" transform="translate(268 2286)" style="stroke: var(--text-muted)" stroke-width="1.75" fill="none"><path d="M 17 1 L 17 15"/></g>
@@ -8265,8 +8265,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>선 읽는 법</h3>
         </div>
         <ul>
-          <li>실선: 설계상 외래 키(design-constraints.sql). schema.sql 에는 외래 키가 없다</li>
-          <li>점선: 외래 키 없이 (채용 시즌, 접수번호) 글자로 이어진 것</li>
+          <li>실선: 설계의 참조(design-constraints.sql 의 주석). 외래 키 제약은 걸지 않는다(2026-12-22)</li>
+          <li>점선: 설계의 참조에 없이 (채용 시즌, 접수번호) 글자로 이어진 것</li>
           <li>지원자 표 아홉 모두 RECRT_ID 로 채용 시즌을 가리킨다. 선은 ITV_NEW_APLCNT_MST 것만 그렸다</li>
         </ul>
       </div>

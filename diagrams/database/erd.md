@@ -1,25 +1,27 @@
 # DB 구조 그림 (ERD) — 영역별
 
 > 만든 날: 2026-12-21. 지금 있는 스키마를 그대로 그린 문서다(새 설계 제안이 아니다).
-> 근거: backend `db/oracle/schema.sql`(표 53개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(외래 키 66개 · CHECK 209개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
+> 근거: backend `db/oracle/schema.sql`(표 53개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 209개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
 > 만든 방법: skill `database-schema-designer` 의 순서(엔티티 → 관계 → 공통 관심사 → Mermaid `erDiagram`)를 지금 스키마에 거꾸로 적용했다.
+
+> **2026-12-22: 외래 키 제약은 걸지 않기로 했다.** 관계는 그대로이고, 어느 칸이 어느 표를 가리키는지는 `design-constraints.sql` 의 `-- 참조(제약 없음)` 주석에 있다. 맞추는 것은 서버가 하고, 부모 없는 줄은 `check-references.sql` 로 찾는다(backend `docs/database.md` 3장).
 
 ## 읽는 법
 
 | 표시 | 뜻 |
 | --- | --- |
-| 실선(`--`) | `design-constraints.sql` 에 **외래 키가 걸린** 관계 |
-| 점선(`..`) | 외래 키 없이 **같은 값(번호 · ID)으로만 이어진** 논리 관계. 서버 코드가 지킨다 |
-| `PK` · `FK` | 기본 키 · 외래 키가 걸린 칸. 점선 관계의 칸에는 `FK` 를 적지 않았다 |
+| 실선(`--`) | `design-constraints.sql` 에 **참조로 적힌** 관계(제약은 없다) |
+| 점선(`..`) | 참조로 적지 않고 **같은 값(번호 · ID)으로만 이어진** 논리 관계. 서버 코드가 지킨다 |
+| `PK` · `FK` | 기본 키 · 다른 표를 가리키는 칸(참조. 제약은 없다). 점선 관계의 칸에는 `FK` 를 적지 않았다 |
 | 칸 | 키와 업무에서 중요한 칸만 적었다. 전체 칸은 `schema.sql` 에 있다 |
 
 모든 표에 공통으로 있는 다섯 칸은 그림에서 뺐다: `REG_ID`(등록자) · `REG_DT`(등록일) · `UPD_ID`(수정자) · `UPD_DT`(수정일) · `DEL_YN`(삭제 여부. 지우기는 대부분 줄을 지우지 않고 `Y` 로 바꾼다).
 
 알아 둘 것 세 가지:
 
-1. `schema.sql` 만 돌리면 외래 키 · CHECK · 기본값이 없다. `design-constraints.sql` 을 이어서 돌려야 걸린다.
+1. `schema.sql` 만 돌리면 CHECK · 기본값이 없다. `design-constraints.sql` 을 이어서 돌려야 걸린다.
 2. 유니크(UK) 제약 · 유니크 인덱스는 0개다(2026-12-17 결정). 그림의 "하나만" 관계 가운데 기본 키로 보장되지 않는 것은 서버가 지킨다. 자세한 것은 [schema-review.md](schema-review.md) 3장.
-3. 사람(`USR_ID` 등)은 사내 표 `USERS` 의 녹스아이디 값이고, 우리 표와 외래 키로 이어지지 않는다.
+3. 사람(`USR_ID` 등)은 사내 표 `USERS` 의 녹스아이디 값이고, 우리 표의 참조에는 없다.
 
 ## 1. 공통 · 계정
 
@@ -122,7 +124,7 @@ erDiagram
     }
 ```
 
-- `ITV_QST_TYPE.AGENT_ID` 의 외래 키는 `ITV_AGENT_MST` 가 아니라 `ITV_QST_GEN_SET` 을, `ITV_RPT_ITM.AGENT_ID` 는 `ITV_RPT_SET` 을 가리킨다.
+- `ITV_QST_TYPE.AGENT_ID` 는 `ITV_AGENT_MST` 가 아니라 `ITV_QST_GEN_SET` 을, `ITV_RPT_ITM.AGENT_ID` 는 `ITV_RPT_SET` 을 가리킨다.
 - `ITV_AGENT_MST` · `ITV_PERSONA_MST` · `ITV_QST_TYPE` 은 3 · 4장의 리포트 · 질문 표가 가리킨다(각 장의 그림에 다시 나온다).
 - `ITV_RPT_SET` · `ITV_RPT_ITM` 은 지금 관리자 화면에서 저장 · 조회만 한다(표 설명 기준).
 
@@ -244,7 +246,7 @@ erDiagram
     }
 ```
 
-- 시즌 아래의 표는 모두 `RECRT_ID` 에만 외래 키가 있다(→ `ITV_NEW_RECRT_MST`). 지원자 표끼리, 일정 표와 조 · 지원자 사이는 외래 키 없이 번호로 잇는다(점선).
+- 시즌 아래의 표는 모두 `RECRT_ID` 로만 참조한다(→ `ITV_NEW_RECRT_MST`). 지원자 표끼리, 일정 표와 조 · 지원자 사이는 번호로 잇는다(점선).
 - 그림이 복잡해지지 않게, 지원자 하위 표 여덟과 일정 표 둘에서 시즌으로 가는 실선 10개는 그리지 않았다. 그 표의 `RECRT_ID` 칸에 `FK` 로 표시했다.
 - 지원자 정보 파일을 다시 올리면 지원자 표의 줄을 실제로 지우고 새로 넣는다(backend `docs/erd.md`).
 
@@ -606,7 +608,7 @@ erDiagram
     }
 ```
 
-- `ITV_EXP_MAIL_SEND.INTV_ID` 의 외래 키는 면접 일정이 아니라 `ITV_EXP_INTV_RPT`(AI 리포트)를 가리킨다.
+- `ITV_EXP_MAIL_SEND.INTV_ID` 는 면접 일정이 아니라 `ITV_EXP_INTV_RPT`(AI 리포트)를 가리킨다.
 - "면접 하나에 방 하나"는 DB 제약이 아니라 서버가 면접 일정 줄을 잠가 지킨다(docs `21-unique-duplicate-review-2026-12-18.md` 4장).
 - 신입에는 면접 방이 없다. 신입의 면접 중 기록은 물었음 표시(`ITV_NEW_QST_ASK`)뿐이다.
 
@@ -687,6 +689,6 @@ erDiagram
 
 ## 6. 확인 필요
 
-- backend `docs/erd.md` 머리말은 설계의 외래 키를 65개라고 적었고, `design-constraints.sql` 은 66개다(직접 세어도 66줄). 이 문서는 SQL 파일을 따랐다.
+- 참조는 `design-constraints.sql` 의 주석 66줄을 따랐다. backend `docs/erd.md` 머리말의 "65개"는 2026-12-22 에 고쳤다.
 - 점선 관계 가운데 `ITV_NEW_INTVR_GRP` ↔ `ITV_NEW_APLCNT_SCHD` · `ITV_NEW_INTVR_SCHD` 는 칸 이름(`RECRT_ID` · `INTV_TYPE_CD` · `GRP_CD`)과 표 설명으로 읽은 것이다. 조 줄이 없는 일정 줄이 생길 수 있는지는 코드로 확인하지 않았다.
 - 실제 Oracle 에 만들어진 스키마와는 대조하지 않았다(파일만 읽었다).
