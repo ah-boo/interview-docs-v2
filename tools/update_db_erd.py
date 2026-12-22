@@ -3,10 +3,11 @@
 
   python tools/update_db_erd.py [backend 폴더]      기본은 옆 폴더 ../interview-backend-v2
 
-읽는 것: backend 의 db/oracle/schema.sql(표 · 칸 · 타입 · 기본 키), design-constraints.sql(외래 키 · 표와 칸 설명),
+읽는 것: backend 의 db/oracle/schema.sql(표 · 칸 · 타입 · 기본 키), design-constraints.sql(참조 주석 · 표와 칸 설명),
 db/naming/names.tsv(옛 이름 → 새 이름).
 하는 일: 그림의 배치(표의 자리 · 구역 · 관계선의 길)는 그대로 두고 표 이름 · 한글 이름 · 칸 · 타입 · 키 표시 · 관계 표시를 다시 쓴다.
-할 수 없는 일: 표나 외래 키가 새로 생기거나 없어지면 자리를 정할 수 없어 멈추고 무엇이 다른지 알려 준다.
+외래 키는 걸지 않는다(2026-12-22). 관계선과 FK 표시는 "-- 참조(제약 없음): 표(칸) -> 표(칸)" 주석에서 읽는다.
+할 수 없는 일: 표나 참조가 새로 생기거나 없어지면 자리를 정할 수 없어 멈추고 무엇이 다른지 알려 준다.
 칸만 늘어도 표가 커져 관계선이 표에 닿지 않거나, 구역을 벗어나거나, 다른 표와 겹치면 멈춘다. 멈출 때는 파일을 바꾸지 않는다.
 """
 import html
@@ -67,7 +68,7 @@ for m in re.finditer(r'create table (\w+) \((.*?)\n    \);', schema, re.S):
                           'end': schema[:m.end()].count('\n') + 1}
     assert pk, m.group(1)
 design = read(BACKEND, 'db/oracle/design-constraints.sql')
-for m in re.finditer(r'ALTER TABLE (\w+)\s+ADD CONSTRAINT \w+\s+FOREIGN KEY \(([^)]*)\)\s+REFERENCES (\w+)', design):
+for m in re.finditer(r'^-- 참조\(제약 없음\): (\w+)\((\w+)\) -> (\w+)\(\w+\)', design, re.M):
     tables[m.group(1)]['fk'].append((tuple(c.strip() for c in m.group(2).split(',')), m.group(3)))
 doc = {}
 for m in re.finditer(r"COMMENT ON (?:TABLE|COLUMN) ([\w.]+) IS '((?:[^']|'')*)'", design):
@@ -78,6 +79,8 @@ for line in read(BACKEND, 'db/naming/names.tsv').split('\n')[1:]:
     if len(f) >= 3:
         new_name[f[0]][f[1]] = f[2]
 all_fk = [(t, cols, parent) for t in tables for cols, parent in tables[t]['fk']]
+if not all_fk:
+    raise SystemExit('design-constraints.sql 에서 참조 주석을 읽지 못했다')
 self_fk = [x for x in all_fk if x[0] == x[2]]
 
 
@@ -195,7 +198,7 @@ def edge(m):
     if not exact and len(same) == 1:
         exact = same
     if len(exact) != 1:
-        raise SystemExit('이 선의 외래 키를 찾지 못했다: %s → %s (%s), 남은 것 %s' % (child, parent, words, same))
+        raise SystemExit('이 선의 참조를 찾지 못했다: %s → %s (%s), 남은 것 %s' % (child, parent, words, same))
     left.remove(exact[0])
     cols = exact[0][1]
     info = tables[child]
@@ -222,7 +225,7 @@ def edge(m):
 
 page = re.sub(r'<path data-edge-from="(\w+)" data-edge-to="(\w+)"[^>]*/>', edge, page)
 if left:
-    raise SystemExit('그림에 선이 없는 외래 키가 있다: %s' % left)
+    raise SystemExit('그림에 선이 없는 참조가 있다: %s' % left)
 for a in ('er-many-optional-start', 'er-one-optional-start', 'er-one-end', 'er-one-optional-end'):
     if 'url(#%s)' % a in page and 'id="%s"' % a not in page:
         raise SystemExit('화살표 모양이 없다: ' + a)
@@ -241,20 +244,21 @@ page = page[:m.start(2)] + json.dumps(data, ensure_ascii=False, separators=(',',
 for t, v in tables.items():
     assert [c for c, _, _ in v['cols']][-5:] == COMMON, t
 detail = [t for t in tables if t.startswith('ITV_EXP_APLCNT_') and t != 'ITV_EXP_APLCNT_MST' and 'IMP' not in t]
-assert not any(p == 'ITV_EXP_APLCNT_MST' for t in detail for _, p in tables[t]['fk']), '경력 상세 표에 외래 키가 생겼다: 옆 글을 고친다'
-assert not any(p == 'ITV_NEW_APLCNT_MST' for _, _, p in all_fk), '신입 지원자 표로 가는 외래 키가 생겼다: 옆 글을 고친다'
+assert not any(p == 'ITV_EXP_APLCNT_MST' for t in detail for _, p in tables[t]['fk']), '경력 상세 표에 참조가 생겼다: 옆 글을 고친다'
+assert not any(p == 'ITV_NEW_APLCNT_MST' for _, _, p in all_fk), '신입 지원자 표로 가는 참조가 생겼다: 옆 글을 고친다'
 cards = [
     ('cyan', '무엇을 그렸나', [
-        '표 %d개와 칸 %d개는 backend 의 db/oracle/schema.sql, 외래 키 %d개와 한글 이름 · 설명은 db/oracle/design-constraints.sql 에서 가져왔다(%s).' % (len(tables), sum(len(v['cols']) for v in tables.values()), len(all_fk), revision[:7]),
+        '표 %d개와 칸 %d개는 backend 의 db/oracle/schema.sql, 참조 %d개와 한글 이름 · 설명은 db/oracle/design-constraints.sql 에서 가져왔다(%s).' % (len(tables), sum(len(v['cols']) for v in tables.values()), len(all_fk), revision[:7]),
         '표 이름 아래가 한글 이름이다. 표 머리나 칸에 마우스를 올리면 설명이 보인다.',
         '관계선은 %d개다. 같은 표를 가리키는 자기 참조 %d개(%s)는 선 없이 FK 표시만 했다.' % (len(all_fk) - len(self_fk), len(self_fk), ' · '.join(sorted(set(c for _, cols, _ in self_fk for c in cols)))),
+        '외래 키 제약은 걸지 않는다(2026-12-22). 선은 어느 칸이 어느 표를 가리키는지만 보여 준다. 맞추는 것은 서버가 한다.',
         '실선은 FK 칸이 기본 키에 들어가는 관계, 점선은 그렇지 않은 관계다.']),
-    ('amber', '외래 키가 없는 연결', [
-        '경력 지원자 상세 표와 첨부파일(%d개)은 APLCNT_NO 로 ITV_EXP_APLCNT_MST 와 이어지지만 외래 키는 없다.' % len(detail),
-        '신입 지원자 상세 표의 외래 키는 채용 시즌(RECRT_ID)에만 있고 ITV_NEW_APLCNT_MST 로는 없다.',
+    ('amber', '선을 그리지 않은 연결', [
+        '경력 지원자 상세 표와 첨부파일(%d개)은 APLCNT_NO 로 ITV_EXP_APLCNT_MST 와 이어지지만 설계의 참조에 없어 선을 그리지 않았다.' % len(detail),
+        '신입 지원자 상세 표의 선은 채용 시즌(RECRT_ID)으로만 있고 ITV_NEW_APLCNT_MST 로는 없다.',
         '면접위원 사용자 ID(USR_ID. 녹스아이디) · 부서 코드는 사내 사람 정보를 가리키며 이 DB 에 부모 표가 없다.']),
     ('emerald', '키 표시 읽는 법', [
-        'PK 는 기본 키, FK 는 외래 키다. 유니크(UK)는 쓰지 않는다(2026-12-17). 겹치면 안 되는 것은 서버가 저장 전에 막는다.',
+        'PK 는 기본 키, FK 는 다른 표를 가리키는 칸이다(제약은 없다). 유니크(UK)는 쓰지 않는다(2026-12-17). 겹치면 안 되는 것은 서버가 저장 전에 막는다.',
         '그래서 "하나에 하나"인 관계도 DB 에서는 여럿으로 그려질 수 있다(예: 면접 하나에 방 하나).',
         '모든 표의 끝 다섯 칸(%s)은 공통이다.' % ' · '.join(COMMON)]),
 ]
@@ -267,6 +271,8 @@ assert count == 1
 page, gone = re.subn(r'          <g data-legend-semantic-kind="uk".*?\n          </g>\n', '', page, 1, re.S)
 if gone:
     page = re.sub(r'(<g data-legend-semantic-kind="(?:one|many|optional)")', r'\1 transform="translate(-114 0)"', page)
+# 외래 키를 걸지 않으므로 범례의 이름은 "참조"다
+page = page.replace('aria-label="외래 키"', 'aria-label="참조(제약 없음)"').replace('font-weight="600">외래 키</text>', 'font-weight="600">참조</text>')
 page = re.sub(r'(ERD \(Oracle · 표 )\d+개', r'\g<1>%d개' % len(tables), page)
 
 # 설명 글에는 엑셀 · 뷰의 열 이름이 그대로 나올 수 있어 보지 않는다
@@ -275,6 +281,6 @@ old = sorted(set(w for w in shown if w in new_name['table'] or w in new_name['co
 if old:
     raise SystemExit('옛 이름이 남았다: %s' % old)
 io.open(ERD, 'w', encoding='utf-8', newline='\n').write(page)
-print('표 %d, 칸 %d, 외래 키 %d(선 %d · 자기 참조 %d), backend %s' % (len(tables), sum(len(v['cols']) for v in tables.values()), len(all_fk), len(all_fk) - len(self_fk), len(self_fk), revision[:7]))
+print('표 %d, 칸 %d, 참조 %d(선 %d · 자기 참조 %d), backend %s' % (len(tables), sum(len(v['cols']) for v in tables.values()), len(all_fk), len(all_fk) - len(self_fk), len(self_fk), revision[:7]))
 print('크기가 바뀐 표:', resized)
 print('관계 표시가 바뀐 선:', changed)

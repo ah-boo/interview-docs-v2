@@ -4,6 +4,8 @@
 > 대상: backend `db/oracle/schema.sql` · `db/oracle/design-constraints.sql` 의 인덱스 83개와 기본 키 53개, 조회 쿼리는 `src/main/resources/mapper/` 의 MyBatis XML 8개.
 > 그림은 [erd.md](erd.md), 제약은 [schema-review.md](schema-review.md).
 
+> **2026-12-22 뒤로 달라진 것:** 외래 키 66개를 걸지 않기로 했다. 아래의 "외래 키"는 이 검토를 한 때(12/21)의 모습이고, 지금은 같은 관계가 제약 없는 "참조" 주석으로만 남아 있다. 칸과 인덱스는 그대로다(backend `docs/database.md` 3장 "참조 점검").
+
 ## 0. 먼저 알아 둘 한계
 
 1. **운영 쿼리 통계가 없다.** 실행 횟수 · 걸린 시간 · 실행 계획(EXPLAIN) · 표의 줄 수를 하나도 받지 못했다. 그래서 "자주 도는가 · 느린가"는 판단하지 못했고, 모든 권고는 SQL 의 모양만 보고 낸 **제안**이다. 만들기 전에 실제 Oracle 에서 실행 계획으로 확인해야 한다.
