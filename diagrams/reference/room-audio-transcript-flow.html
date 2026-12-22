@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>면접 방의 음성 · 전사 · 리포트 구조</title>
+<style>
+  :root { --ink:#111; --sub:#555; --line:#c9c9c9; --blue:#1428A0; --tint:#f3f5fb; }
+  body { margin:0; padding:28px 32px 40px; background:#fff; color:var(--ink);
+         font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif; }
+  h1 { font-size:22px; margin:0 0 4px; font-weight:600; }
+  p.lead { margin:0 0 20px; color:var(--sub); font-size:14px; }
+  h2 { font-size:16px; margin:32px 0 10px; font-weight:600; }
+  svg { width:100%; max-width:1120px; height:auto; display:block; }
+  svg text { font-family:inherit; fill:var(--ink); }
+  table { border-collapse:collapse; width:100%; max-width:1120px; font-size:14px; }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; border-bottom:1px solid var(--ink); }
+  td.n { width:36px; color:var(--blue); font-weight:600; }
+  td.w { width:150px; font-weight:600; }
+</style>
+</head>
+<body>
+<h1>면접 방의 음성 · 전사 · 리포트 구조</h1>
+<p class="lead">경력 면접 기준. 음성은 Agent 메모리에만 있다가 지워지고, 글은 백엔드를 거쳐 DB에 남는다.</p>
+
+<svg viewBox="0 0 1120 620" role="img" aria-label="브라우저, Agent 서버, 사내 AI 모델, 백엔드, Oracle DB 사이의 흐름">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#111"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#1428A0"/>
+    </marker>
+  </defs>
+
+  <!-- 브라우저 -->
+  <rect x="30" y="60" width="200" height="140" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="46" y="90" font-size="16" font-weight="600">브라우저</text>
+  <text x="46" y="114" font-size="13" fill="#555">프론트엔드 (Vue)</text>
+  <text x="46" y="150" font-size="13">면접위원 화면</text>
+  <text x="46" y="172" font-size="13">마이크 음성 보내기</text>
+
+  <!-- Agent -->
+  <rect x="360" y="40" width="400" height="250" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="378" y="70" font-size="16" font-weight="600">Agent 서버</text>
+  <text x="478" y="70" font-size="13" fill="#555">Python · 음성과 AI 담당</text>
+  <text x="378" y="94" font-size="13">받아 적기 · 다듬기 · 화자 판정 · 꼬리 질문 · 리포트 작성</text>
+  <rect x="378" y="112" width="364" height="160" fill="#f3f5fb" stroke="#1428A0" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="394" y="138" font-size="14" font-weight="600" fill="#1428A0">메모리에만 있는 것 (저장하지 않음)</text>
+  <text x="394" y="166" font-size="13">방 전체 음성</text>
+  <text x="514" y="166" font-size="13" fill="#555">60분에 약 115MB. 사후 STT 뒤 삭제</text>
+  <text x="394" y="190" font-size="13">발화 버퍼</text>
+  <text x="514" y="190" font-size="13" fill="#555">말이 끝날 때까지. 최대 15초</text>
+  <text x="394" y="214" font-size="13">실시간 전사 목록</text>
+  <text x="514" y="214" font-size="13" fill="#555">같은 내용이 DB에도 있음</text>
+  <text x="394" y="238" font-size="13">방 정보 · 용어</text>
+  <text x="514" y="238" font-size="13" fill="#555">백엔드에서 받아 온 것</text>
+  <text x="394" y="260" font-size="13">질문 색인</text>
+  <text x="514" y="260" font-size="13" fill="#555">준비된 질문과 맞춰 보기</text>
+
+  <!-- 모델 -->
+  <rect x="880" y="60" width="210" height="180" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="896" y="90" font-size="16" font-weight="600">사내 AI 모델</text>
+  <text x="896" y="126" font-size="13" font-weight="600">Whisper</text>
+  <text x="896" y="146" font-size="13" fill="#555">음성 청크를 글로</text>
+  <text x="896" y="182" font-size="13" font-weight="600">LLM</text>
+  <text x="896" y="202" font-size="13" fill="#555">다듬기 · 화자 판정</text>
+  <text x="896" y="222" font-size="13" fill="#555">꼬리 질문 · 리포트</text>
+
+  <!-- 백엔드 -->
+  <rect x="360" y="400" width="400" height="170" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="378" y="430" font-size="16" font-weight="600">백엔드</text>
+  <text x="440" y="430" font-size="13" fill="#555">Spring · 기록의 주인</text>
+  <text x="378" y="466" font-size="13">전사 저장 (발화 한 토막이 한 줄)</text>
+  <text x="378" y="490" font-size="13">리포트 작업 관리 · 다시 시도</text>
+  <text x="378" y="514" font-size="13">권한 · 화면 API</text>
+  <text x="378" y="548" font-size="13" fill="#555">메모리에 쌓아 두는 것 없음. DB가 기준</text>
+
+  <!-- DB -->
+  <rect x="880" y="380" width="210" height="210" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="896" y="410" font-size="16" font-weight="600">Oracle DB</text>
+  <text x="896" y="446" font-size="13" font-weight="600">받아 적은 말</text>
+  <text x="896" y="466" font-size="12" fill="#555">ITV_EXP_INTV_UTTR</text>
+  <text x="896" y="488" font-size="13">LIVE 실시간판</text>
+  <text x="896" y="508" font-size="13">POST 보정판</text>
+  <text x="896" y="544" font-size="13" font-weight="600">AI 리포트</text>
+  <text x="896" y="564" font-size="12" fill="#555">ITV_EXP_INTV_RPT</text>
+
+  <!-- 브라우저 ↔ Agent -->
+  <line x1="230" y1="105" x2="358" y2="105" stroke="#1428A0" stroke-width="1.6" marker-end="url(#b)"/>
+  <text x="295" y="96" font-size="13" text-anchor="middle" fill="#1428A0" font-weight="600">① 음성</text>
+  <line x1="360" y1="165" x2="232" y2="165" stroke="#111" stroke-width="1.4" marker-end="url(#a)"/>
+  <text x="295" y="156" font-size="13" text-anchor="middle">② 전사 · 추천</text>
+
+  <!-- Agent ↔ 모델 -->
+  <line x1="762" y1="150" x2="878" y2="150" stroke="#111" stroke-width="1.4" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="820" y="141" font-size="13" text-anchor="middle">모델 호출</text>
+
+  <!-- Agent → 백엔드 -->
+  <line x1="500" y1="290" x2="500" y2="398" stroke="#111" stroke-width="1.4" marker-end="url(#a)"/>
+  <text x="512" y="336" font-size="13" font-weight="600">③ 전사 저장 요청</text>
+  <text x="512" y="356" font-size="12" fill="#555">발화마다 · 면접 뒤 보정판</text>
+
+  <!-- 백엔드 → Agent -->
+  <line x1="700" y1="400" x2="700" y2="292" stroke="#111" stroke-width="1.4" marker-end="url(#a)"/>
+  <text x="712" y="336" font-size="13" font-weight="600">④ 방 마무리 · 리포트 요청</text>
+  <text x="712" y="356" font-size="12" fill="#555">DB의 전사 전체를 실어 보냄</text>
+
+  <!-- 백엔드 ↔ DB -->
+  <line x1="762" y1="485" x2="878" y2="485" stroke="#111" stroke-width="1.4" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="820" y="476" font-size="13" text-anchor="middle">저장 · 조회</text>
+
+  <!-- 브라우저 ↔ 백엔드 -->
+  <path d="M130 202 L130 485 L358 485" fill="none" stroke="#111" stroke-width="1.4" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="144" y="300" font-size="13" font-weight="600">화면 API</text>
+  <text x="144" y="320" font-size="12" fill="#555">로그인 · 질문 · 리포트 보기</text>
+
+  <!-- Agent 는 DB 에 닿지 않는다 -->
+  <text x="896" y="290" font-size="12" fill="#555">Agent는 DB에 직접 닿지 않는다.</text>
+  <text x="896" y="308" font-size="12" fill="#555">저장은 늘 백엔드를 거친다.</text>
+</svg>
+
+<h2>면접 중</h2>
+<table>
+  <tr><th></th><th>단계</th><th>일어나는 일</th></tr>
+  <tr><td class="n">①</td><td class="w">음성 받기</td><td>브라우저가 마이크 음성을 Agent에 계속 보낸다. Agent는 같은 음성을 두 곳에 모은다: 지금 발화를 담는 짧은 버퍼, 면접 전체를 담는 긴 보관소.</td></tr>
+  <tr><td class="n"></td><td class="w">받아 적기</td><td>말이 끝나면(조용한 구간 0.7초) 그 발화를 Whisper에 보내 글로 바꾸고, LLM으로 다듬고 말한 사람을 정한다.</td></tr>
+  <tr><td class="n">②</td><td class="w">화면에 보이기</td><td>받아 적은 글과 꼬리 질문 추천을 브라우저에 보낸다.</td></tr>
+  <tr><td class="n">③</td><td class="w">저장</td><td>같은 글을 백엔드에 보내고, 백엔드가 DB에 실시간판(LIVE)으로 한 줄씩 넣는다.</td></tr>
+</table>
+
+<h2>면접 뒤</h2>
+<table>
+  <tr><th></th><th>단계</th><th>일어나는 일</th></tr>
+  <tr><td class="n">④</td><td class="w">1차 리포트</td><td>백엔드가 방을 마무리하라고 Agent에 알리고, DB의 실시간판 전사 전체를 실어 리포트를 요청한다. 리포트가 바로 나온다.</td></tr>
+  <tr><td class="n"></td><td class="w">사후 STT</td><td>Agent가 메모리의 면접 전체 음성을 처음부터 다시 받아 적는다(청크 최대 28초). 다듬기와 화자 판정도 다시 한다.</td></tr>
+  <tr><td class="n">③</td><td class="w">보정판 저장</td><td>결과를 백엔드에 보내고, 백엔드가 DB에 보정판(POST)으로 넣는다. Agent는 음성을 지운다.</td></tr>
+  <tr><td class="n">④</td><td class="w">2차 리포트</td><td>백엔드가 DB의 보정판 전사 전체를 실어 리포트를 다시 요청한다. 1차 리포트를 덮어쓴다.</td></tr>
+</table>
+</body>
+</html>
