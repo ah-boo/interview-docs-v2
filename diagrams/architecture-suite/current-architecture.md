@@ -134,7 +134,7 @@
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |
-| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/NewGradNightBatch`) | 15초마다 살핀다(`app.briefing.night.poll-millis`). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
+| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
 | 신입 사전 리포트 · 질문 만들기 | `newgrad/NewGradGenerationRunner` | 30초마다 | 자기 표의 상태(만드는 중 · 다시 시도 · 실패)로 돈다. Agent 호출은 트랜잭션 밖 |
 | 신입 예약한 "모두 다시 만들기" | `newgrad/NewGradRegenPlanRunner` | 15초마다 | 표 `ITV_NEW_REGEN_SCHD` 의 예약(시즌 × 면접 종류)을 차례로 접수 |
 | 신입 "사전 리포트가 없는 지원자 모두 만들기" | `newgrad/NewGradBriefFill` | 15초마다 | 한 명씩 차례로 접수. 접수할 목록은 서버 메모리에만 있다(서버 한 대 기준) **[문서]** |
