@@ -39,7 +39,7 @@
 
 ## 3. 충돌이 나기 쉬운 곳과 피하는 법
 
-코드는 기능 단위 폴더로 나뉘어 있어, 서로 다른 기능을 고치면 파일이 겹치지 않는다. 겹치는 곳은 아래 "등록 파일"들이다. 이 표는 각 레포 `AGENTS.md`의 목록과 같아야 한다. 한쪽을 고치면 다른 쪽도 고친다.
+코드는 기능 단위 폴더로 나뉘어 있어, 서로 다른 기능을 고치면 파일이 겹치지 않는다. backend 는 그 아래를 업무 → 계층(`controller` · `service` · `repository` · `mapper` · `entity` · `dto`)으로 더 나눈다(2026-12-23. backend `AGENTS.md` 3장. 어기면 빌드가 실패한다). 겹치는 곳은 아래 "등록 파일"들이다. 이 표는 각 레포 `AGENTS.md`의 목록과 같아야 한다. 한쪽을 고치면 다른 쪽도 고친다.
 
 | 레포 | 여러 사람이 같이 건드리는 파일 | 규칙 |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ API 명세 원본은 이 폴더의 [03-api-contract.md](03-api-contract.md)다. 
 | | `add-entity-and-migration` | 테이블·컬럼 추가(Oracle 주의점) |
 | | `find-db-column` | DB 표 · 칸을 쓰기 전에 뜻 찾기(약어 이름을 추측하지 않는다) |
 | | `add-query-mapper` | 여러 표를 묶는 조회(MyBatis XML 매퍼) |
-| | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/ExperiencedSource`): 채용 시스템의 뷰를 읽는 구현(`ViewExperiencedSource`)에 실제 뷰 · 칸 이름을 맞추기(받은 것은 아직 없다. backend `docs/experienced-view.md`) |
+| | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/sync/service/ExperiencedSource`): 채용 시스템의 뷰를 읽는 구현(`ViewExperiencedSource`)에 실제 뷰 · 칸 이름을 맞추기(받은 것은 아직 없다. backend `docs/experienced-view.md`) |
 | agent | `add-provider` | LLM·STT 교체·추가 |
 | | `add-graph` | 새 AI 작업(프롬프트 → 그래프 → 테스트) |
 | | `tune-audio-pipeline` | 청크·지연·VAD 조정 |

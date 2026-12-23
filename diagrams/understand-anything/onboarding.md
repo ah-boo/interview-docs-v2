@@ -2,7 +2,7 @@
 
 새로 합류한 개발자가 코드 세 레포를 어디서부터 읽으면 되는지 정리한 문서다.
 understand-anything 지식 그래프(`knowledge-graph.json`)와 업무 흐름 그래프(`domain-graph.json`)에서 뽑았다.
-분석 기준은 2026-12-21 의 작업 폴더 상태다. 그 뒤에 바뀐 코드는 들어 있지 않다.
+분석 기준은 2026-12-21 의 작업 폴더 상태다. 2026-12-23 에 백엔드의 폴더 자리와 나눈 컨트롤러만 새로 맞췄고, 그 밖에 뒤에 바뀐 코드는 들어 있지 않다.
 
 경로는 레포를 뺀 줄임말로 적었다: `backend/` = `interview-backend-v2`, `frontend/` = `interview-frontend-v2`, `agent/` = `interview-agent-v2`.
 
@@ -43,21 +43,21 @@ flowchart LR
 
 ## 3. 코드 구조 (레이어)
 
-그래프의 노드 686개(파일 519, 엔드포인트 113, 테이블 54)를 아홉 레이어로 나눴다.
+그래프의 노드 690개(파일 523, 엔드포인트 113, 테이블 54)를 아홉 레이어로 나눴다.
 
 | 레이어 | 노드 수 | 들어 있는 것 | 먼저 볼 파일 |
 |---|---|---|---|
 | 프론트엔드 화면(UI) | 92 | `src/features/*` 의 화면, `src/components` 공용 부품 | `features/interviewer/HomePage.vue`, `features/room/RoomPage.vue`, `components/Modal.vue` |
 | 프론트엔드 상태 · API 연동 | 31 | `src/api`, 라우터, Pinia 스토어, `src/lib` | `api/index.js`, `router/index.js`, `stores/auth.js`, `lib/labels.js` |
-| 백엔드 API · 인증 | 141 | 컨트롤러와 엔드포인트, 로그인·토큰, 공통 웹 처리 | `auth/SecurityConfig.java`, `auth/AuthService.java`, `newgrad/NewGradController.java`, `experienced/ExperiencedController.java` |
-| 백엔드 업무 로직 | 181 | 트랙별 서비스, 자료 적재, 생성 작업, 에이전트 호출, 메일, 시스템 상태 | `newgrad/NewGradGeneration.java`, `experienced/ExpGeneration.java`, `agent/AgentClient.java`, `common/Times.java` |
-| 백엔드 데이터 접근 | 77 | JPA 엔티티, MyBatis 매퍼 인터페이스와 XML | `experienced/ExpInterviewSchedule.java`, `resources/mapper/**` |
+| 백엔드 API · 인증 | 145 | 컨트롤러와 엔드포인트, 로그인·토큰, 공통 웹 처리 | `auth/service/SecurityConfig.java`, `auth/service/AuthService.java`, `newgrad/applicant/controller/NewGradApplicantController.java`, `experienced/applicant/controller/ExperiencedApplicantController.java` |
+| 백엔드 업무 로직 | 181 | 트랙별 서비스, 자료 적재, 생성 작업, 에이전트 호출, 메일, 시스템 상태 | `newgrad/generation/service/NewGradGeneration.java`, `experienced/generation/service/ExpGeneration.java`, `agent/AgentClient.java`, `common/Times.java` |
+| 백엔드 데이터 접근 | 77 | JPA 엔티티, MyBatis 매퍼 인터페이스와 XML | `experienced/schedule/entity/ExpInterviewSchedule.java`, `resources/mapper/**` |
 | DB 스키마 | 55 | `db/oracle/schema.sql` 과 테이블 54개(경력 `ITV_EXP_*` 25, 신입 `ITV_NEW_*` 20, 공통 9) | `db/oracle/schema.sql` |
 | AI 에이전트 API · 실시간 | 33 | 내부 REST API, 면접 방 WebSocket, 음성 처리, 화자 판정 | `app/api/internal.py`, `app/live/ws.py`, `app/live/session.py` |
 | AI 에이전트 코어 | 59 | LangGraph 그래프, 프롬프트, 모델 공급자, 블라인드 필터, 설정 | `app/graphs/briefing.py`, `app/providers/base.py`, `app/blind/filter.py` |
 | 설정 · 빌드 · 문서 | 17 | 레포별 설정 파일, 빌드 스크립트, README | `backend/src/main/resources/application.yml`, `agent/config/providers.yaml` |
 
-백엔드 패키지는 기능별이다: `experienced`(경력), `newgrad`(신입), `agentconfig`(면접 종류별 AI 설정), `agent`(에이전트 호출), `auth`, `user`, `persona`(질문 스타일), `briefing`, `mail`, `systemstatus`, `common`.
+백엔드 패키지는 기능별이고 그 아래를 계층 폴더로 나눈다(`experienced` · `newgrad` 는 기능 → 업무 → 계층): `experienced`(경력), `newgrad`(신입), `agentconfig`(면접 종류별 AI 설정), `agent`(에이전트 호출), `auth`, `user`, `persona`(질문 스타일), `briefing`, `mail`, `systemstatus`, `scheduler`(주기 작업의 목록), `common`.
 
 ## 4. 알아 둘 규칙
 
@@ -79,17 +79,17 @@ flowchart LR
 |---|---|---|
 | 1 | 제품 한눈에 보기 | `backend/README.md`, `frontend/README.md`, `agent/README.md` |
 | 2 | 세 서비스의 시작점과 연결 | `backend/.../InterviewBackendApplication.java`, `frontend/src/main.js`, `agent/app/main.py`, `frontend/src/api/index.js`, `backend/.../agent/HttpAgentClient.java`, `agent/app/backend/client.py` |
-| 3 | 로그인과 역할 | `auth/SecurityConfig.java`, `auth/AuthService.java`, `auth/JwtAuthenticationFilter.java`, `user/GrantService.java`, `frontend/src/stores/auth.js`, `frontend/src/router/index.js` |
-| 4 | 신입 자료 올리기 | `newgrad/NewGradController.java`, `newgrad/NewGradApplicantService.java`, `newgrad/ExcelNewGradFileReader.java`, `resources/newgrad-columns.yml`, `newgrad/NewGradScheduleService.java`, `frontend/src/features/newgrad/ApplicantsTab.vue` |
-| 5 | 경력 자료 가져오기 | `experienced/ExperiencedController.java`, `experienced/ExperiencedSyncService.java`, `experienced/ExperiencedSource.java`, `experienced/ExpImporter.java`, `experienced/ExpAttachments.java`, `frontend/src/features/experienced/ApplicantsTab.vue` |
-| 6 | 사전 리포트·질문 생성 작업 | `newgrad/NewGradGeneration.java`, `newgrad/NewGradGenerationRunner.java`, `experienced/ExpGeneration.java`, `experienced/ExpAutoGeneration.java`, `briefing/BriefingNightBatch.java`, `agent/AgentClient.java` |
+| 3 | 로그인과 역할 | `auth/service/SecurityConfig.java`, `auth/service/AuthService.java`, `auth/service/JwtAuthenticationFilter.java`, `user/service/GrantService.java`, `frontend/src/stores/auth.js`, `frontend/src/router/index.js` |
+| 4 | 신입 자료 올리기 | `newgrad/applicant/controller/NewGradApplicantController.java`, `newgrad/schedule/controller/NewGradScheduleController.java`, `newgrad/applicant/service/NewGradApplicantService.java`, `newgrad/applicant/service/ExcelNewGradFileReader.java`, `resources/newgrad-columns.yml`, `newgrad/schedule/service/NewGradScheduleService.java`, `frontend/src/features/newgrad/ApplicantsTab.vue` |
+| 5 | 경력 자료 가져오기 | `experienced/sync/controller/ExperiencedSyncController.java`, `experienced/sync/service/ExperiencedSyncService.java`, `experienced/sync/service/ExperiencedSource.java`, `experienced/sync/service/ExpImporter.java`, `experienced/attachment/service/ExpAttachments.java`, `frontend/src/features/experienced/ApplicantsTab.vue` |
+| 6 | 사전 리포트·질문 생성 작업 | `newgrad/generation/service/NewGradGeneration.java`, `newgrad/generation/service/NewGradGenerationRunner.java`, `experienced/generation/service/ExpGeneration.java`, `experienced/generation/service/ExpAutoGeneration.java`, `briefing/BriefingNightBatch.java`, `agent/AgentClient.java` |
 | 7 | 에이전트의 그래프와 프롬프트 | `agent/app/api/internal.py`, `app/graphs/runner.py`, `app/graphs/briefing.py`, `app/prompts/briefing.py`, `app/blind/filter.py`, `app/providers/base.py` |
-| 8 | 면접위원의 준비 화면 | `features/interviewer/HomePage.vue`, `GroupRoomPage.vue`, `PrepPage.vue`, `lib/floatWindow.js`, `newgrad/NewGradMyService.java`, `experienced/ExperiencedMyService.java` |
-| 9 | 경력 면접 방 연결 | `features/room/RoomPage.vue`, `use-room.js`, `room-socket.js`, `use-microphone.js`, `agent/app/live/ws.py`, `experienced/ExpRoomService.java` |
-| 10 | 받아쓰기와 꼬리 질문 | `agent/app/live/session.py`, `app/speaker/chain.py`, `app/matching/matcher.py`, `app/live/followups.py`, `app/graphs/followup.py`, `experienced/ExpRoomCallbacks.java` |
-| 11 | 면접 후 AI 리포트 | `experienced/ExpReportWork.java`, `agent/app/live/post_stt.py`, `app/graphs/report.py`, `experienced/ExpMailWork.java`, `features/interviewer/ReviewPage.vue`, `components/AiReportView.vue` |
-| 12 | 데이터 접근 방식 | `experienced/ExpInterviewSchedule.java`, `experienced/ExpStore.java`, `experienced/ExperiencedScheduleQueryMapper.java` 와 같은 이름의 XML, `db/oracle/schema.sql`, `common/TablePrefixConfig.java` |
-| 13 | 설정과 시스템 상태 | `resources/application.yml`, `application-local.yml`, `agent/config/providers.yaml`, `agent/app/settings/sections.py`, `systemstatus/SystemStatusService.java`, `components/SystemStatusChip.vue` |
+| 8 | 면접위원의 준비 화면 | `features/interviewer/HomePage.vue`, `GroupRoomPage.vue`, `PrepPage.vue`, `lib/floatWindow.js`, `newgrad/my/service/NewGradMyService.java`, `experienced/my/service/ExperiencedMyService.java` |
+| 9 | 경력 면접 방 연결 | `features/room/RoomPage.vue`, `use-room.js`, `room-socket.js`, `use-microphone.js`, `agent/app/live/ws.py`, `experienced/room/service/ExpRoomService.java` |
+| 10 | 받아쓰기와 꼬리 질문 | `agent/app/live/session.py`, `app/speaker/chain.py`, `app/matching/matcher.py`, `app/live/followups.py`, `app/graphs/followup.py`, `experienced/room/service/ExpRoomCallbacks.java` |
+| 11 | 면접 후 AI 리포트 | `experienced/report/service/ExpReportWork.java`, `agent/app/live/post_stt.py`, `app/graphs/report.py`, `experienced/report/service/ExpMailWork.java`, `features/interviewer/ReviewPage.vue`, `components/AiReportView.vue` |
+| 12 | 데이터 접근 방식 | `experienced/schedule/entity/ExpInterviewSchedule.java`, `experienced/common/service/ExpStore.java`, `experienced/schedule/mapper/ExperiencedScheduleQueryMapper.java` 와 같은 이름의 XML, `db/oracle/schema.sql`, `common/TablePrefixConfig.java` |
+| 13 | 설정과 시스템 상태 | `resources/application.yml`, `application-local.yml`, `agent/config/providers.yaml`, `agent/app/settings/sections.py`, `systemstatus/service/SystemStatusService.java`, `components/SystemStatusChip.vue` |
 
 백엔드 파일의 앞부분 `backend/src/main/java/com/interview/` 와 `backend/src/main/` 은 줄였다. 단계별 설명 글은 `knowledge-graph.json` 의 `tour` 에 있다.
 
@@ -147,18 +147,18 @@ flowchart LR
 
 | 파일 | 줄 수 | 맡은 일 |
 |---|---|---|
-| `backend/.../newgrad/NewGradGeneration.java` | 1,815 | 신입 사전 리포트·질문 만들기 총괄, 다시 시도·실패 처리 |
-| `backend/.../experienced/ExpGeneration.java` | 1,798 | 경력 사전 리포트·면접 종류별 리포트·질문 묶음 만들기 |
-| `backend/.../newgrad/NewGradApplicantService.java` | 1,214 | 신입 지원자 파일 8종 저장, 질문·사전 리포트 조회와 다시 만들기 |
-| `backend/.../experienced/ExpQuestions.java` | 1,044 | 경력 질문 생성 결과를 화면용 상태와 상세로 조립 |
-| `backend/.../newgrad/NewGradScheduleService.java` | 974 | 신입 일정 파일 두 개와 평가위원조 조회·수정 |
-| `backend/.../newgrad/NewGradQuestions.java` | 888 | 신입 질문 생성 결과를 화면용 상태와 목록으로 조립 |
-| `backend/.../experienced/ExpStore.java` | 723 | 경력 지원자 정보·첨부파일·일정 저장 계층 |
-| `backend/.../experienced/ExpAttachments.java` | 712 | 경력 첨부파일 받기·글자 추출 |
+| `backend/.../newgrad/generation/service/NewGradGeneration.java` | 1,815 | 신입 사전 리포트·질문 만들기 총괄, 다시 시도·실패 처리 |
+| `backend/.../experienced/generation/service/ExpGeneration.java` | 1,798 | 경력 사전 리포트·면접 종류별 리포트·질문 묶음 만들기 |
+| `backend/.../newgrad/applicant/service/NewGradApplicantService.java` | 1,214 | 신입 지원자 파일 8종 저장, 질문·사전 리포트 조회와 다시 만들기 |
+| `backend/.../experienced/generation/service/ExpQuestions.java` | 1,044 | 경력 질문 생성 결과를 화면용 상태와 상세로 조립 |
+| `backend/.../newgrad/schedule/service/NewGradScheduleService.java` | 974 | 신입 일정 파일 두 개와 평가위원조 조회·수정 |
+| `backend/.../newgrad/generation/service/NewGradQuestions.java` | 888 | 신입 질문 생성 결과를 화면용 상태와 목록으로 조립 |
+| `backend/.../experienced/common/service/ExpStore.java` | 723 | 경력 지원자 정보·첨부파일·일정 저장 계층 |
+| `backend/.../experienced/attachment/service/ExpAttachments.java` | 712 | 경력 첨부파일 받기·글자 추출 |
 | `frontend/src/features/room/RoomPage.vue` | 689 | 경력 면접 방 화면 |
 | `frontend/src/features/newgrad/ScheduleTab.vue` | 533 | 신입 면접 일정 탭 |
 
-여러 곳에서 쓰는 공용 파일(고치면 영향이 넓다): `common/Times.java`, `common/json/Json.java`, `common/ApiException.java`, `agentconfig/Track.java`, `frontend/src/lib/labels.js`, `frontend/src/lib/format.js`, `frontend/src/stores/ui.js`, `agent/app/providers/base.py`, `agent/app/schemas/common.py`.
+여러 곳에서 쓰는 공용 파일(고치면 영향이 넓다): `common/Times.java`, `common/json/Json.java`, `common/ApiException.java`, `agentconfig/dto/Track.java`, `frontend/src/lib/labels.js`, `frontend/src/lib/format.js`, `frontend/src/stores/ui.js`, `agent/app/providers/base.py`, `agent/app/schemas/common.py`.
 
 ## 8. 이 문서의 한계
 

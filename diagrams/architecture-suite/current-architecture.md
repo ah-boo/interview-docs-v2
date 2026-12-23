@@ -8,7 +8,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 살펴본 날 | 2026-12-21 |
+| 살펴본 날 | 2026-12-21. 백엔드의 폴더와 클래스 자리는 2026-12-23 의 폴더 나누기에 맞춰 고쳤다 |
 | `interview-backend-v2` | HEAD `3937ae8`. 추적되지 않는 폴더 `build-check/` 가 하나 있다(그 밖의 변경 없음) |
 | `interview-agent-v2` | HEAD `3b1b57a`. 변경 없음 |
 | `interview-docs-v2` | HEAD `31d9b1d` |
@@ -24,7 +24,7 @@
 | **[추정]** | 코드와 문서를 이어서 판단한 것 |
 | **[모름]** | 레포에 근거가 없는 것. 사내 운영 환경에서 확인해야 한다 |
 
-살펴본 범위: 세 레포의 `AGENTS.md` · `docs/architecture.md`, 공통 문서 `02-architecture.md` · `03-api-contract.md` · `01-scope.md`, 백엔드 `build.gradle` · `application*.yml` · `@Scheduled` 가 붙은 클래스 전부 · 패키지 사이의 `import`, Agent `app/api/internal.py` · `app/live/ws.py` · `app/backend/client.py` · `app/graphs/report.py` · `config/providers.yaml`, 프론트 `src/api/http.js` · `src/features/room/room-socket.js`. 그 밖의 파일은 읽지 않았다. 읽지 않은 곳에 무엇이 "없다"고 말하지 않는다.
+살펴본 범위: 세 레포의 `AGENTS.md` · `docs/architecture.md`, 공통 문서 `02-architecture.md` · `03-api-contract.md` · `01-scope.md`, 백엔드 `build.gradle` · `application*.yml` · `@Scheduled` 로 도는 일 전부 · 패키지 사이의 `import`, Agent `app/api/internal.py` · `app/live/ws.py` · `app/backend/client.py` · `app/graphs/report.py` · `config/providers.yaml`, 프론트 `src/api/http.js` · `src/features/room/room-socket.js`. 그 밖의 파일은 읽지 않았다. 읽지 않은 곳에 무엇이 "없다"고 말하지 않는다.
 
 그림은 [diagrams.md](diagrams.md), 이미 내려진 결정의 기록은 [decisions/](decisions/) 에 있다.
 
@@ -42,8 +42,8 @@
 | --- | --- | --- |
 | 관리자(채용 담당자) | 신입 지원자 · 일정 파일 올리기, 경력 지원자 불러오기, 에이전트 · 질문 스타일 · 권한 관리 | **[문서]** frontend `docs/architecture.md` "화면의 묶음" |
 | 면접위원 | 사전 리포트 · 질문 읽기, 경력 면접 방 진행, 면접 뒤 AI 리포트 보기 | **[문서]** 같은 곳 |
-| 채용 시스템(경력) | 지원자 정보 · 첨부파일 · 면접 일정의 원천. 읽기 전용 뷰와 파일 API 로 읽는다. 뷰 · 칸 · API 의 모양은 아직 지어낸 것 | **[코드]** backend `experienced/ViewExperiencedSource` · `ExperiencedViewDb` · `ExperiencedFileApiClient`, `application.yml` 의 `app.experienced.view.*` · `EXP_FILE_API_URL`. **[문서]** backend `docs/experienced-view.md` |
-| 사내 사람 · 부서 표(`USERS` · `DEPARTMENT`) | 이름 · 부서 · 메일 주소를 읽는다(읽기만) | **[문서]** backend `AGENTS.md` 4장 `user.PersonDirectory`(`app.hr.mode`) |
+| 채용 시스템(경력) | 지원자 정보 · 첨부파일 · 면접 일정의 원천. 읽기 전용 뷰와 파일 API 로 읽는다. 뷰 · 칸 · API 의 모양은 아직 지어낸 것 | **[코드]** backend `experienced/sync/service/ViewExperiencedSource` · `ExperiencedViewDb` · `ExperiencedFileApiClient`, `application.yml` 의 `app.experienced.view.*` · `EXP_FILE_API_URL`. **[문서]** backend `docs/experienced-view.md` |
+| 사내 사람 · 부서 표(`USERS` · `DEPARTMENT`) | 이름 · 부서 · 메일 주소를 읽는다(읽기만) | **[문서]** backend `AGENTS.md` 4장 `user.service.PersonDirectory`(`app.hr.mode`) |
 | 사내 LLM, Whisper | 요약 · 질문 · 리포트 생성, 음성 받아 적기. 레포의 기본 설정은 가짜 구현(`impl: fake`) | **[코드]** agent `config/providers.yaml`, `app/providers/` |
 | 사내 메일(Knox) | 리포트 메일 보내기. 구현은 자리만 있고 기본은 끔 | **[코드]** `application.yml` `MAIL_MODE:off`. **[문서]** backend `docs/mail.md` |
 | 로그인(AD SSO) | 사내 로그인. 아직 구현되지 않음(개발용 로그인만 있다) | **[문서]** backend `docs/architecture.md` 3장 `AdSsoAuthProvider`(미구현) |
@@ -56,9 +56,11 @@
 | 백엔드 `interview-backend-v2` | DB 의 모든 읽기 · 쓰기, 인증 · 권한, 엑셀 처리, 신입 시즌 · 조, 경력 면접 방 · 리포트 · 메일의 상태, 주기 작업 | 모델 호출, 지시문, 음성 처리 | **[문서]** docs `02-architecture.md` 1장, backend `AGENTS.md` 9장 |
 | Agent `interview-agent-v2` | 받아 적기(STT), 문장 다듬기, 화자 판정, 질문 맞추기, 요약 · 질문 · 꼬리 질문 · 리포트 생성, 블라인드 검사 | DB 접근, 사용자 인증(방 입장권 검증만) | **[문서]** agent `AGENTS.md` 2장. **[코드]** `app/api/internal.py`, `app/live/ws.py` |
 
-### 3.1 백엔드의 안쪽 (기능 단위 패키지)
+### 3.1 백엔드의 안쪽 (업무 → 계층)
 
-패키지 하나에 그 기능의 controller · service · repository · entity · dto 가 모두 있다(계층별 패키지 없음). **[문서]** backend `AGENTS.md` 3장. 실제 폴더는 `src/main/java/com/interview/` 아래 14개다 **[코드]**.
+업무 폴더(기능 패키지) 아래를 계층 폴더(`controller` · `service` · `repository` · `mapper` · `entity` · `dto`)로 나눈다(2026-12-23). 큰 두 패키지 `experienced` · `newgrad` 는 그 사이에 업무 폴더가 한 단계 더 있다(예: `experienced/schedule/controller/`). 파일이 없는 폴더는 만들지 않는다. 이 규칙은 테스트 `tools/PackageStructureTest` 가 검사해, 어기면 빌드가 실패한다. **[문서]** backend `AGENTS.md` 3장. 실제 폴더는 `src/main/java/com/interview/` 아래 15개다 **[코드]**.
+
+`experienced` 의 업무 폴더: `applicant` · `attachment` · `sync` · `schedule` · `generation` · `room` · `report` · `my` · `common`. `newgrad`: `applicant` · `season` · `schedule` · `generation` · `my` · `common`. `agentconfig` · `auth` · `persona` · `systemstatus` · `user` 는 바로 아래에 계층 폴더를 둔다. 나머지 패키지는 작거나 공통이라 나누지 않았다.
 
 | 패키지 | 하는 일 |
 | --- | --- |
@@ -73,6 +75,7 @@
 | `mail` | 메일 보내는 곳(끔 · 로그 · Knox) |
 | `systemstatus` | 시스템 상태 · AI 모델 보기(읽기 전용) |
 | `common` | 오류 · 목록 응답, 시각, JSON 변환, 표 접두사, AI 작업 스레드풀(`JobConfig`) |
+| `scheduler` | 주기 작업 11개의 목록(언제 도는지와 잠금). 하는 일은 기능 쪽에 있다 |
 | `apidocs` · `seed` | API 문서 화면 설정 / 로컬 견본 데이터 |
 
 패키지 사이의 의존은 [diagrams.md](diagrams.md) 2번 그림에 있다(`import` 문에서 뽑은 것).
@@ -121,7 +124,7 @@
 | 화면 → 백엔드 | REST | access 토큰(JWT) | `/api/v1/**` | **[코드]** `src/api/http.js`. **[문서]** API 명세 2장 |
 | 화면 → Agent | WebSocket(음성은 올리고 이벤트는 받는다) | 백엔드가 준 방 입장권(JWT, 5분, 방 고정) | `/ws/v1/rooms/{roomId}` | **[코드]** agent `app/live/ws.py`, front `room-socket.js`. **[문서]** API 명세 3장 |
 | 백엔드 → Agent | REST | `X-Internal-Key` | `/internal/v1/briefings`, `/briefings/follow-ups`, `/briefings/restyle`, `/reports`, `/follow-ups/test`, `/rooms/{roomId}/finalize`, `/stats`, `/health` | **[코드]** backend `agent/HttpAgentClient`, agent `app/api/internal.py` |
-| Agent → 백엔드 | REST(콜백) | `X-Internal-Key` | `/internal/v1/rooms/{roomId}/context`, `/utterances`, `/follow-ups`, `/refined-transcript`, `/events` | **[코드]** agent `app/backend/client.py`, backend `experienced/ExpInternalRoomController`, `internal/InternalKeyFilter` |
+| Agent → 백엔드 | REST(콜백) | `X-Internal-Key` | `/internal/v1/rooms/{roomId}/context`, `/utterances`, `/follow-ups`, `/refined-transcript`, `/events` | **[코드]** agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter` |
 
 - Agent 주소는 화면이 설정으로 갖지 않는다. 백엔드의 `POST /rooms/{id}/ticket` 이 입장권과 함께 준다. **[문서]** frontend `AGENTS.md`
 - `/internal/v1/evaluations` 경로와 그래프는 Agent 와 `HttpAgentClient` 에 남아 있지만, 백엔드의 다른 패키지에서 부르는 곳을 찾지 못했다. **[코드]** (문서: 2026-12-06 부터 부르지 않는다)
@@ -130,21 +133,21 @@
 
 ## 6. 뒤에서 도는 일
 
-백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 를 켠다. `@Scheduled` 가 붙은 곳은 아래 11개다. **[코드]**
+백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 를 켠다. 뒤에서 도는 일은 아래 11개다. `@Scheduled` 는 `scheduler/Schedules` 한 파일에만 있고(메서드 9개. 15초마다 도는 신입 접수 셋을 한 메서드가 부른다), 하는 일은 표의 클래스에 있다. **[코드]**
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |
-| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
-| 신입 사전 리포트 · 질문 만들기 | `newgrad/NewGradGenerationRunner` | 30초마다 | 자기 표의 상태(만드는 중 · 다시 시도 · 실패)로 돈다. Agent 호출은 트랜잭션 밖 |
-| 신입 예약한 "모두 다시 만들기" | `newgrad/NewGradRegenPlanRunner` | 15초마다 | 표 `ITV_NEW_REGEN_SCHD` 의 예약(시즌 × 면접 종류)을 차례로 접수 |
-| 신입 "사전 리포트가 없는 지원자 모두 만들기" | `newgrad/NewGradBriefFill` | 15초마다 | 한 명씩 차례로 접수. 접수할 목록은 서버 메모리에만 있다(서버 한 대 기준) **[문서]** |
-| **신입 시즌 상태 바꾸기** | `newgrad/NewGradSeasonCloser` | 매일 00:10(`app.new-grad.auto-close-cron`), 서버가 뜬 직후에도 한 번 | 면접 날짜에 맞춰 시즌 상태를 바꾸고(`autoClose`), 면접 종료일 + 30일이 지난 시즌을 지운 것으로 표시한다(`autoDelete`) **[코드]** |
-| **경력 지원자 불러오기** | `experienced/ExpAutoSync` | 매일 19:30(`app.experienced.auto-sync-cron`) | 관리자가 "지원자 정보 가져오기"를 누른 것과 같다. 지원자 정보 받기와 면접 일정 받기가 차례로 돌고 따로 성공 · 실패한다 **[코드]** cron, **[문서]** 나머지 |
-| 경력 사전 리포트 · 질문 만들기 | `experienced/ExpGenerationRunner` | 30초마다 | 첨부파일이 끝나면 저녁을 기다리지 않고 만든다(`app.experienced.generate-on-sync`) **[문서]** |
-| 경력 멈춘 첨부파일 되돌리기 | `experienced/ExpExtractRecovery` | 5분마다 | 받기 · 글자 추출이 멈춘 첨부파일을 되돌린다 |
-| **경력 면접 뒤 AI 리포트** | `experienced/ExpReportWork` | 방을 끝낸 커밋 직후, 그리고 30초마다 | 7장 참고 |
-| 경력 리포트 메일 | `experienced/ExpMailWork` | 30초마다 | 메일 줄(`ITV_EXP_MAIL_SEND`)을 보낸다(메일이 켜져 있을 때) |
-| 권한 만료 | `user/PermissionInitializer` | 10분마다 | 기한이 지난 권한 정리(자세한 규칙은 읽지 않음) **[코드]** 주기만 |
+| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
+| 신입 사전 리포트 · 질문 만들기 | `newgrad/generation/service/NewGradGenerationRunner` | 30초마다 | 자기 표의 상태(만드는 중 · 다시 시도 · 실패)로 돈다. Agent 호출은 트랜잭션 밖 |
+| 신입 예약한 "모두 다시 만들기" | `newgrad/generation/service/NewGradRegenPlanRunner` | 15초마다 | 표 `ITV_NEW_REGEN_SCHD` 의 예약(시즌 × 면접 종류)을 차례로 접수 |
+| 신입 "사전 리포트가 없는 지원자 모두 만들기" | `newgrad/generation/service/NewGradBriefFill` | 15초마다 | 한 명씩 차례로 접수. 접수할 목록은 서버 메모리에만 있다(서버 한 대 기준) **[문서]** |
+| **신입 시즌 상태 바꾸기** | `newgrad/season/service/NewGradSeasonCloser` | 매일 00:10(`app.new-grad.auto-close-cron`), 서버가 뜬 직후에도 한 번 | 면접 날짜에 맞춰 시즌 상태를 바꾸고(`autoClose`), 면접 종료일 + 30일이 지난 시즌을 지운 것으로 표시한다(`autoDelete`) **[코드]** |
+| **경력 지원자 불러오기** | `experienced/sync/service/ExpAutoSync` | 매일 19:30(`app.experienced.auto-sync-cron`) | 관리자가 "지원자 정보 가져오기"를 누른 것과 같다. 지원자 정보 받기와 면접 일정 받기가 차례로 돌고 따로 성공 · 실패한다 **[코드]** cron, **[문서]** 나머지 |
+| 경력 사전 리포트 · 질문 만들기 | `experienced/generation/service/ExpGenerationRunner` | 30초마다 | 첨부파일이 끝나면 저녁을 기다리지 않고 만든다(`app.experienced.generate-on-sync`) **[문서]** |
+| 경력 멈춘 첨부파일 되돌리기 | `experienced/attachment/service/ExpExtractRecovery` | 5분마다 | 받기 · 글자 추출이 멈춘 첨부파일을 되돌린다 |
+| **경력 면접 뒤 AI 리포트** | `experienced/report/service/ExpReportWork` | 방을 끝낸 커밋 직후, 그리고 30초마다 | 7장 참고 |
+| 경력 리포트 메일 | `experienced/report/service/ExpMailWork` | 30초마다 | 메일 줄(`ITV_EXP_MAIL_SEND`)을 보낸다(메일이 켜져 있을 때) |
+| 권한 만료 | `user/service/PermissionInitializer` | 10분마다 | 기한이 지난 권한 정리(자세한 규칙은 읽지 않음) **[코드]** 주기만 |
 
 Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기 단계, 확정 단계), 면접 뒤 다시 받아 적기(사후 STT), 백엔드 저장 다시 시도 큐다. **[문서]** agent `docs/architecture.md` 4 · 5 · 7장
 
@@ -174,7 +177,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 5. 다시 받아 적은 말 기준(`REFINED`)으로 리포트를 다시 만든다. 저장되면 `ExpMailWork` 가 면접위원마다 메일 줄을 넣는다.
 6. Agent 는 음성을 지운다(다시 받아 적기에 실패하면 기본 30분 붙잡고 다시 시도한 뒤 지운다).
 
-**[코드]** backend `experienced/ExpReportWork`(`finalizeRoom` · `createReport` · `ReportBasis` · `mailWork.request`), agent `app/graphs/report.py`(`prepare → brief` 또는 `overview → competencies → career → checks → next_round` → `finalize`). **[문서]** 상태 이름과 실패 규칙은 backend `docs/architecture.md` 4장, agent `docs/architecture.md` 5장. 그림은 [diagrams.md](diagrams.md) 3번.
+**[코드]** backend `experienced/report/service/ExpReportWork`(`finalizeRoom` · `createReport` · `ReportBasis` · `mailWork.request`), agent `app/graphs/report.py`(`prepare → brief` 또는 `overview → competencies → career → checks → next_round` → `finalize`). **[문서]** 상태 이름과 실패 규칙은 backend `docs/architecture.md` 4장, agent `docs/architecture.md` 5장. 그림은 [diagrams.md](diagrams.md) 3번.
 
 리포트 내용에는 지원자 점수나 합격 여부 칸이 없다(`ReportContent`: 총평, 강점, 우려, 문답 요약, 역량, 이력 확인, 확인할 점의 결과). `checkResults.status` 는 지원자를 평가하는 값이 아니라고 명세에 적혀 있다. **[문서]** API 명세 4.3 → [결정 0003](decisions/0003-evaluation-stays-in-recruiting-system.md)
 
@@ -215,4 +218,4 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 - 공통 문서 `02-architecture.md` 의 구성 그림은 백엔드 → Oracle 을 "JPA" 로만 적었다. 지금은 조회에 MyBatis 도 쓴다(같은 문서의 본문에는 적혀 있다).
 - 채용 시스템 뷰 · 파일 API 의 실제 모양, 사내 로그인, 사내 메일, 실제 Redis, 실제 모델 호출은 레포 안에서 확인할 수 없다. **확인 필요**
 - 화면 레포는 파일을 읽은 뒤에 판(HEAD `729ad1d`)을 확인했다. 읽는 사이에 커밋이 있었을 수 있어, 화면 부분은 읽은 때의 파일 기준이다.
-- 이 문서가 낡는 때: 서비스 사이 경로(API 명세 3 · 4 · 5장), `@Scheduled` 클래스, 패키지 구성, `application*.yml` 의 교체 설정이 바뀔 때.
+- 이 문서가 낡는 때: 서비스 사이 경로(API 명세 3 · 4 · 5장), `scheduler/Schedules`, 패키지 구성, `application*.yml` 의 교체 설정이 바뀔 때.

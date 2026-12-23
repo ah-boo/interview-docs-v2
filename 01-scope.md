@@ -34,7 +34,7 @@
 | 신입: 채용 시즌마다 지원자 파일 8종 · 면접 일정 파일 2종 올리기, 실패 행 표시 | **과제** | 구현(열 이름은 가정) | backend `newgrad`, frontend 신입 |
 | 블라인드 항목(성별·생년월일·가족 등) 제외 | **과제** | 구현(기준은 가정) | backend 엑셀 매핑, agent 블라인드 규칙 |
 | 면접관 ↔ 면접자 매칭 | 기존(현업이 정한다). **과제**는 받은 것을 읽는다: 신입은 일정 파일 2종으로 조를 만들고, 경력은 가져온 일정의 면접위원을 쓴다. 자동 매칭은 없앴다 | 구현 | backend `newgrad`, `experienced` |
-| 경력 데이터 받기: 채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다(11/18 회의. 받은 것은 아직 없다) | **과제** | 구현(가져오기 · 첨부 글자 추출 · 일정 맞추기. 채용 시스템의 뷰를 읽는 구현도 있다. 2026-12-09) / 자리(실제 뷰 · 칸 이름과 파일 API 맞추기, 실제 추출기. 추출기는 견본이다) | backend `experienced/ExperiencedSource`(`ViewExperiencedSource`), `AttachmentExtractor`, `docs/experienced-view.md` |
+| 경력 데이터 받기: 채용 시스템의 읽기 전용 DB 테이블에서 읽기로 했다(11/18 회의. 받은 것은 아직 없다) | **과제** | 구현(가져오기 · 첨부 글자 추출 · 일정 맞추기. 채용 시스템의 뷰를 읽는 구현도 있다. 2026-12-09) / 자리(실제 뷰 · 칸 이름과 파일 API 맞추기, 실제 추출기. 추출기는 견본이다) | backend `experienced/sync/service/ExperiencedSource`(`ViewExperiencedSource`), `experienced/attachment/service/AttachmentExtractor`, `docs/experienced-view.md` |
 | 사전 리포트(면접관 시점 요약) | **과제** | 구현 | agent `briefing` 그래프 |
 | 사전 질문(JD 기반, 이력서 기반) | **과제** | 구현 | agent `briefing` 그래프(질문 은행은 2026-12-15 에 없앴다) |
 | 면접자 유형(신입: 장학생 · 공채 · 인턴 전환, 경력: 일반 경력 · 박사 · 경력 석사) 저장과 거르기 | **과제** | 구현(유형은 백엔드 enum `ApplicantType`. 공통 코드는 2026-12-15 에 없앴다. Agent가 유형 코드와 이름을 받아 질문 지시문에 싣는다). 사내 모델로 확인하지 못했다 | backend `newgrad`, `experienced`, agent `briefing` |
@@ -69,7 +69,7 @@
 | 내 평가: 경력 면접위원이 리포트 항목마다 적는 평가 글 | **과제** | 없앴다(2026-12-16. 2026-12-05 에 넣었던 것). 평가는 채용 시스템에서 적는다 | - |
 | 준비된 질문이 도움이 됐는지 피드백 | **과제** | 없앴다(2026-12-06. 옛 면접 표와 함께 없애고 다시 만들지 않았다. API 명세 2.6) | - |
 | 공식 평가 입력 | 기존(채용 시스템). 연동 없음, 복사·붙여넣기. 11/18 회의에서 바로 연동하는 것이 가장 좋다는 의견이 있었다. 할 수 있는지 답을 받지 못했다([05-open-questions.md](05-open-questions.md) 47번) | - | - |
-| 리포트 메일 발송(Knox 메일) | **과제** | 구현(보내는 틀. 기본 꺼짐) / 자리(사내 메일 연결) | backend `experienced/ExpMailWork`, `mail/KnoxMailSender` |
+| 리포트 메일 발송(Knox 메일) | **과제** | 구현(보내는 틀. 기본 꺼짐) / 자리(사내 메일 연결) | backend `experienced/report/service/ExpMailWork`, `mail/KnoxMailSender` |
 
 ## 4. 공통 요구
 

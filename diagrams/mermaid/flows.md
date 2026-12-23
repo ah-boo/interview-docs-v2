@@ -2,7 +2,7 @@
 
 > 다른 문서에 그대로 붙여 쓸 수 있는 간단한 그림 다섯 개다. 그림마다 두 줄 설명이 붙어 있다.
 >
-> 근거: [03-api-contract.md](../../03-api-contract.md)(7 · 10 · 11 · 14 · 17장), [02-architecture.md](../../02-architecture.md) 2장, backend `experienced/ExpSchedule.java` · `ExpInterviewSession.java` · `ExpInterviewReport.java`. 2026-12-21 기준.
+> 근거: [03-api-contract.md](../../03-api-contract.md)(7 · 10 · 11 · 14 · 17장), [02-architecture.md](../../02-architecture.md) 2장, backend `experienced/schedule/service/ExpSchedule.java` · `experienced/room/entity/ExpInterviewSession.java` · `experienced/report/entity/ExpInterviewReport.java`. 2026-12-21 기준.
 >
 > 화면 이름 "질문 스타일"은 API · DB · 코드에서는 "페르소나"다(2026-12-18 에 화면 글자만 바꿨다).
 

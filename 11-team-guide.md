@@ -25,7 +25,7 @@
   | 레포 | 맡는 것 | 스택 |
   | --- | --- | --- |
   | `interview-frontend` | 화면, 마이크 수집 | Vue 3, JavaScript, Vite 4, Tailwind 3 |
-  | `interview-backend` | DB의 모든 읽기·쓰기, 인증·권한, 엑셀, 상태 관리 | Java 8, Spring Boot 2.7.5, JPA(쓰기) · MyBatis(여러 표 조회), Oracle |
+  | `interview-backend` | DB의 모든 읽기·쓰기, 인증·권한, 엑셀, 상태 관리. 폴더는 업무 → 계층 순(예: `experienced/schedule/controller`) | Java 8, Spring Boot 2.7.5, JPA(쓰기) · MyBatis(여러 표 조회), Oracle |
   | `interview-agent` | AI와 음성(전사, 화자 구분, 꼬리질문, 평가, 보고서) | Python 3.12, FastAPI, LangGraph |
 
   외부에서는 새 목업 기준으로 다시 만든 것을 `interview-frontend-v2` · `interview-backend-v2` · `interview-agent-v2` · `interview-docs-v2` 라는 이름으로 올렸다. 이 문서에서 frontend · backend · agent 라고 적은 것은 이 레포들이다.

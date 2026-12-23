@@ -1,12 +1,12 @@
 # understand-anything 산출물
 
-understand-anything 스킬로 코드 세 레포(백엔드 · 프론트엔드 · AI 에이전트)를 분석한 결과다. 분석 기준일은 2026-12-21 이다. 2026-12-23 에 신입 JD 표(`ITV_NEW_JD_MST`)와 그 엔티티를 손으로 더하고 표마다의 칸 수를 맞췄으며, 12-21 뒤의 다른 코드 변경은 들어 있지 않다.
+understand-anything 스킬로 코드 세 레포(백엔드 · 프론트엔드 · AI 에이전트)를 분석한 결과다. 분석 기준일은 2026-12-21 이다. 2026-12-23 에 신입 JD 표(`ITV_NEW_JD_MST`)와 그 엔티티를 손으로 더하고 표마다의 칸 수를 맞췄다. 같은 날 백엔드 폴더 나누기(업무 → 계층)에 맞춰 파일 경로를 옮기고, 셋으로 나뉜 컨트롤러 두 개(`ExperiencedController` · `NewGradController`)를 새 컨트롤러로 바꿨다. 12-21 뒤의 다른 코드 변경은 들어 있지 않다.
 
 ## 파일
 
 | 파일 | 내용 |
 |---|---|
-| `knowledge-graph.json` | 코드 지식 그래프. 노드 686개(파일 519, API 엔드포인트 113, DB 테이블 54), 연결 1,982개, 레이어 9개, 읽는 순서(투어) 13단계 |
+| `knowledge-graph.json` | 코드 지식 그래프. 노드 690개(파일 523, API 엔드포인트 113, DB 테이블 54), 연결 1,990개, 레이어 9개, 읽는 순서(투어) 13단계 |
 | `domain-graph.json` | 업무 흐름 그래프. 업무 영역 6개, 흐름 28개, 단계 175개, 영역 사이 연결 11개 |
 | `onboarding.md` | 새 개발자용 온보딩 안내. 구조, 규칙, 읽는 순서, 업무 흐름, 조심할 파일 |
 | `README.md` | 이 파일 |
@@ -32,7 +32,7 @@ JSON 을 직접 볼 때의 구조:
 - `layers[]` — 레이어 이름과 속한 노드, `containerLabels` 는 레이어 안의 묶음(패키지 · 기능 폴더)
 - `tour[]` — 읽는 순서
 
-연결 종류: `imports`(가져다 씀), `depends_on`(같은 패키지의 클래스를 씀, 매퍼 인터페이스 → XML), `contains`(파일 → 엔드포인트, 스키마 → 테이블), `defines_schema`(JPA 엔티티 → 테이블), `reads_from`(MyBatis XML → 테이블), `calls`(서비스 사이 REST 호출), `subscribes`(면접 방 화면 → 에이전트 WebSocket).
+연결 종류: `imports`(가져다 씀), `depends_on`(같은 기능 패키지의 클래스를 씀. 계층 폴더가 달라도 같은 기능이면 이것이다, 매퍼 인터페이스 → XML), `contains`(파일 → 엔드포인트, 스키마 → 테이블), `defines_schema`(JPA 엔티티 → 테이블), `reads_from`(MyBatis XML → 테이블), `calls`(서비스 사이 REST 호출), `subscribes`(면접 방 화면 → 에이전트 WebSocket).
 
 ## 분석 범위와 만든 방식
 

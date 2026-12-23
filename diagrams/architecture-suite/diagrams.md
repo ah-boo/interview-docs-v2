@@ -87,11 +87,11 @@ flowchart LR
 | 화면 → 백엔드 | frontend `src/api/http.js`(`VITE_API_BASE_URL`), API 명세 2장 |
 | 화면 → Agent | frontend `src/features/room/room-socket.js`, agent `app/live/ws.py` 의 `/ws/v1/rooms/{room_id}` |
 | 백엔드 → Agent | backend `agent/HttpAgentClient`, agent `app/api/internal.py` |
-| Agent → 백엔드 | agent `app/backend/client.py`, backend `experienced/ExpInternalRoomController`, `internal/InternalKeyFilter` |
+| Agent → 백엔드 | agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter` |
 | 백엔드 → Oracle | backend `build.gradle`(`ojdbc8`, MyBatis 2.3.2), `AGENTS.md` 2.1절 |
 | 백엔드 → Redis | `application-prod.yml`(`token-store.type: redis`, Sentinel) |
-| 백엔드 → 채용 시스템 | backend `experienced/ViewExperiencedSource` · `ExperiencedViewDb` · `ExperiencedFileApiClient`(`app.experienced.source=fake\|view`) |
-| 백엔드 → 사내 사람 표 | backend `AGENTS.md` 4장 `user.PersonDirectory`(`app.hr.mode`) |
+| 백엔드 → 채용 시스템 | backend `experienced/sync/service/ViewExperiencedSource` · `ExperiencedViewDb` · `ExperiencedFileApiClient`(`app.experienced.source=fake\|view`) |
+| 백엔드 → 사내 사람 표 | backend `AGENTS.md` 4장 `user.service.PersonDirectory`(`app.hr.mode`) |
 | 백엔드 → 메일 | `application.yml` `MAIL_MODE:off`, backend `mail/` |
 | Agent → 모델 | agent `config/providers.yaml`(기본 `impl: fake`), `app/providers/` |
 | Agent → Redis | agent `app/state/`, agent `docs/architecture.md` 6장(실제 Redis 로는 검증하지 못했다고 적혀 있다) |
@@ -100,7 +100,7 @@ flowchart LR
 
 ## 2. 백엔드 패키지 의존 (지금 상태)
 
-- 종류: 구성 요소 의존 그림. `src/main/java/com/interview/<패키지>` 안의 `import com.interview.<다른 패키지>` 를 모아 그렸다(2026-12-21, HEAD `3937ae8`).
+- 종류: 구성 요소 의존 그림. `src/main/java/com/interview/<패키지>` 안의 `import com.interview.<다른 패키지>` 를 모아 그렸다(2026-12-21, HEAD `3937ae8`. 2026-12-23 에 다시 뽑아 `scheduler` 를 더했다. 업무 폴더 안의 계층 폴더는 그리지 않는다).
 - 화살표 `A --> B` 는 "A 가 B 의 클래스를 가져다 쓴다"는 뜻이다.
 - 읽기 쉽게 **`common`(공통 도구)과 `auth`(로그인 · 보안)로 가는 화살표는 뺐다.** 빠진 것은 그림 아래 표에 있다.
 
@@ -125,6 +125,7 @@ flowchart TB
         user["user<br/>사람 정보 · 권한"]
         auth["auth<br/>로그인 · 토큰"]
         common["common<br/>오류 · 시각 · 스레드풀"]
+        scheduler["scheduler<br/>주기 작업의 목록"]
         seed["seed<br/>로컬 견본"]
         apidocs["apidocs<br/>API 문서 화면"]
     end
@@ -156,6 +157,10 @@ flowchart TB
     auth --> internal
     internal --> auth
     seed --> agentconfig
+    scheduler --> briefing
+    scheduler --> experienced
+    scheduler --> newgrad
+    scheduler --> user
     common --> agent
 ```
 
@@ -236,12 +241,12 @@ sequenceDiagram
 | 단계 | 근거 |
 | --- | --- |
 | 1 ~ 3 | backend `docs/architecture.md` 4장 "면접 후"(`POST /rooms/{ERM}/end`, `ITV_EXP_INTV_RPT`) |
-| 4 ~ 5, 7 ~ 11 | backend `experienced/ExpReportWork`(`afterCommit`, `@Scheduled` `app.experienced.report.poll-millis`, `agentClient.finalizeRoom`, `agentClient.createReport`, `ReportBasis.LIVE` · `REFINED`) |
+| 4 ~ 5, 7 ~ 11 | backend `experienced/report/service/ExpReportWork`(`afterCommit`, `scheduler/Schedules` 가 `app.experienced.report.poll-millis` 마다 부름, `agentClient.finalizeRoom`, `agentClient.createReport`, `ReportBasis.LIVE` · `REFINED`) |
 | 6 | agent `app/api/internal.py` `POST /rooms/{room_id}/finalize`(202), agent `docs/architecture.md` 5장 |
 | 8 ~ 9 | agent `app/graphs/report.py`(`prepare` → `brief` 또는 `overview → competencies → career → checks → next_round` → `finalize`) |
-| 12 ~ 15 | agent `app/live/post_stt.py`, `app/backend/client.py`(`PUT /rooms/{room_id}/refined-transcript`), backend `experienced/ExpInternalRoomController` · `ExpRoomCallbacks.replaceRefined` |
-| 16 ~ 21 | backend `experienced/ExpReportWork`(`refined` 일 때 `mailWork.request`) |
-| 22 ~ 23 | backend `experienced/ExpMailWork`(표 `ITV_EXP_MAIL_SEND`), `application.yml` `MAIL_MODE:off` |
+| 12 ~ 15 | agent `app/live/post_stt.py`, `app/backend/client.py`(`PUT /rooms/{room_id}/refined-transcript`), backend `experienced/room/controller/ExpInternalRoomController` · `experienced/room/service/ExpRoomCallbacks.replaceRefined` |
+| 16 ~ 21 | backend `experienced/report/service/ExpReportWork`(`refined` 일 때 `mailWork.request`) |
+| 22 ~ 23 | backend `experienced/report/service/ExpMailWork`(표 `ITV_EXP_MAIL_SEND`), `application.yml` `MAIL_MODE:off` |
 | 24 ~ 25 | frontend `lib/poll.js`, `features/interviewer/ReviewPage.vue` |
 
 리포트 내용(`ReportContent`)에는 지원자 점수 · 합격 여부 칸이 없다(API 명세 4.3). 관련 결정은 [decisions/0003](decisions/0003-evaluation-stays-in-recruiting-system.md).

@@ -29,11 +29,11 @@
 
 ## 따라오는 것
 
-- 매퍼 인터페이스는 주인 기능 패키지에 `…QueryMapper` 로, XML 은 `src/main/resources/mapper/<기능>/` 에 둔다. 지금 `experienced` 4개, `newgrad` 4개가 있다.
+- 매퍼 인터페이스는 주인 업무 폴더의 `mapper` 에 `…QueryMapper` 로(결과 클래스 `…Row` 는 `dto` 에), XML 은 `src/main/resources/mapper/<기능>/` 에 둔다. 지금 `experienced` 4개, `newgrad` 4개가 있다.
 - 결과는 엔티티가 아니라 조회 전용 DTO(`…Row`)로 받는다. 칸마다 별칭을 달아야 하고, 빠지면 그 값은 오류 없이 null 이 된다.
 - 같은 트랜잭션에서 JPA 로 저장한 뒤 MyBatis 로 읽으면 아직 DB 에 가지 않은 변경은 보이지 않는다. 읽기 전에 flush 하거나 저장과 조회를 나눈다.
 - 표 · 칸 이름이 바뀌면 매퍼 XML 도 함께 고쳐야 한다. `TablePrefixTest` · `MapperColumnTest` 가 표 · 칸 이름을 검사하지만 별칭의 뜻이 맞는지는 검사되지 않는다.
-- 예외가 하나 있다: 채용 시스템 뷰를 읽는 매퍼(`experienced.ExperiencedViewQueryMapper`, `recruit-view/`)는 따로 연결하고 Oracle 에서만 돈다.
+- 예외가 하나 있다: 채용 시스템 뷰를 읽는 매퍼(`experienced.sync.mapper.ExperiencedViewQueryMapper`, `recruit-view/`)는 따로 연결하고 Oracle 에서만 돈다.
 
 ## 근거
 
