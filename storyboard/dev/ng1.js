@@ -114,7 +114,7 @@ module.exports = [
     save: [
       '시즌 안의 내용을 바꾸는 API 는 NewGradSeasons.writable 로 시즌을 찾는다. 마감이면 409 SEASON_CLOSED 로 막힌다.',
       '면접위원 화면은 신입 면접위원 권한이 남아 있으면 마감한 시즌의 조도 보인다. 지운 시즌은 보이지 않는다(NewGradSeasons.forInterviewer).',
-      '이름이 default-season-name 과 같은 시즌은 지워도 서버가 다시 뜰 때 새로 만들어진다(NewGradSeasonInitializer). 시즌 없는 옛 주소가 쓰는 기본 시즌이다.',
+      '기본 시즌(default-season-name)은 시즌이 한 번도 없던 DB 에서 서버가 처음 뜰 때만 만든다(NewGradSeasonInitializer). 이름을 바꾸거나 지운 뒤에는 다시 만들지 않는다. 시즌 없는 옛 주소가 쓰는 시즌이다.',
     ],
     errors: [
       ['400', 'SEASON_NAME_REQUIRED', '이름이 비었다'], ['400', 'SEASON_NAME_TOO_LONG', '이름이 60자를 넘는다'], ['409', 'SEASON_NAME_TAKEN', '지우지 않은 시즌에 같은 이름이 있다'],

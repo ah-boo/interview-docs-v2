@@ -97,7 +97,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 인터넷이 아예 없는 것은 아니다(2026-11-30 사용자 확인). 패키지는 사내 미러를 거쳐 받는 것으로 알고 있지만 확실하지 않다(같은 날 사용자). 사내에서 가장 먼저 확인한다: 미러의 주소, 외부 저장소(npm · Maven · pip)에 바로 닿는지. 아래는 사내 미러에서 받는 것을 기준으로 적었다.
 
-**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 431건이다(frontend npm 230, backend Maven 138 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
+**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 434건이다(frontend npm 230, backend Maven 141 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
 
 - [ ] **frontend**: `package-lock.json` 포함. 사내 npm 미러에 모든 패키지·버전이 있는지 목록으로 확인(`npm ls --all`). 글꼴(Pretendard)은 npm 패키지로 번들돼 있어 CDN이 필요 없다
 - [ ] **backend**: Gradle wrapper(`gradlew`, `gradle/wrapper/`) 포함. 사내에서 Gradle 7.5.1 배포본을 받을 주소로 `gradle-wrapper.properties`의 `distributionUrl`을 바꿔야 할 수 있다. 의존성 목록(`./gradlew dependencies`)을 사내 Maven 미러와 대조
@@ -111,9 +111,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 ## 2. 반입 직후 (사내, 아직 사내 자원에 붙이기 전)
 
-- [ ] 세 레포를 사내 Git에 올린다. 반입한 코드가 `main`의 시작점이다
-- [ ] 세 레포 각각 `main`에서 `dev`를 만들어 올린다(`git switch -c dev && git push -u origin dev`). 이후 작업 브랜치는 모두 `dev`에서 딴다([06-collaboration.md](06-collaboration.md) 2장)
-- [ ] 사내 Git에서 기본 브랜치를 `dev`로 바꾼다. 새로 받은 사람이 `dev`에서 시작하고 PR의 대상도 `dev`가 되게 하기 위해서다
+- [ ] 세 레포를 사내 Git에 올린다. 반입한 코드가 `main`의 시작점이다. 작업 브랜치는 `main`에서 따고 PR로 `main`에 합친다([06-collaboration.md](06-collaboration.md) 2장)
 - [ ] 세 `main`에 같은 시작 태그를 붙인다(예: `import-2026-11`). 나중에 "반입 때 상태"와 비교할 기준이 된다
 - [ ] `main`에 직접 푸시하지 않기로 세 명이 확인한다. 사내 Git에 브랜치 보호 기능이 있으면 `main`에 걸고, 없으면 약속으로 지킨다(올리는 사람은 병합 담당 한 명)
 - [ ] 각 레포 루트에서 OpenCode를 열어 `AGENTS.md`와 skill이 읽히는지 확인("이 레포의 skill 목록을 알려 줘")
