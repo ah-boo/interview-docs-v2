@@ -241,10 +241,10 @@ sequenceDiagram
 | 단계 | 근거 |
 | --- | --- |
 | 1 ~ 3 | backend `docs/architecture.md` 4장 "면접 후"(`POST /rooms/{ERM}/end`, `ITV_EXP_INTV_RPT`) |
-| 4 ~ 5, 7 ~ 11 | backend `experienced/report/service/ExpReportWork`(`afterCommit`, `@Scheduled` `app.experienced.report.poll-millis`, `agentClient.finalizeRoom`, `agentClient.createReport`, `ReportBasis.LIVE` · `REFINED`) |
+| 4 ~ 5, 7 ~ 11 | backend `experienced/report/service/ExpReportWork`(`afterCommit`, `scheduler/Schedules` 가 `app.experienced.report.poll-millis` 마다 부름, `agentClient.finalizeRoom`, `agentClient.createReport`, `ReportBasis.LIVE` · `REFINED`) |
 | 6 | agent `app/api/internal.py` `POST /rooms/{room_id}/finalize`(202), agent `docs/architecture.md` 5장 |
 | 8 ~ 9 | agent `app/graphs/report.py`(`prepare` → `brief` 또는 `overview → competencies → career → checks → next_round` → `finalize`) |
-| 12 ~ 15 | agent `app/live/post_stt.py`, `app/backend/client.py`(`PUT /rooms/{room_id}/refined-transcript`), backend `experienced/room/controller/ExpInternalRoomController` · `ExpRoomCallbacks.replaceRefined` |
+| 12 ~ 15 | agent `app/live/post_stt.py`, `app/backend/client.py`(`PUT /rooms/{room_id}/refined-transcript`), backend `experienced/room/controller/ExpInternalRoomController` · `experienced/room/service/ExpRoomCallbacks.replaceRefined` |
 | 16 ~ 21 | backend `experienced/report/service/ExpReportWork`(`refined` 일 때 `mailWork.request`) |
 | 22 ~ 23 | backend `experienced/report/service/ExpMailWork`(표 `ITV_EXP_MAIL_SEND`), `application.yml` `MAIL_MODE:off` |
 | 24 ~ 25 | frontend `lib/poll.js`, `features/interviewer/ReviewPage.vue` |

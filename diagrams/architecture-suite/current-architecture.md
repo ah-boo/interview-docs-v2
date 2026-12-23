@@ -24,7 +24,7 @@
 | **[추정]** | 코드와 문서를 이어서 판단한 것 |
 | **[모름]** | 레포에 근거가 없는 것. 사내 운영 환경에서 확인해야 한다 |
 
-살펴본 범위: 세 레포의 `AGENTS.md` · `docs/architecture.md`, 공통 문서 `02-architecture.md` · `03-api-contract.md` · `01-scope.md`, 백엔드 `build.gradle` · `application*.yml` · `@Scheduled` 가 붙은 클래스 전부 · 패키지 사이의 `import`, Agent `app/api/internal.py` · `app/live/ws.py` · `app/backend/client.py` · `app/graphs/report.py` · `config/providers.yaml`, 프론트 `src/api/http.js` · `src/features/room/room-socket.js`. 그 밖의 파일은 읽지 않았다. 읽지 않은 곳에 무엇이 "없다"고 말하지 않는다.
+살펴본 범위: 세 레포의 `AGENTS.md` · `docs/architecture.md`, 공통 문서 `02-architecture.md` · `03-api-contract.md` · `01-scope.md`, 백엔드 `build.gradle` · `application*.yml` · `@Scheduled` 로 도는 일 전부 · 패키지 사이의 `import`, Agent `app/api/internal.py` · `app/live/ws.py` · `app/backend/client.py` · `app/graphs/report.py` · `config/providers.yaml`, 프론트 `src/api/http.js` · `src/features/room/room-socket.js`. 그 밖의 파일은 읽지 않았다. 읽지 않은 곳에 무엇이 "없다"고 말하지 않는다.
 
 그림은 [diagrams.md](diagrams.md), 이미 내려진 결정의 기록은 [decisions/](decisions/) 에 있다.
 
@@ -133,7 +133,7 @@
 
 ## 6. 뒤에서 도는 일
 
-백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 를 켠다. `@Scheduled` 가 붙은 곳은 아래 11개다. **[코드]**
+백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 를 켠다. 뒤에서 도는 일은 아래 11개다. `@Scheduled` 는 `scheduler/Schedules` 한 파일에만 있고(메서드 9개. 15초마다 도는 신입 접수 셋을 한 메서드가 부른다), 하는 일은 표의 클래스에 있다. **[코드]**
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |
@@ -218,4 +218,4 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 - 공통 문서 `02-architecture.md` 의 구성 그림은 백엔드 → Oracle 을 "JPA" 로만 적었다. 지금은 조회에 MyBatis 도 쓴다(같은 문서의 본문에는 적혀 있다).
 - 채용 시스템 뷰 · 파일 API 의 실제 모양, 사내 로그인, 사내 메일, 실제 Redis, 실제 모델 호출은 레포 안에서 확인할 수 없다. **확인 필요**
 - 화면 레포는 파일을 읽은 뒤에 판(HEAD `729ad1d`)을 확인했다. 읽는 사이에 커밋이 있었을 수 있어, 화면 부분은 읽은 때의 파일 기준이다.
-- 이 문서가 낡는 때: 서비스 사이 경로(API 명세 3 · 4 · 5장), `@Scheduled` 클래스, 패키지 구성, `application*.yml` 의 교체 설정이 바뀔 때.
+- 이 문서가 낡는 때: 서비스 사이 경로(API 명세 3 · 4 · 5장), `scheduler/Schedules`, 패키지 구성, `application*.yml` 의 교체 설정이 바뀔 때.

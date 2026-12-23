@@ -61,7 +61,7 @@ C4Context
 | 면접위원 | 신입: 내 조의 지원자 사전 리포트 · 질문을 보고 물은 질문을 표시한다. 경력: 면접 전 준비 → 면접 방(받아 적기, 꼬리 질문) → 면접 후 AI 리포트 | 화면 `interview-frontend-v2/src/features/interviewer/`, `room/` |
 | 면접 지원 서비스 | 이 문서가 다루는 전체. 레포 셋(화면 · 백엔드 · Agent)과 DB | `interview-frontend-v2`, `interview-backend-v2`, `interview-agent-v2` |
 | 채용 시스템 | 경력 지원자 정보 · 첨부파일 원본 · 면접 일정의 원천. 기본 설정은 견본(`fake`)이고, 뷰 이름 · 칸 · 파일 API 모양은 사내에서 맞춘다 | 읽는 쪽: `experienced/sync/service/ViewExperiencedSource`, `ExperiencedViewDb`, `ExperiencedFileApiClient`, `src/main/resources/recruit-view/` |
-| 사내 사람 · 부서 정보 | 사람 이름 · 부서 · 메일 주소. 우리 표와 같은 DB 계정에 있는 사내 표를 읽기만 한다 | 읽는 쪽: `user/service/DbPersonDirectory`, `HrUser`, `HrDepartment` |
+| 사내 사람 · 부서 정보 | 사람 이름 · 부서 · 메일 주소. 우리 표와 같은 DB 계정에 있는 사내 표를 읽기만 한다 | 읽는 쪽: `user/service/DbPersonDirectory`, `user/entity/HrUser` · `HrDepartment` |
 | 사내 LLM | 요약 · 질문 · 꼬리 질문 · 리포트 생성. 기본 설정은 가짜 모델이고 실제 호출은 사내에서 확인한다 | 부르는 쪽: `interview-agent-v2/app/providers/`, 설정 `config/providers.yaml` |
 | 사내 Whisper | 음성 → 글자(실시간, 면접 뒤 다시 받아 적기) | 부르는 쪽: `interview-agent-v2/app/providers/whisper_http.py` |
 | Knox 메일 | 경력 면접 리포트를 면접위원에게 보낸다. 지금은 꺼짐(`off`) 또는 로그만(`log`)이고 실제 발송 구현은 자리만 있다 | `mail/KnoxMailSender`(자리), `mail/LogMailSender` |

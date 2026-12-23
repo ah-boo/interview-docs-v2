@@ -40,4 +40,4 @@
 - `minutes/03-minutes-2026-11-25.md` 1장 D12
 - `minutes/07-minutes-2026-12-16.md` 1장 D13
 - docs `02-architecture.md` 머리말과 4장 제목, `03-api-contract.md` 7장
-- 코드: backend `agentconfig/service/AgentConfigService` · `AgentConfigDefaults` · `Agent.liveEnabled`, agent `app/settings/sections.py`(`retention`)
+- 코드: backend `agentconfig/service/AgentConfigService` · `AgentConfigDefaults` · `agentconfig/entity/Agent.liveEnabled`, agent `app/settings/sections.py`(`retention`)

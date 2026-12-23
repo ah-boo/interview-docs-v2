@@ -147,14 +147,14 @@ flowchart LR
 
 | 파일 | 줄 수 | 맡은 일 |
 |---|---|---|
-| `backend/.../newgrad/NewGradGeneration.java` | 1,815 | 신입 사전 리포트·질문 만들기 총괄, 다시 시도·실패 처리 |
-| `backend/.../experienced/ExpGeneration.java` | 1,798 | 경력 사전 리포트·면접 종류별 리포트·질문 묶음 만들기 |
-| `backend/.../newgrad/NewGradApplicantService.java` | 1,214 | 신입 지원자 파일 8종 저장, 질문·사전 리포트 조회와 다시 만들기 |
-| `backend/.../experienced/ExpQuestions.java` | 1,044 | 경력 질문 생성 결과를 화면용 상태와 상세로 조립 |
-| `backend/.../newgrad/NewGradScheduleService.java` | 974 | 신입 일정 파일 두 개와 평가위원조 조회·수정 |
-| `backend/.../newgrad/NewGradQuestions.java` | 888 | 신입 질문 생성 결과를 화면용 상태와 목록으로 조립 |
-| `backend/.../experienced/ExpStore.java` | 723 | 경력 지원자 정보·첨부파일·일정 저장 계층 |
-| `backend/.../experienced/ExpAttachments.java` | 712 | 경력 첨부파일 받기·글자 추출 |
+| `backend/.../newgrad/generation/service/NewGradGeneration.java` | 1,815 | 신입 사전 리포트·질문 만들기 총괄, 다시 시도·실패 처리 |
+| `backend/.../experienced/generation/service/ExpGeneration.java` | 1,798 | 경력 사전 리포트·면접 종류별 리포트·질문 묶음 만들기 |
+| `backend/.../newgrad/applicant/service/NewGradApplicantService.java` | 1,214 | 신입 지원자 파일 8종 저장, 질문·사전 리포트 조회와 다시 만들기 |
+| `backend/.../experienced/generation/service/ExpQuestions.java` | 1,044 | 경력 질문 생성 결과를 화면용 상태와 상세로 조립 |
+| `backend/.../newgrad/schedule/service/NewGradScheduleService.java` | 974 | 신입 일정 파일 두 개와 평가위원조 조회·수정 |
+| `backend/.../newgrad/generation/service/NewGradQuestions.java` | 888 | 신입 질문 생성 결과를 화면용 상태와 목록으로 조립 |
+| `backend/.../experienced/common/service/ExpStore.java` | 723 | 경력 지원자 정보·첨부파일·일정 저장 계층 |
+| `backend/.../experienced/attachment/service/ExpAttachments.java` | 712 | 경력 첨부파일 받기·글자 추출 |
 | `frontend/src/features/room/RoomPage.vue` | 689 | 경력 면접 방 화면 |
 | `frontend/src/features/newgrad/ScheduleTab.vue` | 533 | 신입 면접 일정 탭 |
 
