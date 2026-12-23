@@ -1,10 +1,10 @@
 # DB 구조 그림 (ERD) — 영역별
 
 > 만든 날: 2026-12-21. 지금 있는 스키마를 그대로 그린 문서다(새 설계 제안이 아니다).
-> 근거: backend `db/oracle/schema.sql`(표 53개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 209개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
+> 근거: backend `db/oracle/schema.sql`(표 54개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 210개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
 > 만든 방법: skill `database-schema-designer` 의 순서(엔티티 → 관계 → 공통 관심사 → Mermaid `erDiagram`)를 지금 스키마에 거꾸로 적용했다.
 
-> **2026-12-23: 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다**(표 54개. 3.1절 · 5장). 머리말의 수(표 53개 등)는 만든 날 기준이다.
+> **2026-12-23: 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다**(표 54개. 3.1절 · 5장). 머리말의 수도 이 날 기준으로 고쳤다(만든 날에는 표 53개 · CHECK 209개).
 
 > **2026-12-22: 외래 키 제약은 걸지 않기로 했다.** 관계는 그대로이고, 어느 칸이 어느 표를 가리키는지는 `design-constraints.sql` 의 `-- 참조(제약 없음)` 주석에 있다. 맞추는 것은 서버가 하고, 부모 없는 줄은 `check-references.sql` 로 찾는다(backend `docs/database.md` 3장).
 
@@ -157,7 +157,6 @@ erDiagram
     ITV_NEW_RECRT_MST {
         string RECRT_ID PK "채용 시즌 ID(NGR...)"
         string RECRT_NM "시즌 이름"
-        string APLCNT_TYPE "지원자 유형"
         string STAT "상태(READY, OPEN, CLOSED)"
         date INTV_STRT_DT "면접 시작일"
         date INTV_END_DT "면접 종료일"
@@ -181,6 +180,7 @@ erDiagram
     ITV_NEW_APLCNT_MST {
         string RECRT_ID PK, FK "채용 시즌 ID"
         string APLCNT_NO PK "지원자 번호(접수번호)"
+        string APLCNT_TYPE "지원자 유형(채용차수로 정한다)"
         string NM "이름"
         string APLY_DIV "지원부문"
         string JOB_GRP "그룹직군"

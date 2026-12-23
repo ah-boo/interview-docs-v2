@@ -28,7 +28,7 @@ flowchart LR
   FE["화면 (frontend)<br/>src/api/index.js"]
   BE["백엔드 (backend)<br/>REST 컨트롤러"]
   AG["AI 에이전트 (agent)<br/>app/api/internal.py · app/live/ws.py"]
-  DB[("Oracle<br/>ITV_* 테이블 53개")]
+  DB[("Oracle<br/>ITV_* 테이블 54개")]
   FE -- "REST /api/v1 (JWT)" --> BE
   BE -- "REST /internal/v1 (X-Internal-Key)<br/>HttpAgentClient" --> AG
   AG -- "REST /internal/v1/rooms/{roomId}<br/>app/backend/client.py" --> BE
@@ -43,7 +43,7 @@ flowchart LR
 
 ## 3. 코드 구조 (레이어)
 
-그래프의 노드 684개(파일 518, 엔드포인트 113, 테이블 53)를 아홉 레이어로 나눴다.
+그래프의 노드 686개(파일 519, 엔드포인트 113, 테이블 54)를 아홉 레이어로 나눴다.
 
 | 레이어 | 노드 수 | 들어 있는 것 | 먼저 볼 파일 |
 |---|---|---|---|
@@ -51,8 +51,8 @@ flowchart LR
 | 프론트엔드 상태 · API 연동 | 31 | `src/api`, 라우터, Pinia 스토어, `src/lib` | `api/index.js`, `router/index.js`, `stores/auth.js`, `lib/labels.js` |
 | 백엔드 API · 인증 | 141 | 컨트롤러와 엔드포인트, 로그인·토큰, 공통 웹 처리 | `auth/SecurityConfig.java`, `auth/AuthService.java`, `newgrad/NewGradController.java`, `experienced/ExperiencedController.java` |
 | 백엔드 업무 로직 | 181 | 트랙별 서비스, 자료 적재, 생성 작업, 에이전트 호출, 메일, 시스템 상태 | `newgrad/NewGradGeneration.java`, `experienced/ExpGeneration.java`, `agent/AgentClient.java`, `common/Times.java` |
-| 백엔드 데이터 접근 | 76 | JPA 엔티티, MyBatis 매퍼 인터페이스와 XML | `experienced/ExpInterviewSchedule.java`, `resources/mapper/**` |
-| DB 스키마 | 54 | `db/oracle/schema.sql` 과 테이블 53개(경력 `ITV_EXP_*` 25, 신입 `ITV_NEW_*` 19, 공통 9) | `db/oracle/schema.sql` |
+| 백엔드 데이터 접근 | 77 | JPA 엔티티, MyBatis 매퍼 인터페이스와 XML | `experienced/ExpInterviewSchedule.java`, `resources/mapper/**` |
+| DB 스키마 | 55 | `db/oracle/schema.sql` 과 테이블 54개(경력 `ITV_EXP_*` 25, 신입 `ITV_NEW_*` 20, 공통 9) | `db/oracle/schema.sql` |
 | AI 에이전트 API · 실시간 | 33 | 내부 REST API, 면접 방 WebSocket, 음성 처리, 화자 판정 | `app/api/internal.py`, `app/live/ws.py`, `app/live/session.py` |
 | AI 에이전트 코어 | 59 | LangGraph 그래프, 프롬프트, 모델 공급자, 블라인드 필터, 설정 | `app/graphs/briefing.py`, `app/providers/base.py`, `app/blind/filter.py` |
 | 설정 · 빌드 · 문서 | 17 | 레포별 설정 파일, 빌드 스크립트, README | `backend/src/main/resources/application.yml`, `agent/config/providers.yaml` |
