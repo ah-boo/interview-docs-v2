@@ -58,4 +58,10 @@ for f in sorted(glob.glob('specs/*.json')):
     out[sid] = {**{k: sp.get(k) for k in ('id', 'name', 'kind', 'path', 'role', 'src', 'purpose', 'prev', 'next', 'rules')},
                 'img': f'build/{sid}.png', 'pw': crop.width, 'ph': crop.height, 'marks': marks}
 if not CHECK: json.dump(out, open('build/screens.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+# 설명 파일이 없는 그림(현업용 상세기획서에서 쓴다): 질문 상세 팝업 · 질문 탭을 연 질문 창
+if not CHECK:
+    for sid, box in (('IV-04p', (118, 340, 1010, 896)), ('IV-04q', None)):
+        im = Image.open(f'shots/{sid}.png').convert('RGB'); k = im.width / 1440
+        if box: im = im.crop([int(v * k) for v in box])
+        im.quantize(colors=256, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(f'build/{sid}.png', optimize=True)
 print(len(out), 'screens'); print('\n'.join(warn) or 'no warnings')
