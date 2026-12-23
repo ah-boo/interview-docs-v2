@@ -196,7 +196,7 @@ module.exports = [
 
   { title: 'DB 를 다룰 때', blocks: [
     { h: '공통 규칙', list: [
-      '표는 54개이고 이름은 ITV_ 로 시작한다. 개발 환경은 앞에 DEV_ 가 붙는다(app.db.table-prefix).',
+      '표는 55개이고 이름은 ITV_ 로 시작한다. 개발 환경은 앞에 DEV_ 가 붙는다(app.db.table-prefix).',
       '거의 모든 표에 공통 칸이 있다: REG_ID · REG_DT(등록), UPD_ID · UPD_DT(수정), DEL_YN(삭제). 서버가 넣은 줄의 ID 는 SYSTEM 이다.',
       '글자 ID 는 머리글자 3자 + 날짜 8자 + 번호 8자다. DatedIdGenerator 가 만든다.',
       '참 · 거짓은 Y · N, 시각은 업무 시간대의 값으로 넣는다.',
@@ -276,7 +276,7 @@ module.exports = [
     ] },
     { h: '제한 시간(초)', cols: [{ t: '일', w: 2.6, b: 1 }, { t: '신입', w: 1.5 }, { t: '경력', w: 1.5 }], rows: [['사전 리포트 · 질문 만들기', '120', '300'], ['AI 리포트', '120', '3,600'], ['꼬리 질문 시험', '30', '30'], ['면접 방 마무리', '-', '30']] },
     { h: '프롬프트와 모델의 자리(interview-agent-v2)', cols: [{ t: '폴더', w: 1.6, b: 1 }, { t: '담긴 것', w: 4 }], rows: [
-      ['app/prompts', 'AI 에 보내는 글. 화면에서 고친 지침이 여기에 끼워진다'],
+      ['app/prompts', 'AI 에 보내는 글. 화면에서 고친 지침이 여기에 끼워진다. DB 의 프롬프트 표(ITV_PROMPT_MST)는 만들기만 했고 아직 읽는 곳이 없다'],
       ['app/graphs', '일마다의 차례. 만들기 → 모양 검사 → 규칙 검사'],
       ['app/schemas', '백엔드와 주고받는 값의 모양'],
       ['app/providers', '모델을 부르는 구현. 고르는 것은 config/providers.yaml 이다'],
