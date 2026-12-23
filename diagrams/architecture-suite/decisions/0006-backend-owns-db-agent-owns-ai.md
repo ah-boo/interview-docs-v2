@@ -42,5 +42,5 @@ docs `02-architecture.md` 1장 "경계의 이유"에 적힌 것:
 - backend `AGENTS.md` 9장, `docs/architecture.md` 1장
 - agent `AGENTS.md` 2장 "DB에 직접 닿지 않는다", `docs/architecture.md` 1 · 6장
 - frontend `AGENTS.md` "다른 레포와의 관계"
-- 코드: backend `agent/HttpAgentClient` · `experienced/ExpInternalRoomController` · `internal/InternalKeyFilter`, agent `app/backend/client.py` · `app/live/ws.py`
+- 코드: backend `agent/HttpAgentClient` · `experienced/room/controller/ExpInternalRoomController` · `internal/InternalKeyFilter`, agent `app/backend/client.py` · `app/live/ws.py`
 - 회의록(13 · 14 · 16 · 26 · 30 · 31): 이 결정에 대한 내용 없음

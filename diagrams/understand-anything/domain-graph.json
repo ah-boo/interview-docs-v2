@@ -113,7 +113,7 @@
     "local 전용"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/DevLoginController.java"
+   "filePath": "backend/src/main/java/com/interview/auth/controller/DevLoginController.java"
   },
   {
    "id": "step:dev-login:confirm-identity",
@@ -124,7 +124,7 @@
     "인증 제공자"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/DevLoginAuthProvider.java"
+   "filePath": "backend/src/main/java/com/interview/auth/service/DevLoginAuthProvider.java"
   },
   {
    "id": "step:dev-login:sync-and-check-grant",
@@ -136,7 +136,7 @@
     "동기화"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/GrantService.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/GrantService.java"
   },
   {
    "id": "step:dev-login:issue-tokens",
@@ -148,7 +148,7 @@
     "JWT"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/AuthService.java"
+   "filePath": "backend/src/main/java/com/interview/auth/service/AuthService.java"
   },
   {
    "id": "step:dev-login:route-by-role",
@@ -198,7 +198,7 @@
     "JWT"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/JwtAuthenticationFilter.java"
+   "filePath": "backend/src/main/java/com/interview/auth/service/JwtAuthenticationFilter.java"
   },
   {
    "id": "step:request-auth-and-token-refresh:respond-unauthorized",
@@ -210,7 +210,7 @@
     "401"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/SecurityConfig.java"
+   "filePath": "backend/src/main/java/com/interview/auth/service/SecurityConfig.java"
   },
   {
    "id": "step:request-auth-and-token-refresh:receive-refresh",
@@ -221,7 +221,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/AuthController.java"
+   "filePath": "backend/src/main/java/com/interview/auth/controller/AuthController.java"
   },
   {
    "id": "step:request-auth-and-token-refresh:reissue-tokens",
@@ -232,7 +232,7 @@
     "토큰"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/auth/AuthService.java"
+   "filePath": "backend/src/main/java/com/interview/auth/service/AuthService.java"
   },
   {
    "id": "step:request-auth-and-token-refresh:redirect-to-login",
@@ -270,7 +270,7 @@
     "관리자 전용"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/AdminUserController.java"
+   "filePath": "backend/src/main/java/com/interview/user/controller/AdminUserController.java"
   },
   {
    "id": "step:interviewer-grant-sync:start-sync",
@@ -281,7 +281,7 @@
     "권한"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/GrantService.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/GrantService.java"
   },
   {
    "id": "step:interviewer-grant-sync:read-new-grad-basis",
@@ -293,7 +293,7 @@
     "권한 근거"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGrantSource.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/common/service/NewGradGrantSource.java"
   },
   {
    "id": "step:interviewer-grant-sync:read-experienced-basis",
@@ -305,7 +305,7 @@
     "권한 근거"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedGrantSource.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/common/service/ExperiencedGrantSource.java"
   },
   {
    "id": "step:interviewer-grant-sync:sync-permission-rows",
@@ -316,7 +316,7 @@
     "권한 연결"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/PermissionService.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/PermissionService.java"
   },
   {
    "id": "step:interviewer-grant-sync:show-grant-period",
@@ -365,7 +365,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/AdminUserController.java"
+   "filePath": "backend/src/main/java/com/interview/user/controller/AdminUserController.java"
   },
   {
    "id": "step:admin-role-management:apply-admin-change",
@@ -376,7 +376,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/AdminUserService.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/AdminUserService.java"
   },
   {
    "id": "step:admin-role-management:lookup-person",
@@ -387,7 +387,7 @@
     "사내 정보"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/PersonDirectory.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/PersonDirectory.java"
   },
   {
    "id": "step:admin-role-management:grant-personal-admin",
@@ -398,7 +398,7 @@
     "권한 연결"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/PermissionService.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/PermissionService.java"
   },
   {
    "id": "step:admin-role-management:grant-department-admin",
@@ -409,7 +409,7 @@
     "부서 권한"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/user/DepartmentAdmins.java"
+   "filePath": "backend/src/main/java/com/interview/user/service/DepartmentAdmins.java"
   },
   {
    "id": "domain:new-grad-recruitment",
@@ -485,7 +485,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/season/controller/NewGradSeasonController.java"
   },
   {
    "id": "step:new-grad-season-create:create-season",
@@ -496,7 +496,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/season/service/NewGradSeasonService.java"
   },
   {
    "id": "step:new-grad-season-create:check-applicant-type",
@@ -518,7 +518,7 @@
     "엔티티"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRecruitment.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/season/entity/NewGradRecruitment.java"
   },
   {
    "id": "flow:new-grad-season-auto-close",
@@ -544,7 +544,7 @@
     "예약 작업"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonCloser.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/season/service/NewGradSeasonCloser.java"
   },
   {
    "id": "step:new-grad-season-auto-close:switch-season-state",
@@ -555,7 +555,7 @@
     "상태 전환"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/season/service/NewGradSeasonService.java"
   },
   {
    "id": "step:new-grad-season-auto-close:delete-old-closed-season",
@@ -566,7 +566,7 @@
     "자동 삭제"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradSeasonService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/season/service/NewGradSeasonService.java"
   },
   {
    "id": "flow:new-grad-applicant-file-upload",
@@ -604,7 +604,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/applicant/controller/NewGradApplicantController.java"
   },
   {
    "id": "step:new-grad-applicant-file-upload:handle-applicant-upload",
@@ -615,7 +615,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradApplicantService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/applicant/service/NewGradApplicantService.java"
   },
   {
    "id": "step:new-grad-applicant-file-upload:read-excel-rows",
@@ -628,7 +628,7 @@
     "블라인드"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/ExcelNewGradFileReader.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/applicant/service/ExcelNewGradFileReader.java"
   },
   {
    "id": "step:new-grad-applicant-file-upload:map-and-validate-rows",
@@ -640,7 +640,7 @@
     "검증"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRowMapper.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/applicant/service/NewGradRowMapper.java"
   },
   {
    "id": "step:new-grad-applicant-file-upload:store-applicant-rows",
@@ -651,7 +651,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradStore.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/common/service/NewGradStore.java"
   },
   {
    "id": "flow:new-grad-schedule-file-upload",
@@ -689,7 +689,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/controller/NewGradScheduleController.java"
   },
   {
    "id": "step:new-grad-schedule-file-upload:handle-schedule-upload",
@@ -700,7 +700,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/service/NewGradScheduleService.java"
   },
   {
    "id": "step:new-grad-schedule-file-upload:read-schedule-rows",
@@ -711,7 +711,7 @@
     "엑셀"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/ExcelNewGradFileReader.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/applicant/service/ExcelNewGradFileReader.java"
   },
   {
    "id": "step:new-grad-schedule-file-upload:store-schedule",
@@ -722,7 +722,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleStore.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/service/NewGradScheduleStore.java"
   },
   {
    "id": "step:new-grad-schedule-file-upload:group-into-teams",
@@ -733,7 +733,7 @@
     "조"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGroups.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/service/NewGradGroups.java"
   },
   {
    "id": "step:new-grad-schedule-file-upload:review-schedule",
@@ -781,7 +781,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/controller/NewGradScheduleController.java"
   },
   {
    "id": "step:new-grad-group-edit:save-group",
@@ -792,7 +792,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/service/NewGradScheduleService.java"
   },
   {
    "id": "step:new-grad-group-edit:apply-group-diff",
@@ -803,7 +803,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradScheduleStore.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/service/NewGradScheduleStore.java"
   },
   {
    "id": "step:new-grad-group-edit:touch-group-modified",
@@ -815,7 +815,7 @@
     "동시 수정"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradInterviewerGroup.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/schedule/entity/NewGradInterviewerGroup.java"
   },
   {
    "id": "domain:experienced-recruitment",
@@ -892,7 +892,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/controller/ExperiencedSyncController.java"
   },
   {
    "id": "step:exp-applicant-sync:coordinate-sync",
@@ -903,7 +903,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedSyncService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/service/ExperiencedSyncService.java"
   },
   {
    "id": "step:exp-applicant-sync:begin-import-record",
@@ -915,7 +915,7 @@
     "중복 실행 방지"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpImports.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/service/ExpImports.java"
   },
   {
    "id": "step:exp-applicant-sync:fetch-from-recruit-system",
@@ -926,7 +926,7 @@
     "가져오는 곳"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedSource.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/service/ExperiencedSource.java"
   },
   {
    "id": "step:exp-applicant-sync:import-applicants",
@@ -937,7 +937,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpImporter.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/service/ExpImporter.java"
   },
   {
    "id": "step:exp-applicant-sync:save-interview-schedules",
@@ -948,7 +948,7 @@
     "면접 일정"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpInterviewSchedules.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/schedule/service/ExpInterviewSchedules.java"
   },
   {
    "id": "flow:exp-auto-sync",
@@ -974,7 +974,7 @@
     "예약 작업"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpAutoSync.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/service/ExpAutoSync.java"
   },
   {
    "id": "step:exp-auto-sync:call-sync-service",
@@ -985,7 +985,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedSyncService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/service/ExperiencedSyncService.java"
   },
   {
    "id": "step:exp-auto-sync:record-system-import",
@@ -996,7 +996,7 @@
     "기록"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpImport.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/sync/entity/ExpImport.java"
   },
   {
    "id": "flow:exp-attachment-re-extract",
@@ -1033,7 +1033,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/applicant/controller/ExperiencedApplicantController.java"
   },
   {
    "id": "step:exp-attachment-re-extract:accept-re-extract",
@@ -1044,7 +1044,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedApplicantService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/applicant/service/ExperiencedApplicantService.java"
   },
   {
    "id": "step:exp-attachment-re-extract:run-extract-on-worker",
@@ -1055,7 +1055,7 @@
     "작업 스레드"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpAttachments.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/attachment/service/ExpAttachments.java"
   },
   {
    "id": "step:exp-attachment-re-extract:extract-text",
@@ -1066,7 +1066,7 @@
     "추출기"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/AttachmentExtractor.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/attachment/service/AttachmentExtractor.java"
   },
   {
    "id": "step:exp-attachment-re-extract:record-extract-result",
@@ -1078,7 +1078,7 @@
     "상태"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpAttachment.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/attachment/entity/ExpAttachment.java"
   },
   {
    "id": "flow:exp-schedule-view",
@@ -1115,7 +1115,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/schedule/controller/ExperiencedScheduleController.java"
   },
   {
    "id": "step:exp-schedule-view:build-schedule-list",
@@ -1126,7 +1126,7 @@
     "조회"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpScheduleList.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/schedule/service/ExpScheduleList.java"
   },
   {
    "id": "step:exp-schedule-view:query-schedule-rows",
@@ -1149,7 +1149,7 @@
     "응답"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpScheduleItems.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/schedule/service/ExpScheduleItems.java"
   },
   {
    "id": "domain:ai-briefing-generation",
@@ -1229,7 +1229,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/controller/NewGradQuestionController.java"
   },
   {
    "id": "step:new-grad-fill-missing-briefs:queue-by-interview-date",
@@ -1241,7 +1241,7 @@
     "동시 수 제한"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradBriefFill.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradBriefFill.java"
   },
   {
    "id": "step:new-grad-fill-missing-briefs:mark-generating",
@@ -1252,7 +1252,7 @@
     "생성 총괄"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGeneration.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradGeneration.java"
   },
   {
    "id": "step:new-grad-fill-missing-briefs:run-on-ai-thread-pool",
@@ -1264,7 +1264,7 @@
     "재시도"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGenerationRunner.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradGenerationRunner.java"
   },
   {
    "id": "step:new-grad-fill-missing-briefs:build-blind-profile",
@@ -1276,7 +1276,7 @@
     "프로필"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradCandidates.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradCandidates.java"
   },
   {
    "id": "step:new-grad-fill-missing-briefs:call-agent",
@@ -1337,7 +1337,7 @@
     "대상 수집"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradNightBatch.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradNightBatch.java"
   },
   {
    "id": "step:night-auto-generation:accept-generation",
@@ -1348,7 +1348,7 @@
     "생성 총괄"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGeneration.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradGeneration.java"
   },
   {
    "id": "step:night-auto-generation:run-generation",
@@ -1359,7 +1359,7 @@
     "스레드풀"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGenerationRunner.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradGenerationRunner.java"
   },
   {
    "id": "step:night-auto-generation:show-night-batch-state",
@@ -1409,7 +1409,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/controller/NewGradQuestionController.java"
   },
   {
    "id": "step:new-grad-regenerate-check:accept-regenerate",
@@ -1420,7 +1420,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradApplicantService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/applicant/service/NewGradApplicantService.java"
   },
   {
    "id": "step:new-grad-regenerate-check:save-regen-plan",
@@ -1431,7 +1431,7 @@
     "예약"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRegenPlan.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/entity/NewGradRegenPlan.java"
   },
   {
    "id": "step:new-grad-regenerate-check:run-plan-in-turn",
@@ -1442,7 +1442,7 @@
     "주기 작업"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradRegenPlanRunner.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradRegenPlanRunner.java"
   },
   {
    "id": "step:new-grad-regenerate-check:generate-again",
@@ -1453,7 +1453,7 @@
     "생성 총괄"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradGeneration.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradGeneration.java"
   },
   {
    "id": "flow:exp-auto-generation",
@@ -1480,7 +1480,7 @@
     "자동 생성 규칙"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpAutoGeneration.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/service/ExpAutoGeneration.java"
   },
   {
    "id": "step:exp-auto-generation:mark-generating",
@@ -1491,7 +1491,7 @@
     "생성 총괄"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpGeneration.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/service/ExpGeneration.java"
   },
   {
    "id": "step:exp-auto-generation:run-on-thread-pool",
@@ -1503,7 +1503,7 @@
     "재시도"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpGenerationRunner.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/service/ExpGenerationRunner.java"
   },
   {
    "id": "step:exp-auto-generation:build-blind-profile",
@@ -1515,7 +1515,7 @@
     "프로필"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpCandidates.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/service/ExpCandidates.java"
   },
   {
    "id": "step:exp-auto-generation:find-job-description",
@@ -1526,7 +1526,7 @@
     "JD"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpJobDescriptions.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/service/ExpJobDescriptions.java"
   },
   {
    "id": "step:exp-auto-generation:call-agent",
@@ -1548,7 +1548,7 @@
     "엔티티"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpPreInterviewReport.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/entity/ExpPreInterviewReport.java"
   },
   {
    "id": "flow:agent-briefing-graph",
@@ -1752,7 +1752,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedMyController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/my/controller/ExperiencedMyController.java"
   },
   {
    "id": "step:exp-interview-prep:check-interviewer-and-load",
@@ -1764,7 +1764,7 @@
     "권한 검사"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedMyService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/my/service/ExperiencedMyService.java"
   },
   {
    "id": "step:exp-interview-prep:build-brief",
@@ -1775,7 +1775,7 @@
     "사전 리포트"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpBrief.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/generation/service/ExpBrief.java"
   },
   {
    "id": "step:exp-interview-prep:read-prep-page",
@@ -1847,7 +1847,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradMyController.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/my/controller/NewGradMyController.java"
   },
   {
    "id": "step:new-grad-group-interview:serve-my-group",
@@ -1858,7 +1858,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradMyService.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/my/service/NewGradMyService.java"
   },
   {
    "id": "step:new-grad-group-interview:open-question-window",
@@ -1902,7 +1902,7 @@
     "물었음"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradAskedMarks.java"
+   "filePath": "backend/src/main/java/com/interview/newgrad/generation/service/NewGradAskedMarks.java"
   },
   {
    "id": "flow:exp-room-open-and-connect",
@@ -1940,7 +1940,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/controller/ExpRoomController.java"
   },
   {
    "id": "step:exp-room-open-and-connect:check-room-access",
@@ -1951,7 +1951,7 @@
     "권한 검사"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomAccess.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomAccess.java"
   },
   {
    "id": "step:exp-room-open-and-connect:open-room-and-issue-ticket",
@@ -1963,7 +1963,7 @@
     "입장권"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomService.java"
   },
   {
    "id": "step:exp-room-open-and-connect:restore-room-data",
@@ -2115,7 +2115,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomCallbacks.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomCallbacks.java"
   },
   {
    "id": "flow:live-follow-up-recommendation",
@@ -2176,7 +2176,7 @@
     "내부 API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpInternalRoomController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/controller/ExpInternalRoomController.java"
   },
   {
    "id": "step:live-follow-up-recommendation:save-recommendation",
@@ -2188,7 +2188,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomCallbacks.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomCallbacks.java"
   },
   {
    "id": "step:live-follow-up-recommendation:adopt-in-tree",
@@ -2212,7 +2212,7 @@
     "채택"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomService.java"
   },
   {
    "id": "domain:post-interview-report-and-agent-ops",
@@ -2293,7 +2293,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomService.java"
   },
   {
    "id": "step:exp-post-interview-report:queue-and-poll-report",
@@ -2305,7 +2305,7 @@
     "재시도"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpReportWork.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/report/service/ExpReportWork.java"
   },
   {
    "id": "step:exp-post-interview-report:call-agent-finalize-and-report",
@@ -2350,7 +2350,7 @@
     "엔티티"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpInterviewReport.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/report/entity/ExpInterviewReport.java"
   },
   {
    "id": "step:exp-post-interview-report:review-report",
@@ -2432,7 +2432,7 @@
     "내부 API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpInternalRoomController.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/controller/ExpInternalRoomController.java"
   },
   {
    "id": "step:refined-transcript-and-report-redo:save-refined-transcript",
@@ -2444,7 +2444,7 @@
     "저장"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpRoomCallbacks.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/room/service/ExpRoomCallbacks.java"
   },
   {
    "id": "step:refined-transcript-and-report-redo:redo-report-with-refined",
@@ -2455,7 +2455,7 @@
     "재생성"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpReportWork.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/report/service/ExpReportWork.java"
   },
   {
    "id": "flow:report-mail-delivery",
@@ -2481,7 +2481,7 @@
     "작업"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpReportWork.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/report/service/ExpReportWork.java"
   },
   {
    "id": "step:report-mail-delivery:queue-and-send",
@@ -2493,7 +2493,7 @@
     "재시도"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpMailWork.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/report/service/ExpMailWork.java"
   },
   {
    "id": "step:report-mail-delivery:send-mail",
@@ -2515,7 +2515,7 @@
     "엔티티"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExpMailDelivery.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/report/entity/ExpMailDelivery.java"
   },
   {
    "id": "step:report-mail-delivery:admin-check-delivery",
@@ -2576,7 +2576,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/agentconfig/AgentConfigController.java"
+   "filePath": "backend/src/main/java/com/interview/agentconfig/controller/AgentConfigController.java"
   },
   {
    "id": "step:agent-kind-ai-settings:create-agent-with-settings",
@@ -2587,7 +2587,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/agentconfig/AgentConfigService.java"
+   "filePath": "backend/src/main/java/com/interview/agentconfig/service/AgentConfigService.java"
   },
   {
    "id": "step:agent-kind-ai-settings:edit-question-prep",
@@ -2598,7 +2598,7 @@
     "질문 준비"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/agentconfig/QuestionPrepService.java"
+   "filePath": "backend/src/main/java/com/interview/agentconfig/service/QuestionPrepService.java"
   },
   {
    "id": "step:agent-kind-ai-settings:edit-follow-up-guideline",
@@ -2609,7 +2609,7 @@
     "꼬리 질문 설정"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/agentconfig/FollowUpSettingService.java"
+   "filePath": "backend/src/main/java/com/interview/agentconfig/service/FollowUpSettingService.java"
   },
   {
    "id": "step:agent-kind-ai-settings:edit-report-criteria",
@@ -2620,7 +2620,7 @@
     "리포트 설정"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/agentconfig/ReportSettingService.java"
+   "filePath": "backend/src/main/java/com/interview/agentconfig/service/ReportSettingService.java"
   },
   {
    "id": "flow:system-status-check",
@@ -2657,7 +2657,7 @@
     "API"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/systemstatus/SystemStatusController.java"
+   "filePath": "backend/src/main/java/com/interview/systemstatus/controller/SystemStatusController.java"
   },
   {
    "id": "step:system-status-check:assemble-status",
@@ -2668,7 +2668,7 @@
     "서비스"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/systemstatus/SystemStatusService.java"
+   "filePath": "backend/src/main/java/com/interview/systemstatus/service/SystemStatusService.java"
   },
   {
    "id": "step:system-status-check:read-experienced-stats",
@@ -2679,7 +2679,7 @@
     "집계"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/experienced/ExperiencedStatusService.java"
+   "filePath": "backend/src/main/java/com/interview/experienced/common/service/ExperiencedStatusService.java"
   },
   {
    "id": "step:system-status-check:read-ai-models",
@@ -2690,7 +2690,7 @@
     "AI 모델"
    ],
    "complexity": "simple",
-   "filePath": "backend/src/main/java/com/interview/systemstatus/AiModelService.java"
+   "filePath": "backend/src/main/java/com/interview/systemstatus/service/AiModelService.java"
   }
  ],
  "edges": [

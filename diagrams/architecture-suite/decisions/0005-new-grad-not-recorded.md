@@ -26,7 +26,7 @@
 
 ## 따라오는 것
 
-- 실시간 기능을 쓰는지는 신입 · 경력이 아니라 그 면접의 에이전트 설정 `liveEnabled` 가 정한다. 신입은 켤 수 없다: 백엔드 `agentconfig/AgentConfigService` 가 경력이 아니면 막고, 기본값도 경력만 켜져 있다(`AgentConfigDefaults`).
+- 실시간 기능을 쓰는지는 신입 · 경력이 아니라 그 면접의 에이전트 설정 `liveEnabled` 가 정한다. 신입은 켤 수 없다: 백엔드 `agentconfig/service/AgentConfigService` 가 경력이 아니면 막고, 기본값도 경력만 켜져 있다(`AgentConfigDefaults`).
 - 신입은 면접 방이 없다. 방 정보 조회 · WebSocket · 방 마무리 호출이 오지 않고 사전 리포트 요청만 Agent 에 간다(agent `AGENTS.md` 9장).
 - 신입은 면접 뒤 AI 리포트가 없다(받아 적은 말이 없다). 조 화면에서 사전 리포트와 질문을 보고 물은 질문만 표시한다(frontend `docs/architecture.md`).
 - 신입 질문은 양이 많아 저녁에 미리 만든다(`briefing/BriefingNightBatch`. `minutes/03-minutes-2026-11-25.md` D12).
@@ -40,4 +40,4 @@
 - `minutes/03-minutes-2026-11-25.md` 1장 D12
 - `minutes/07-minutes-2026-12-16.md` 1장 D13
 - docs `02-architecture.md` 머리말과 4장 제목, `03-api-contract.md` 7장
-- 코드: backend `agentconfig/AgentConfigService` · `AgentConfigDefaults` · `Agent.liveEnabled`, agent `app/settings/sections.py`(`retention`)
+- 코드: backend `agentconfig/service/AgentConfigService` · `AgentConfigDefaults` · `Agent.liveEnabled`, agent `app/settings/sections.py`(`retention`)

@@ -4,7 +4,7 @@
 >
 > 읽는 사람: 개발자. 업무 담당자는 1장(시스템 컨텍스트)과 2장(컨테이너)까지만 보아도 된다.
 >
-> 근거: `02-architecture.md`, 세 레포의 `docs/architecture.md` · `AGENTS.md`, 그리고 코드(`interview-backend-v2/src/main/java/com/interview/`, `interview-agent-v2/app/`, `interview-frontend-v2/src/`). 2026-12-21 의 코드 기준이다.
+> 근거: `02-architecture.md`, 세 레포의 `docs/architecture.md` · `AGENTS.md`, 그리고 코드(`interview-backend-v2/src/main/java/com/interview/`, `interview-agent-v2/app/`, `interview-frontend-v2/src/`). 2026-12-21 의 코드 기준이고, 백엔드의 폴더와 컨트롤러 이름은 2026-12-23 의 폴더 나누기에 맞췄다.
 >
 > 그림은 Mermaid 의 C4 문법이다. Mermaid 를 그려 주는 뷰어(GitHub, VS Code 의 Mermaid 미리보기 등)에서 보인다.
 
@@ -60,12 +60,12 @@ C4Context
 | 관리자 | 신입: 시즌마다 지원자 파일 8종과 면접 일정 파일을 올린다. 경력: 채용 시스템에서 지원자 · 일정을 가져온다. 에이전트(면접 종류별 AI 설정), 질문 스타일(페르소나), 사용자 권한, 시스템 상태를 관리한다 | 화면 `interview-frontend-v2/src/features/newgrad/`, `experienced/`, `agent/`, `personas/`, `admin/` |
 | 면접위원 | 신입: 내 조의 지원자 사전 리포트 · 질문을 보고 물은 질문을 표시한다. 경력: 면접 전 준비 → 면접 방(받아 적기, 꼬리 질문) → 면접 후 AI 리포트 | 화면 `interview-frontend-v2/src/features/interviewer/`, `room/` |
 | 면접 지원 서비스 | 이 문서가 다루는 전체. 레포 셋(화면 · 백엔드 · Agent)과 DB | `interview-frontend-v2`, `interview-backend-v2`, `interview-agent-v2` |
-| 채용 시스템 | 경력 지원자 정보 · 첨부파일 원본 · 면접 일정의 원천. 기본 설정은 견본(`fake`)이고, 뷰 이름 · 칸 · 파일 API 모양은 사내에서 맞춘다 | 읽는 쪽: `experienced/ViewExperiencedSource`, `ExperiencedViewDb`, `ExperiencedFileApiClient`, `src/main/resources/recruit-view/` |
-| 사내 사람 · 부서 정보 | 사람 이름 · 부서 · 메일 주소. 우리 표와 같은 DB 계정에 있는 사내 표를 읽기만 한다 | 읽는 쪽: `user/DbPersonDirectory`, `HrUser`, `HrDepartment` |
+| 채용 시스템 | 경력 지원자 정보 · 첨부파일 원본 · 면접 일정의 원천. 기본 설정은 견본(`fake`)이고, 뷰 이름 · 칸 · 파일 API 모양은 사내에서 맞춘다 | 읽는 쪽: `experienced/sync/service/ViewExperiencedSource`, `ExperiencedViewDb`, `ExperiencedFileApiClient`, `src/main/resources/recruit-view/` |
+| 사내 사람 · 부서 정보 | 사람 이름 · 부서 · 메일 주소. 우리 표와 같은 DB 계정에 있는 사내 표를 읽기만 한다 | 읽는 쪽: `user/service/DbPersonDirectory`, `HrUser`, `HrDepartment` |
 | 사내 LLM | 요약 · 질문 · 꼬리 질문 · 리포트 생성. 기본 설정은 가짜 모델이고 실제 호출은 사내에서 확인한다 | 부르는 쪽: `interview-agent-v2/app/providers/`, 설정 `config/providers.yaml` |
 | 사내 Whisper | 음성 → 글자(실시간, 면접 뒤 다시 받아 적기) | 부르는 쪽: `interview-agent-v2/app/providers/whisper_http.py` |
 | Knox 메일 | 경력 면접 리포트를 면접위원에게 보낸다. 지금은 꺼짐(`off`) 또는 로그만(`log`)이고 실제 발송 구현은 자리만 있다 | `mail/KnoxMailSender`(자리), `mail/LogMailSender` |
-| AD SSO | 사내 로그인. 지금은 개발용 로그인만 돈다 | `auth/AdSsoAuthProvider`(자리), `auth/DevLoginAuthProvider` |
+| AD SSO | 사내 로그인. 지금은 개발용 로그인만 돈다 | `auth/service/AdSsoAuthProvider`(자리), `auth/service/DevLoginAuthProvider` |
 
 - 경력 화상 면접의 음성을 Knox Teams 에서 받을지는 정해지지 않았다(확인 필요. `02-architecture.md` 3장). 지금은 브라우저가 음성을 보낸다.
 
@@ -120,9 +120,9 @@ C4Container
 | 백엔드 API | DB 의 모든 읽기 · 쓰기, 로그인(JWT)과 권한, 신입 엑셀 파일 처리, 경력 지원자 · 일정 가져오기, 면접 방 · 리포트 · 메일의 상태, 오래 걸리는 AI 호출의 상태와 다시 시도. 모델 호출 · 프롬프트 · 음성 처리는 하지 않는다 | `interview-backend-v2/src/main/java/com/interview/`, 조회 SQL `src/main/resources/mapper/` |
 | Agent 서비스 | 음성 인식, 받아 적은 말 다듬기, 화자 판정, 질문 맞추기, 사전 리포트 · 질문 · 꼬리 질문 · 리포트 생성, 블라인드 검사. DB 에 닿지 않고 사용자 인증도 하지 않는다(입장권 검증만) | `interview-agent-v2/app/`, 설정 `config/providers.yaml`, `config/blind_rules.yaml` |
 | 업무 DB | 서비스의 모든 기록. 백엔드만 접근한다. 개발 · 로컬은 표 이름 앞에 `DEV_` 가 붙는다 | `interview-backend-v2/db/oracle/schema.sql`, `design-constraints.sql`, `docs/erd.md` |
-| Redis | 백엔드: refresh 토큰(`app.token-store.type=redis` 일 때. 기본 구현은 메모리도 있다). Agent: 발화 번호, 마이크 잠금, 방 주인, 이벤트 · 명령 중계(메모리 구현도 있다). 실제 Redis 로는 검증하지 못했다(Agent `docs/architecture.md` 6장) | `auth/RedisTokenStore`, `interview-agent-v2/app/state/` |
-| 첨부파일 저장소 | 경력 첨부파일 원본. DB 에는 넣지 않는다. 서버가 두 대면 같은 폴더를 보아야 한다 | `experienced/LocalAttachmentStore` (`app.experienced.attachment-dir`) |
-| 채용 시스템 | 1장과 같다 | `experienced/ViewExperiencedSource` |
+| Redis | 백엔드: refresh 토큰(`app.token-store.type=redis` 일 때. 기본 구현은 메모리도 있다). Agent: 발화 번호, 마이크 잠금, 방 주인, 이벤트 · 명령 중계(메모리 구현도 있다). 실제 Redis 로는 검증하지 못했다(Agent `docs/architecture.md` 6장) | `auth/service/RedisTokenStore`, `interview-agent-v2/app/state/` |
+| 첨부파일 저장소 | 경력 첨부파일 원본. DB 에는 넣지 않는다. 서버가 두 대면 같은 폴더를 보아야 한다 | `experienced/attachment/service/LocalAttachmentStore` (`app.experienced.attachment-dir`) |
+| 채용 시스템 | 1장과 같다 | `experienced/sync/service/ViewExperiencedSource` |
 | 사내 LLM · Whisper | 1장과 같다. Agent 만 부른다 | `interview-agent-v2/app/providers/` |
 | Knox 메일 | 1장과 같다 | `mail/` |
 
@@ -142,7 +142,7 @@ C4Container
 
 ## 3. 컴포넌트 - 백엔드 API (3단계)
 
-패키지 하나가 기능 하나다. 한 패키지 안에 그 기능의 controller / service / repository / entity / dto 가 모두 있다(계층별 패키지 없음). 위치는 모두 `interview-backend-v2/src/main/java/com/interview/` 아래다.
+패키지 하나가 기능 하나다. 업무 폴더(기능 패키지) 아래를 계층 폴더(`controller` · `service` · `repository` · `mapper` · `entity` · `dto`)로 나눈다(2026-12-23). 큰 두 패키지 `experienced` · `newgrad` 는 그 사이에 업무 폴더가 한 단계 더 있다(예: `experienced/schedule/controller/`). 위치는 모두 `interview-backend-v2/src/main/java/com/interview/` 아래다.
 
 ### 3.1 패키지 전체
 
@@ -214,13 +214,13 @@ C4Component
 | `user` | 사내 사람 · 부서 읽기, 관리자 권한 주기 · 빼기, 면접위원 권한을 면접 일정에서 계산 | `PersonDirectory`(`DbPersonDirectory`, `FakePersonDirectory`), `PermissionService`, `GrantService`, `GrantSource`, `AdminUserController`, `AdminDepartmentController` |
 | `agentconfig` | 에이전트 관리: 구분(신입 · 경력) × 유형 × 면접 종류마다 질문 유형, 질문 생성 설정, 꼬리 질문 추천 설정, 리포트 작성 설정. 면접 종류의 순서도 여기서 정한다 | `AgentConfigController`, `AgentConfigService`, `QuestionPrepService`, `FollowUpSettingService`, `ReportSettingService`, `Agent`, `InterviewType`, `Track`, `ApplicantSources` |
 | `persona` | 질문 스타일(페르소나) 목록 · 추가 · 수정, 기본 다섯 가지 넣기, 사용 중 다섯 개 한도 | `PersonaController`, `PersonaService`, `Persona`, `PersonaInitializer`, `PersonaDefaults` |
-| `newgrad` | 신입 공채: 채용 시즌, 지원자 파일 8종과 일정 파일 읽기(블라인드 열은 읽지 않음), 평가위원조, 사전 리포트 · 면접 종류별 리포트 · 질문 만들기와 다시 시도, 예약한 다시 만들기, 면접위원의 내 조 화면(물었음, 참석 · 접속 중) | 관리자: `NewGradController`, `NewGradSeasonController`, `NewGradApplicantService`, `NewGradScheduleService`, `ExcelNewGradFileReader`. 만들기: `NewGradGeneration`, `NewGradGenerationRunner`, `NewGradRegenPlanRunner`, `NewGradBriefFill`, `NewGradNightBatch`. 면접위원: `NewGradMyController`, `NewGradMyService`. 권한: `NewGradGrantSource` |
+| `newgrad` | 신입 공채: 채용 시즌, 지원자 파일 8종과 일정 파일 읽기(블라인드 열은 읽지 않음), 평가위원조, 사전 리포트 · 면접 종류별 리포트 · 질문 만들기와 다시 시도, 예약한 다시 만들기, 면접위원의 내 조 화면(물었음, 참석 · 접속 중) | 관리자: `NewGradApplicantController`, `NewGradQuestionController`, `NewGradScheduleController`, `NewGradSeasonController`, `NewGradApplicantService`, `NewGradScheduleService`, `ExcelNewGradFileReader`. 만들기: `NewGradGeneration`, `NewGradGenerationRunner`, `NewGradRegenPlanRunner`, `NewGradBriefFill`, `NewGradNightBatch`. 면접위원: `NewGradMyController`, `NewGradMyService`. 권한: `NewGradGrantSource` |
 | `experienced` | 경력: 채용 시스템에서 지원자 · 일정 가져오기와 비교, 첨부파일 받기 · 글자 추출, 사전 리포트 · 질문 만들기, 면접 방(입장권, 시작 · 종료, 물었음, 꼬리 질문 채택), Agent 콜백 받기, 면접 뒤 AI 리포트 작업, 리포트 메일 작업 | 3.2 의 표 |
 | `briefing` | 신입의 저녁 자동 생성(기본 21:00 ~ 06:00): 아직 만들지 않은 것을 면접일이 가까운 순서로, 정해진 동시 수만큼 접수 | `BriefingNightBatch`, `BriefingNightController`, `NightBatchSource`, `BriefingProperties` |
 | `systemstatus` | 서비스 연결 상태, AI 리포트 작업 대기, 일별 면접 방 수, AI 모델 목록. 읽기 전용 | `SystemStatusController`, `SystemStatusService`, `AiModelController`, `AiModelService` |
 | `agent` | Agent 를 부르는 한 곳. 요청 · 응답 모양(API 명세 4장)과 제한 시간. Agent 없이 개발할 때의 가짜 구현 | `AgentClient`, `HttpAgentClient`, `FakeAgentClient`, `dto/AgentDtos`, `dto/FollowUpRedoDtos`, `dto/RestyleDtos` |
 | `internal` | `/internal/v1/**` 로 오는 Agent 콜백의 `X-Internal-Key` 검사. 콜백 컨트롤러 자체는 `experienced` 에 있다 | `InternalKeyFilter` |
-| `mail` | 메일을 보내는 창구. 무엇을 누구에게 보낼지와 발송 기록은 부르는 기능(`experienced.ExpMailWork`)이 정한다 | `MailSender`, `LogMailSender`, `KnoxMailSender`(자리), `MailMessage` |
+| `mail` | 메일을 보내는 창구. 무엇을 누구에게 보낼지와 발송 기록은 부르는 기능(`experienced.report.service.ExpMailWork`)이 정한다 | `MailSender`, `LogMailSender`, `KnoxMailSender`(자리), `MailMessage` |
 | `common` | 모든 기능이 쓰는 바탕: 오류 응답, 목록 · 쪽 응답, 시각, 글자 ID 생성, JSON 변환기, 표 접두사(`DEV_`), AI 호출 스레드풀 `aiJobExecutor`, 접속 중 판정, 상태 확인(`/api/v1/health`). 기능 코드는 넣지 않는다 | `ApiException`, `web/GlobalExceptionHandler`, `web/PageResponse`, `Times`, `DatedIdGenerator`, `TablePrefixConfig`, `JobConfig`, `Presence`, `web/HealthController` |
 
 그림에 넣지 않은 패키지:
@@ -229,6 +229,7 @@ C4Component
 | --- | --- | --- |
 | `apidocs` | API 문서 화면(Swagger UI) 설정. 켜져 있을 때만 뜬다 | `ApiDocsConfig` |
 | `seed` | local 프로파일의 견본 데이터 넣기 | `LocalSeedRunner` |
+| `scheduler` | 주기 작업 11개의 목록: 언제 도는지와 서버 두 대일 때의 잠금. 하는 일은 기능 쪽에 있다 | `Schedules` |
 
 - 모든 기능 패키지가 `common` 을 쓰고, 화면에서 오는 요청은 모두 `auth` 의 JWT 검사를 거친다. 선이 너무 많아져 그림에는 그리지 않았다.
 - `persona` 패키지는 `agent` 패키지의 요청 타입(`AgentDtos`)만 가져다 쓴다(`PersonaParts`: 질문 스타일을 Agent 요청에 싣는 모양으로 바꾼다). Agent 를 직접 부르지는 않아 선을 그리지 않았다.
@@ -236,7 +237,7 @@ C4Component
 
 ### 3.2 `experienced` 패키지 안 (가장 큰 패키지)
 
-경력 트랙은 면접 전 · 중 · 후가 모두 이 패키지에 있다. 클래스 묶음으로 나눠 그렸다.
+경력 트랙은 면접 전 · 중 · 후가 모두 이 패키지에 있다. 클래스 묶음으로 나눠 그렸다. 실제 폴더는 업무(`applicant` · `attachment` · `sync` · `schedule` · `generation` · `room` · `report` · `my` · `common`) → 계층 순이다.
 
 ```mermaid
 C4Component
@@ -249,7 +250,7 @@ C4Component
   System_Ext(recruitSystem, "채용 시스템", "경력 지원자, 일정")
 
   Container_Boundary(experienced, "experienced 패키지") {
-    Component(adminApi, "관리자 API", "ExperiencedController", "지원자, 질문, 일정, AI 리포트 목록과 다시 만들기")
+    Component(adminApi, "관리자 API", "ExperiencedApplicant · Sync · ScheduleController", "지원자, 질문, 일정, AI 리포트 목록과 다시 만들기")
     Component(myApi, "면접위원 API", "ExperiencedMyController", "내 면접 목록과 하나, 면접 키 찾기, 접속 중 알리기")
     Component(roomApi, "면접 방 API", "ExpRoomController, ExpRoomService", "방 열기, 입장권, 시작과 종료, 물었음, 꼬리 질문 채택")
     Component(callbackApi, "Agent 콜백", "ExpInternalRoomController, ExpRoomCallbacks", "방 정보 주기, 전사와 추천 저장, 다시 받아 적은 말로 교체")
@@ -292,7 +293,7 @@ C4Component
 
 | 요소 | 맡은 일 | 코드에서의 위치(`experienced/`) |
 | --- | --- | --- |
-| 관리자 API | 지원자 · 질문 · 면접 일정 · AI 리포트 목록, 지원자 한 명, 사전 리포트 · 질문 다시 만들기, 첨부파일 다시 추출. 관리자 전용 | `ExperiencedController`, `ExperiencedApplicantService`, `ExperiencedScheduleService`, 조회 매퍼 `Experienced*QueryMapper` + `resources/mapper/experienced/` |
+| 관리자 API | 지원자 · 질문 · 면접 일정 · AI 리포트 목록, 지원자 한 명, 사전 리포트 · 질문 다시 만들기, 첨부파일 다시 추출. 관리자 전용 | `ExperiencedApplicantController`, `ExperiencedSyncController`, `ExperiencedScheduleController`, `ExperiencedApplicantService`, `ExperiencedScheduleService`, 조회 매퍼 `Experienced*QueryMapper` + `resources/mapper/experienced/` |
 | 면접위원 API | 내 면접 목록 · 하나(사전 리포트, 질문, 리포트, 대화 기록), 면접 종류 코드 + 지원자 번호로 면접 키 찾기, 접속 중 알리기 | `ExperiencedMyController`, `ExperiencedMyService`, `ExperiencedMyQueryMapper` |
 | 면접 방 API | 방 열기(참석 남기기), 입장권 발급(JWT 5분 + Agent 주소), 시작 · 종료, 면접위원마다의 질문 목록 · 물었음 · 꼬리 질문 채택 | `ExpRoomController`, `ExpRoomService`, `ExpRoomQuestions` |
 | Agent 콜백 | Agent 가 부르는 내부 API: 방 정보(context), 확정 전사 저장, 꼬리 질문 추천 저장, 다시 받아 적은 말로 전체 교체, 방에서 생긴 일(events) | `ExpInternalRoomController`, `ExpRoomCallbacks` (인증은 `internal/InternalKeyFilter`) |

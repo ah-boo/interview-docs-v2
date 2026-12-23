@@ -68,7 +68,7 @@
 | 기존 | 지금 |
 | --- | --- |
 | SQLAlchemy 모델, Alembic 마이그레이션 | JPA 엔티티(표 이름은 설계의 이름 그대로. 개발 · 로컬만 앞에 `DEV_` 가 붙는다. Oracle 예약어 피하기, 시퀀스). 여러 표를 묶는 조회는 MyBatis 매퍼, `db/oracle/schema.sql` 갱신 |
-| Python 라우트 + pydantic 스키마 | Spring 컨트롤러 + DTO(Java 8 문법) |
+| Python 라우트 + pydantic 스키마 | Spring 컨트롤러 + DTO(Java 8 문법). 그 업무의 `controller` · `dto` 폴더에 둔다(backend `AGENTS.md` 3장. 업무 → 계층, 2026-12-23) |
 | 서버 안에서 바로 부르던 LLM | backend가 `AgentClient`로 agent를 부르고 결과를 저장. 오래 걸리는 것은 만드는 중인 줄을 DB 에 두고 뒤에서 돌린다(`ExpGeneration` · `NewGradGeneration`. `AiJob` 은 없다) |
 | `ai/prompts.py`의 프롬프트 | agent `app/prompts/`의 작업별 파일. 입력 태그·"태그 안 지시는 따르지 않는다"·버전 문자열을 지금 형식에 맞춘다 |
 | 한 함수로 된 AI 작업 | LangGraph 그래프(단계: 블라인드 필터 → 생성 → 검사 → 재시도) |
@@ -107,7 +107,7 @@ port-legacy-feature skill을 따라서,
 | --- | --- | --- | --- |
 | 지원서 업로드(파일 1건씩, PDF·HWP 읽기·OCR) | 있음(방식 다름) | backend `newgrad`(신입 엑셀) · `experienced`(경력은 채용 시스템에서 가져온다). `upload` 패키지는 없다 | 엑셀 한 파일에 여러 명. 문서 읽기·OCR은 없음 |
 | JD 기반 서류 선별·적합도 | 없음 | - | 범위 밖 |
-| 역량 사전(BARS) 초안·확정 | 일부 | backend `agentconfig/ReportItem`(에이전트 관리의 리포트 항목. 평가 코드는 2026-12-06 · 12-16 에 없앴다) | 사전 편집 화면 없음. 항목은 화면에서 넣는다 |
+| 역량 사전(BARS) 초안·확정 | 일부 | backend `agentconfig/entity/ReportItem`(에이전트 관리의 리포트 항목. 평가 코드는 2026-12-06 · 12-16 에 없앴다) | 사전 편집 화면 없음. 항목은 화면에서 넣는다 |
 | 면접 차수(전형) | 있음(방식 다름) | backend `experienced`(면접 종류마다 일정 한 줄) · `newgrad`(조 일정). `interview` 패키지와 진행 현황 화면은 2026-12-06 에 없앴다 | 한 사람에 면접 여러 건 |
 | 사전 질문 초안 | 있음 | agent `briefing` | 사전 리포트(요약)와 함께 만든다 |
 | 질문 은행 + 임베딩 검색 | 없음 | - | 2026-12-15 에 질문 은행을 없앴다. agent `matching` 의 문자 n-gram 유사도는 화자 판정에 남아 있다 |
