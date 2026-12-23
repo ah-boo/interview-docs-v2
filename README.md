@@ -22,7 +22,7 @@ DsInterview/
 | 문서 | 내용 |
 | --- | --- |
 | [11-team-guide.md](11-team-guide.md) | 팀원 가이드: 새로 합류한 사람이 첫 주에 알아야 할 것 한 장. 첫날 할 일, 매일·매주의 흐름, 꼭 지킬 것, 막혔을 때 볼 곳 |
-| [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-21에 frontend `0a24f3a`로 만든 것이다(조 화면 합치기 · 면접 준비 창 · 접속 중 표시 · 질문 스타일 · 시스템 관리 탭 합치기 · 경력 HR면접을 기술면접 뒤에 만들기까지 든 판). 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
+| [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html) | 목업(서버 없이 여는 HTML 한 파일. 가짜 데이터로 돈다). 2026-12-23에 frontend `138fa70`으로 만든 것이다(일정 올리기 두 부분 · 질문 스타일 선택 상자 · 질문 상세 팝업 · 12/23 결정에 맞춘 안내 글까지 든 판). 화면 코드를 고치면 frontend 에서 `npm run build:mockup` 으로 새로 만들어 이 파일을 바꾼다 |
 | [diagrams/](diagrams/) | 구조 · 흐름 · ERD 그림 모음(2026-12-21. 백엔드 폴더 자리는 2026-12-23 에 맞춤. 도구별 폴더 열 개: 코드 지도 `floorplan`, 구조 · 순서 · ERD HTML `archify`, 손그림 풍 `archscribe`, C4 `c4`, 업무 흐름 `mermaid`, 편집용 `excalidraw`, ERD · 스키마 검토 `database`, 지식 그래프 `understand-anything`, 현재 구조 · 결정 기록 `architecture-suite`, 캔버스 `obsidian`) |
 | [diagrams/reference/room-audio-transcript-flow.html](diagrams/reference/room-audio-transcript-flow.html) | 참고용 그림(2026-12-23): 경력 면접 방의 음성 · 전사 · 리포트 구조. 브라우저 · Agent · 사내 AI 모델 · 백엔드 · DB 사이의 흐름, Agent 메모리에만 있는 것, 면접 중 · 뒤의 단계. 코드와 문서를 읽고 그린 것이고 실제 모델로 확인한 것은 아니다 |
 | [reports/](reports/) | 보고 자료(2026-12-20): 상무 보고 · 현업 설명 · 개발자 상세 기획서 · 사용 안내서(면접위원 · 채용 담당자) · 요구사항 정의서. pptx 와 같은 내용의 HTML(`reports/html/`. 그림이 파일 안에 들어 있다) |
@@ -135,5 +135,5 @@ DsInterview/
 - 유니크를 뺀 뒤 같은 줄이 겹칠 수 있는 곳을 2026-12-18 에 나눠 적었다([33](21-unique-duplicate-review-2026-12-18.md)). 뺀 규칙 25개 가운데 13개는 겹칠 수 있다(서버 한 대여도 5, 두 대 이상이면 8). 면접 방에서 일어나는 것은 DB 줄 잠금으로 막힌다. 고치지는 않았다.
 - 개인정보 암호화(KMS)는 아직 없다. 암호문 · 해시 칸만 비워 둔 채 만들어 두었다(2026-12-17). 적용 방식이 나오면 8주 차에 붙인다(10).
 - AI 결과의 **품질**은 실제 모델을 붙인 뒤에 검증한다. fake는 모양과 흐름만 맞춘다.
-- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-21 것이다(frontend `0a24f3a`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
+- 현업 시연은 서버 없이 여는 목업 한 파일([mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html))로 한다. 이 파일은 2026-12-23 것이다(frontend `138fa70`). 화면이 바뀌면 시연 전에 새로 만든다. 주차별 목업은 v2에서 없앴다.
 - 2026-12-18 ~ 20 의 작업은 **2026-12-21 에 네 레포 모두 `main` 에 합쳤다**(PR: docs #13 · backend #13 · agent #10 · frontend #14. 2026-12-20 에 `main` 최신본 — backend `5cc5925` · frontend `2c13c76` · agent `29f9ee1` · docs `5f7d9c3` — 위에 다시 얹은 것이다. 자세한 것은 [10-roadmap.md](10-roadmap.md) 8장 맨 위). 신입 면접 이름(기술면접 · 임원면접), 면접 종류별 다시 만들기 예약(표 `ITV_NEW_REGEN_SCHD`), 면접위원 참석 · 접속 중, 면접 종류 순서(직무 → 인성), 화면 다듬기(검토 반영 · 각진 스위치 · 시스템 상태 탭 합침 · 면접위원 첫 화면의 "다음 면접" · 좁은 창 비례 축소). 표는 53개(칸 853개 · 외래 키 66개)다. 확인: backend 테스트 270개 · agent 테스트 211개 · frontend `npm run check` 통과, 새 로컬 DB 로 띄워 관리자 · 면접위원 화면을 실제 연결로 봤다. 로컬 `data/` 는 2026-12-19 직원 칸 이름 바꾸기 때문에 지우고 다시 만들어야 한다(backend `docs/setup.md`).
