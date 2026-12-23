@@ -1854,6 +1854,20 @@
    "complexity": "moderate"
   },
   {
+   "id": "file:backend/src/main/java/com/interview/agentconfig/entity/Prompt.java",
+   "type": "file",
+   "name": "Prompt.java",
+   "filePath": "backend/src/main/java/com/interview/agentconfig/entity/Prompt.java",
+   "summary": "프롬프트를 담는 JPA 엔티티(표 ITV_PROMPT_MST). AI 작업에 보내는 시스템 · 사용자 프롬프트 한 벌이 한 줄이고 작업 ID · 지원자 유형 · 상세 구분 · 면접 종류로 나눈다. 읽고 쓰는 코드는 아직 없다(2026-12-23).",
+   "tags": [
+    "data-model",
+    "entity",
+    "agent-config",
+    "prompt"
+   ],
+   "complexity": "moderate"
+  },
+  {
    "id": "file:backend/src/main/java/com/interview/agentconfig/entity/ReportSetting.java",
    "type": "file",
    "name": "ReportSetting.java",
@@ -3915,6 +3929,19 @@
    "name": "ITV_RPT_ITM",
    "filePath": "backend/db/oracle/schema.sql",
    "summary": "ITV_RPT_ITM 테이블(공통). 컬럼 10개, 엔티티 ReportItem에 대응한다.",
+   "tags": [
+    "database",
+    "table",
+    "common"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "table:backend/db/oracle/schema.sql:ITV_PROMPT_MST",
+   "type": "table",
+   "name": "ITV_PROMPT_MST",
+   "filePath": "backend/db/oracle/schema.sql",
+   "summary": "ITV_PROMPT_MST 테이블(공통). 컬럼 12개, 엔티티 Prompt에 대응한다.",
    "tags": [
     "database",
     "table",
@@ -11230,6 +11257,13 @@
    "weight": 0.7
   },
   {
+   "source": "file:backend/src/main/java/com/interview/agentconfig/entity/Prompt.java",
+   "target": "file:backend/src/main/java/com/interview/common/DatedIdGenerator.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
    "source": "file:backend/src/main/java/com/interview/agentconfig/entity/ReportSetting.java",
    "target": "file:backend/src/main/java/com/interview/common/YnConverter.java",
    "type": "imports",
@@ -13275,6 +13309,13 @@
   },
   {
    "source": "file:backend/db/oracle/schema.sql",
+   "target": "table:backend/db/oracle/schema.sql:ITV_PROMPT_MST",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:backend/db/oracle/schema.sql",
    "target": "table:backend/db/oracle/schema.sql:ITV_RPT_SET",
    "type": "contains",
    "direction": "forward",
@@ -13315,6 +13356,14 @@
   {
    "source": "file:backend/src/main/java/com/interview/agentconfig/entity/ReportItem.java",
    "target": "table:backend/db/oracle/schema.sql:ITV_RPT_ITM",
+   "type": "defines_schema",
+   "direction": "forward",
+   "weight": 0.8,
+   "description": "JPA 엔티티가 이 테이블에 대응한다"
+  },
+  {
+   "source": "file:backend/src/main/java/com/interview/agentconfig/entity/Prompt.java",
+   "target": "table:backend/db/oracle/schema.sql:ITV_PROMPT_MST",
    "type": "defines_schema",
    "direction": "forward",
    "weight": 0.8,
@@ -24588,6 +24637,7 @@
     "file:backend/src/main/java/com/interview/agentconfig/entity/QuestionGenerationSetting.java",
     "file:backend/src/main/java/com/interview/agentconfig/entity/QuestionType.java",
     "file:backend/src/main/java/com/interview/agentconfig/entity/ReportItem.java",
+    "file:backend/src/main/java/com/interview/agentconfig/entity/Prompt.java",
     "file:backend/src/main/java/com/interview/agentconfig/entity/ReportSetting.java",
     "file:backend/src/main/java/com/interview/common/YnConverter.java",
     "file:backend/src/main/java/com/interview/common/json/JsonNodeConverter.java",
@@ -24670,6 +24720,7 @@
       "file:backend/src/main/java/com/interview/agentconfig/entity/QuestionGenerationSetting.java",
       "file:backend/src/main/java/com/interview/agentconfig/entity/QuestionType.java",
       "file:backend/src/main/java/com/interview/agentconfig/entity/ReportItem.java",
+      "file:backend/src/main/java/com/interview/agentconfig/entity/Prompt.java",
       "file:backend/src/main/java/com/interview/agentconfig/entity/ReportSetting.java"
      ]
     },
@@ -24823,6 +24874,7 @@
     "table:backend/db/oracle/schema.sql:ITV_QST_GEN_SET",
     "table:backend/db/oracle/schema.sql:ITV_QST_TYPE",
     "table:backend/db/oracle/schema.sql:ITV_RPT_ITM",
+    "table:backend/db/oracle/schema.sql:ITV_PROMPT_MST",
     "table:backend/db/oracle/schema.sql:ITV_RPT_SET"
    ],
    "containerLabels": [
@@ -24837,6 +24889,7 @@
       "table:backend/db/oracle/schema.sql:ITV_QST_GEN_SET",
       "table:backend/db/oracle/schema.sql:ITV_QST_TYPE",
       "table:backend/db/oracle/schema.sql:ITV_RPT_ITM",
+      "table:backend/db/oracle/schema.sql:ITV_PROMPT_MST",
       "table:backend/db/oracle/schema.sql:ITV_RPT_SET"
      ]
     },

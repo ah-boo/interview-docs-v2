@@ -1,10 +1,10 @@
 # DB 구조 그림 (ERD) — 영역별
 
 > 만든 날: 2026-12-21. 지금 있는 스키마를 그대로 그린 문서다(새 설계 제안이 아니다).
-> 근거: backend `db/oracle/schema.sql`(표 54개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 210개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
+> 근거: backend `db/oracle/schema.sql`(표 55개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 212개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
 > 만든 방법: skill `database-schema-designer` 의 순서(엔티티 → 관계 → 공통 관심사 → Mermaid `erDiagram`)를 지금 스키마에 거꾸로 적용했다.
 
-> **2026-12-23: 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다**(표 54개. 3.1절 · 5장). 머리말의 수도 이 날 기준으로 고쳤다(만든 날에는 표 53개 · CHECK 209개).
+> **2026-12-23: 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다**(표 54개. 3.1절 · 5장). **같은 날 프롬프트 표 `ITV_PROMPT_MST` 도 더했다**(표 55개. 2장 · 5장). 머리말의 수도 이 날 기준으로 고쳤다(만든 날에는 표 53개 · CHECK 209개).
 
 > **2026-12-22: 외래 키 제약은 걸지 않기로 했다.** 관계는 그대로이고, 어느 칸이 어느 표를 가리키는지는 `design-constraints.sql` 의 `-- 참조(제약 없음)` 주석에 있다. 맞추는 것은 서버가 하고, 부모 없는 줄은 `check-references.sql` 로 찾는다(backend `docs/database.md` 3장).
 
@@ -124,11 +124,21 @@ erDiagram
         string QST_LEN "질문 길이(SHORT, MEDIUM, LONG)"
         string INTV_STYLE "면접 스타일(AI 지시문)"
     }
+    ITV_PROMPT_MST {
+        string PROMPT_ID PK "프롬프트 ID(PMT...)"
+        string TASK_ID "작업 ID"
+        string APLCNT_TYPE "지원자 유형"
+        string DTL_TYPE "상세 구분"
+        string INTV_TYPE "면접 종류"
+        clob SYSTEM_PROMPT "시스템 프롬프트"
+        clob USR_PROMPT "사용자 프롬프트"
+    }
 ```
 
 - `ITV_QST_TYPE.AGENT_ID` 는 `ITV_AGENT_MST` 가 아니라 `ITV_QST_GEN_SET` 을, `ITV_RPT_ITM.AGENT_ID` 는 `ITV_RPT_SET` 을 가리킨다.
 - `ITV_AGENT_MST` · `ITV_PERSONA_MST` · `ITV_QST_TYPE` 은 3 · 4장의 리포트 · 질문 표가 가리킨다(각 장의 그림에 다시 나온다).
 - `ITV_RPT_SET` · `ITV_RPT_ITM` 은 지금 관리자 화면에서 저장 · 조회만 한다(표 설명 기준).
+- `ITV_PROMPT_MST`(2026-12-23)는 다른 표를 가리키지 않는다. 에이전트 표의 면접 종류 칸은 `INTV_TYPE_CD`, 이 표는 `INTV_TYPE` 이다.
 
 ## 3. 신입
 
@@ -626,7 +636,7 @@ erDiagram
 - "면접 하나에 방 하나"는 DB 제약이 아니라 서버가 면접 일정 줄을 잠가 지킨다(docs `21-unique-duplicate-review-2026-12-18.md` 4장).
 - 신입에는 면접 방이 없다. 신입의 면접 중 기록은 물었음 표시(`ITV_NEW_QST_ASK`)뿐이다.
 
-## 5. 표 목록 (54개)
+## 5. 표 목록 (55개)
 
 ### 공통 · 계정 (2)
 
@@ -635,7 +645,7 @@ erDiagram
 | `ITV_PERM_MST` | 권한. 관리자 · 면접위원 두 줄 |
 | `ITV_PERM_ASGN` | 사람 또는 부서에 권한을 준 기록. 거두거나 만료되면 줄을 지운다 |
 
-### 에이전트 · 질문 설정 (7)
+### 에이전트 · 질문 설정 (8)
 
 | 표 | 무엇을 담는가 |
 | --- | --- |
@@ -646,6 +656,7 @@ erDiagram
 | `ITV_RPT_SET` | 리포트 작성 설정. 지금은 저장 · 조회만 한다 |
 | `ITV_RPT_ITM` | 리포트 항목. 지금은 저장 · 조회만 한다 |
 | `ITV_PERSONA_MST` | 면접 페르소나(말투 · 질문 길이 · 지침) |
+| `ITV_PROMPT_MST` | 프롬프트. AI 작업에 보내는 시스템 · 사용자 프롬프트 한 벌. 읽고 쓰는 곳은 아직 없다 |
 
 ### 신입 (20)
 

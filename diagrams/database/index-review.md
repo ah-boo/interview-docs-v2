@@ -4,7 +4,7 @@
 > 대상: backend `db/oracle/schema.sql` · `db/oracle/design-constraints.sql` 의 인덱스 83개와 기본 키 53개, 조회 쿼리는 `src/main/resources/mapper/` 의 MyBatis XML 8개.
 > 그림은 [erd.md](erd.md), 제약은 [schema-review.md](schema-review.md).
 
-> **2026-12-23 뒤로 달라진 것:** 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다. 지금은 표 54개 · 기본 키 54개 · 인덱스 84개(`schema.sql` 80 + `design-constraints.sql` 에만 있는 4)다. 더한 인덱스는 2장 표에 "12/23" 으로 적었다. 아래 본문의 수는 검토한 때(12/21)의 것이다.
+> **2026-12-23 뒤로 달라진 것:** 신입 JD 표 `ITV_NEW_JD_MST` 와 프롬프트 표 `ITV_PROMPT_MST`(인덱스 없음)를 더했다. 지금은 표 55개 · 기본 키 55개 · 인덱스 84개(`schema.sql` 80 + `design-constraints.sql` 에만 있는 4)다. 더한 인덱스는 2장 표에 "12/23" 으로 적었다. 아래 본문의 수는 검토한 때(12/21)의 것이다.
 
 > **2026-12-22 뒤로 달라진 것:** 외래 키 66개를 걸지 않기로 했다. 아래의 "외래 키"는 이 검토를 한 때(12/21)의 모습이고, 지금은 같은 관계가 제약 없는 "참조" 주석으로만 남아 있다. 칸과 인덱스는 그대로다(backend `docs/database.md` 3장 "참조 점검").
 
