@@ -26,7 +26,7 @@ DsInterview/
 | [diagrams/](diagrams/) | 구조 · 흐름 · ERD 그림 모음(2026-12-21. 백엔드 폴더 자리는 2026-12-23 에 맞춤. 도구별 폴더 열 개: 코드 지도 `floorplan`, 구조 · 순서 · ERD HTML `archify`, 손그림 풍 `archscribe`, C4 `c4`, 업무 흐름 `mermaid`, 편집용 `excalidraw`, ERD · 스키마 검토 `database`, 지식 그래프 `understand-anything`, 현재 구조 · 결정 기록 `architecture-suite`, 캔버스 `obsidian`) |
 | [diagrams/reference/room-audio-transcript-flow.html](diagrams/reference/room-audio-transcript-flow.html) | 참고용 그림(2026-12-23): 경력 면접 방의 음성 · 전사 · 리포트 구조. 브라우저 · Agent · 사내 AI 모델 · 백엔드 · DB 사이의 흐름, Agent 메모리에만 있는 것, 면접 중 · 뒤의 단계. 코드와 문서를 읽고 그린 것이고 실제 모델로 확인한 것은 아니다 |
 | [reports/](reports/) | 보고 자료(2026-12-20): 상무 보고 · 현업 설명 · 개발자 상세 기획서 · 사용 안내서(면접위원 · 채용 담당자) · 요구사항 정의서. pptx 와 같은 내용의 HTML(`reports/html/`. 그림이 파일 안에 들어 있다) |
-| [storyboard/](storyboard/) | 현업용 문서 둘(2026-12-23): 역할별 업무흐름도(14장) · 페이지별 상세기획서(58장). 개발용 화면 시나리오(2026-12-22, pptx 91장): 업무 흐름도와 화면 이동도, 화면 65개의 설명, 부록(화면 목록 · 상태 변화 · 확정 전 항목 · 확인할 것). 다시 만드는 법은 [storyboard/README.md](storyboard/README.md) |
+| [storyboard/](storyboard/) | 현업용 문서 둘(2026-12-23): 역할별 업무흐름도(14장) · 페이지별 상세기획서(58장). 개발 명세서(2026-12-23, 171장): 화면마다 API · 처리 순서 · DB 표 · 오류. 개발용 화면 시나리오(2026-12-22, pptx 91장): 업무 흐름도와 화면 이동도, 화면 65개의 설명, 부록(화면 목록 · 상태 변화 · 확정 전 항목 · 확인할 것). 다시 만드는 법은 [storyboard/README.md](storyboard/README.md) |
 
 ### 기본 문서
 
