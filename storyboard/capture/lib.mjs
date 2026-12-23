@@ -41,11 +41,20 @@ export async function dump(page, W = VW, H = VH) {
   }, [W, H])
 }
 
+// 현업에게 보일 그림이라, 모의 서버에서만 보이는 표시를 찍는 동안만 가리고 안내문으로 남은 견본 질문 글을 실제 질문처럼 바꾼다
+const HIDE = '[title*="모의 데이터로 동작"], [aria-label="질문 창 방식(시안)"], [title^="목업 전용"] { display: none !important } .flex:has(> [aria-label="카드 시안"]) { visibility: hidden !important }'
+const swapText = () => {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n
+  while ((n = w.nextNode())) if (n.data.includes('직무별 필수 지식 목록에서')) n.data = '반도체 8대 공정 가운데 가장 자신 있는 공정 하나를 골라 원리를 설명해 주세요.'
+}
+
 export async function shot(page, name, { full = false, w = VW, h = VH } = {}) {
   await page.waitForTimeout(500)
+  const style = await page.addStyleTag({ content: HIDE }); await page.evaluate(swapText)
   await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: full })
   const { out: els, box } = await dump(page, w, h)
   fs.writeFileSync(`${OUT}/${name}.json`, JSON.stringify({ url: page.url().replace(BASE, ''), box, els }, null, 0))
+  await style.evaluate((e) => e.remove())
   const docH = await page.evaluate(() => document.documentElement.scrollHeight)
   console.log(`== ${name}  ${page.url().replace(BASE, '')}  docH=${docH}`)
   console.log(els.filter((e) => e.t).map((e) => `${e.tag}:${e.t}`).join(' | ').slice(0, 1500))

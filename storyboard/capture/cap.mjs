@@ -125,7 +125,10 @@ if (!only || only === 'iv') {
   // 조 면접: 오늘의 조에 입장하면 질문 창이 따로 뜬다. 창을 먼저 찍고, 되돌려서 화면을 찍는다
   await nav(page, '/interviewer/new-grad'); await tbtn('조 면접 입장').first().click(); await page.waitForTimeout(2000)
   await fstep('IV-04f')
-  await step('IV-04', back)
+  await page.context().pages().find((p) => p !== page).getByRole('tab', { name: '질문' }).click(); await fstep('IV-04q')
+  await step('IV-04', async () => { await back(); await page.mouse.move(3, 3) })
+  await step('IV-04p', async () => { await page.locator('li.row-line label.gap-3').nth(1).hover({ position: { x: 90, y: 12 } }); await page.waitForTimeout(700) })
+  await page.mouse.move(3, 3)
   await step('IV-05', () => nav(page, '/interviewer/experienced'))
   await step('IV-06', () => link('사전 리포트 보기').click())
   // 면접 방: 들어가면 면접 준비 창이 따로 뜬다
