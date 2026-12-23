@@ -162,7 +162,7 @@ module.exports = [
         ['볼 수 있는 시즌인지 본다', 'NewGradMyService.season'],
         ['이 조의 면접위원 줄만 읽고 내가 있는지 본다', 'NewGradInterviewerScheduleRepository'],
         ['면접일이 오늘이 아니면 저장하지 않고 6으로 간다', 'NewGradInterviewerGroupRepository.interviewAtOf'],
-        ['아직 참석이 아니면 시즌 줄을 잠그고 마감 · 날짜를 다시 본 뒤 참석을 남긴다', 'NewGradScheduleStore.attendToday'],
+        ['아직 참석이 아니면 시즌 줄을 잠그고 지웠는지와 날짜를 다시 본 뒤 참석을 남긴다', 'NewGradScheduleStore.attendToday'],
         ['내 줄의 마지막 참석 일시를 지금으로 바꾼다. 참석한 줄만 바뀐다', 'NewGradInterviewerScheduleRepository.seen'],
         ['모두의 참석 · 접속 중을 계산해 준다', 'Presence.add · online'],
       ] },
@@ -200,7 +200,7 @@ module.exports = [
     check: [
       '테스트: NewGradMyApiTest(물었음) · NewGradScheduleUploadReplaceTest(참석 · 접속 중 · 날짜를 바꾸는 사이의 입장)',
       '남은 문제: 409 QUESTION_CHANGED 를 받으면 화면은 표시만 다시 읽고 질문은 다시 읽지 않는다(sendAsked). 지원자를 넘겼다 와야 새 질문이 보인다.',
-      '알아 둘 것: 관리자가 면접일에 시즌을 직접 마감하면 그 뒤에 처음 들어온 사람의 참석은 남지 않는다(attendToday).',
+      '알아 둘 것: 면접일에 시즌을 마감해도 권한이 남은 사람은 들어올 수 있고 참석도 남는다(attendToday).',
     ] },
 
   { flow: 'ng', cur: 7, title: '신입 조 면접: 질문 상세 팝업과 질문 창', base: G,

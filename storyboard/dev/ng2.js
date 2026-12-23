@@ -75,7 +75,7 @@ module.exports = [
         ['interviewType', '', '없으면 확인 필요한 면접 종류 모두. questionIds 를 보내면 꼭 있어야 한다'], ['questionIds[]', '', '질문 ID, 꼬리 질문은 "질문ID#f순번"(0부터)'],
       ], res: [['interviews[]', '접수한 뒤의 상세. 아래와 같다']] },
       { api: `GET ${A}`, what: '질문 부분만 적는다. 지원자 · 사전 리포트는 NG-06 참고', req: [['personaId', '', '볼 질문 스타일. 쓰지 않는 것이면 400 PERSONA_NOT_AVAILABLE']], res: [
-        ['interviews[]', 'interviewType · status · reason · locked · kindOff · target · partialRunning · showingPrevious · round(몇 번째 만든 것)'], ['… personas[]', '질문 스타일마다 state: READY · RUNNING · FAILED · NONE'],
+        ['interviews[]', 'interviewType · status · reason · locked · kindOff · target · partialRunning · showingPrevious · round(사람이 눌러 만든 횟수)'], ['… personas[]', '질문 스타일마다 state: READY · RUNNING · FAILED · NONE'],
         ['… questions[]', 'id · order · text · followUps[] · typeName · priority · fallback'], ['…… checkPoint', '바탕이 된 확인할 점의 title · detail. 대체 질문이거나 확인할 점 없이 만들었으면 없다'], ['…… firstScore', '첫 질문 지수 0 ~ 100. 대체 질문이면 없다'], ['…… regenerated', '고른 질문만 다시 만들 때 새로 만든 질문이다'],
       ] },
     ],

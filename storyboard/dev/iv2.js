@@ -307,7 +307,7 @@ module.exports = [
         ['question.matched', 'seq · questionId · similarity', '준비된 질문을 물었다'],
         ['followup.suggested', 'basedOnSeq · items[]', '새 추천 묶음'],
         ['followup.matched', 'seq · id · similarity', '추천을 말로 물었다'],
-        ['status', 'stt · llm · queueDepth · audioConnected', '바뀔 때와 5초마다'],
+        ['status', 'stt · llm · queueDepth · audioConnected', '바뀔 때만. 5초마다 바뀌었는지 본다. 마이크가 붙거나 끊기면 늘 보낸다'],
         ['error', 'code · message · retryable', '화면에 8초 동안 보인다'],
       ] },
     ] },

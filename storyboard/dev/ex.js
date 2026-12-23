@@ -98,7 +98,7 @@ module.exports = [
         ['실패하면 5분 뒤 다시 한다. 3번까지 한다. 30분 넘게 멈춘 줄도 실패로 돌린다', 'ExpGeneration.sweep'],
       ], note: ['면접 일정이 없어도 만든다. Agent 는 트랜잭션 밖에서 부르고, 저장할 때 줄을 잠그고 읽어 지워졌으면 결과를 버린다.'] },
       { t: 'HR면접은 기술면접 뒤에', rows: [
-        ['기술면접 일정이 맞춰져 있고 HR면접보다 앞이면 기다린다. 기술면접을 시작하지 않은 채 끝 시각이 지나면 기다리지 않는다', 'ExpQuestions.waitingFor'],
+        ['기술면접 일정이 맞춰져 있고, HR면접 일정이 아직 없거나 그보다 뒤면 기다린다. 기술면접을 시작하지 않은 채 끝 시각이 지나면 기다리지 않는다', 'ExpQuestions.waitingFor'],
         ['기술면접의 AI 리포트가 끝나면(실패 · 만들지 않음 포함) 시작한다', 'ExpReportWork.runOne →\nExpAutoGeneration.previousInterviewSettled'],
         ['질문이 없으면 새로 만든다. 이미 있으면 리포트가 있을 때만 면접 종류별 리포트부터 다시 만든다', 'ExpQuestions.submit'],
         ['기술면접 리포트의 요약만 싣는다. 대화와 사람 이름은 싣지 않는다', 'ExpPreviousInterviews.partsFor'],
@@ -109,7 +109,7 @@ module.exports = [
         ['상태가 OK 인 첨부파일의 글만 「첨부파일.내용」에 싣는다', 'ExpStore.snapshot'],
         ['모든 글에서 이름 · 학교명 · 연락처를 [지원자] · [학교] · [연락처]로 바꾼다', 'ProfileMask.mask'],
         ['지원자와 사업부 · 대 · 중 · 소직무 코드가 모두 같은 JD 를 싣는다. 여럿이면 가장 늦게 고친 것이다', 'ExpJobDescriptions.textFor'],
-      ], note: ['JD 는 면접 종류별 리포트와 질문에만 싣는다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말은 Agent 가 문장째 가린다.'] },
+      ], note: ['JD 는 공통 리포트 · 면접 종류별 리포트 · 질문에 모두 싣는다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말은 Agent 가 문장째 가린다.'] },
     ],
     tables: [
       ['ITV_EXP_PRE_RPT', '만들 때마다', '공통 리포트 한 줄 넣기. 성공하면 지금 쓰는 줄이 된다'],
@@ -117,7 +117,7 @@ module.exports = [
       ['ITV_EXP_TYPE_RPT', '면접 종류마다', '요약 · 확인할 점'], ['ITV_EXP_JD_MST', '만들 때', '읽기'],
     ],
     errors: [['404', 'APPLICANT_NOT_FOUND', '지원자가 없거나 숨긴 지원자다'], ['409', 'BRIEF_LOCKED', '면접일이 지났거나 면접을 시작한 면접 종류가 있다'], ['409', 'BRIEF_RUNNING', '이미 만드는 중이다'], ['400', 'PERSONA_NOT_AVAILABLE', '쓰지 않는 질문 스타일이다']],
-    check: ['테스트: ExpGenerationTest · ExpHrAfterJobTest · ExpBriefTest · ExpJobDescriptionsTest · ProfileMaskTest · ApplicantSourcesTest', '남은 문제: 학교의 별칭 · 영문 줄임말과 집 주소는 가리지 못한다(ProfileMask).', '사내에서 할 것: 먼저 만든 개인정보 정규식을 ProfileMask 에 더하기'] },
+    check: ['테스트: ExpGenerationTest · ExpHrAfterJobTest · ExpBriefTest · ExpJobDescriptionsTest · ProfileMaskTest · ApplicantSourcesTest', '남은 문제: 학교의 별칭 · 영문 줄임말, 집 주소, 다른 글자에 바로 붙은 두 글자 이름은 가리지 못한다(ProfileMask).', '사내에서 할 것: 먼저 만든 개인정보 정규식을 ProfileMask 에 더하기'] },
 
   // ───────── EX-02b · EX-03 첨부파일 ─────────
   { title: '첨부파일 확인하기', flow: 'ex', cur: 1, base: E,
