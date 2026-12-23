@@ -3693,7 +3693,7 @@
    "type": "table",
    "name": "ITV_NEW_APLCNT_MST",
    "filePath": "backend/db/oracle/schema.sql",
-   "summary": "ITV_NEW_APLCNT_MST 테이블(신입 트랙). 컬럼 17개, 엔티티 NewGradApplicant에 대응한다.",
+   "summary": "ITV_NEW_APLCNT_MST 테이블(신입 트랙). 컬럼 18개, 엔티티 NewGradApplicant에 대응한다.",
    "tags": [
     "database",
     "table",
@@ -3797,7 +3797,20 @@
    "type": "table",
    "name": "ITV_NEW_RECRT_MST",
    "filePath": "backend/db/oracle/schema.sql",
-   "summary": "ITV_NEW_RECRT_MST 테이블(신입 트랙). 컬럼 11개, 엔티티 NewGradRecruitment에 대응한다.",
+   "summary": "ITV_NEW_RECRT_MST 테이블(신입 트랙). 컬럼 10개, 엔티티 NewGradRecruitment에 대응한다.",
+   "tags": [
+    "database",
+    "table",
+    "newgrad"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "table:backend/db/oracle/schema.sql:ITV_NEW_JD_MST",
+   "type": "table",
+   "name": "ITV_NEW_JD_MST",
+   "filePath": "backend/db/oracle/schema.sql",
+   "summary": "ITV_NEW_JD_MST 테이블(신입 트랙). 컬럼 13개, 엔티티 NewGradJobDescription에 대응한다.",
    "tags": [
     "database",
     "table",
@@ -6891,6 +6904,20 @@
    "complexity": "moderate"
   },
   {
+   "id": "file:backend/src/main/java/com/interview/newgrad/NewGradJobDescription.java",
+   "type": "file",
+   "name": "NewGradJobDescription.java",
+   "filePath": "backend/src/main/java/com/interview/newgrad/NewGradJobDescription.java",
+   "summary": "신입 JD(직무기술서)를 담는 JPA 엔티티(표 ITV_NEW_JD_MST). 직무 하나가 한 줄이며 지원부문(사업부) · 지원직군(직무)과 직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량을 둔다. 지원자와는 지원부문 · 지원직군의 글자로 맞추며, 리포트 · 질문에 쓰는 코드는 아직 없다(2026-12-23).",
+   "tags": [
+    "newgrad",
+    "data-model",
+    "entity",
+    "job-description"
+   ],
+   "complexity": "moderate"
+  },
+  {
    "id": "file:backend/src/main/java/com/interview/newgrad/NewGradRegenPlan.java",
    "type": "file",
    "name": "NewGradRegenPlan.java",
@@ -7110,7 +7137,7 @@
    "type": "file",
    "name": "NewGradTypes.java",
    "filePath": "backend/src/main/java/com/interview/newgrad/NewGradTypes.java",
-   "summary": "신입 지원자의 유형(공채 OPEN · 인턴 INTERN · 장학생 SCHOLARSHIP)을 다룬다. 지원자의 유형은 채용 시즌의 유형을 따른다.",
+   "summary": "신입 지원자의 유형(공채 OPEN · 인턴 INTERN · 장학생 SCHOLARSHIP)을 다룬다. 지원자의 유형은 지원자마다 기본사항 파일의 채용차수로 정한다(짝이 없으면 공채).",
    "tags": [
     "newgrad",
     "applicant-type",
@@ -8862,7 +8889,7 @@
    "type": "file",
    "name": "SeasonCreateDialog.vue",
    "filePath": "frontend/src/features/newgrad/SeasonCreateDialog.vue",
-   "summary": "신입 채용 시즌 등록 팝업. 시즌 이름과 유형 하나를 받아 새 시즌을 만든다.",
+   "summary": "신입 채용 시즌 등록 팝업. 시즌 이름을 받아 새 시즌을 만든다.",
    "tags": [
     "component",
     "dialog",
@@ -23316,6 +23343,28 @@
    "direction": "forward",
    "weight": 0.8,
    "description": "화면의 REST 호출을 이 컨트롤러가 받는다"
+  },
+  {
+   "source": "file:backend/db/oracle/schema.sql",
+   "target": "table:backend/db/oracle/schema.sql:ITV_NEW_JD_MST",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:backend/src/main/java/com/interview/newgrad/NewGradJobDescription.java",
+   "target": "file:backend/src/main/java/com/interview/common/DatedIdGenerator.java",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:backend/src/main/java/com/interview/newgrad/NewGradJobDescription.java",
+   "target": "table:backend/db/oracle/schema.sql:ITV_NEW_JD_MST",
+   "type": "defines_schema",
+   "direction": "forward",
+   "weight": 0.8,
+   "description": "JPA 엔티티가 이 테이블에 대응한다"
   }
  ],
  "layers": [
@@ -24480,6 +24529,7 @@
     "file:backend/src/main/java/com/interview/newgrad/NewGradQuestionQueryMapper.java",
     "file:backend/src/main/java/com/interview/newgrad/NewGradQuestionSet.java",
     "file:backend/src/main/java/com/interview/newgrad/NewGradRecruitment.java",
+    "file:backend/src/main/java/com/interview/newgrad/NewGradJobDescription.java",
     "file:backend/src/main/java/com/interview/newgrad/NewGradRegenPlan.java",
     "file:backend/src/main/java/com/interview/newgrad/NewGradScheduleQueryMapper.java",
     "config:backend/src/main/resources/mapper/newgrad/NewGradGrantQueryMapper.xml",
@@ -24579,6 +24629,7 @@
       "file:backend/src/main/java/com/interview/newgrad/NewGradQuestionQueryMapper.java",
       "file:backend/src/main/java/com/interview/newgrad/NewGradQuestionSet.java",
       "file:backend/src/main/java/com/interview/newgrad/NewGradRecruitment.java",
+      "file:backend/src/main/java/com/interview/newgrad/NewGradJobDescription.java",
       "file:backend/src/main/java/com/interview/newgrad/NewGradRegenPlan.java",
       "file:backend/src/main/java/com/interview/newgrad/NewGradScheduleQueryMapper.java",
       "config:backend/src/main/resources/mapper/newgrad/NewGradGrantQueryMapper.xml",
@@ -24639,6 +24690,7 @@
     "table:backend/db/oracle/schema.sql:ITV_NEW_QST_DTL",
     "table:backend/db/oracle/schema.sql:ITV_NEW_QST_MST",
     "table:backend/db/oracle/schema.sql:ITV_NEW_RECRT_MST",
+    "table:backend/db/oracle/schema.sql:ITV_NEW_JD_MST",
     "table:backend/db/oracle/schema.sql:ITV_NEW_REGEN_SCHD",
     "table:backend/db/oracle/schema.sql:ITV_NEW_TYPE_RPT",
     "table:backend/db/oracle/schema.sql:ITV_PERM_ASGN",
@@ -24714,6 +24766,7 @@
       "table:backend/db/oracle/schema.sql:ITV_NEW_QST_DTL",
       "table:backend/db/oracle/schema.sql:ITV_NEW_QST_MST",
       "table:backend/db/oracle/schema.sql:ITV_NEW_RECRT_MST",
+      "table:backend/db/oracle/schema.sql:ITV_NEW_JD_MST",
       "table:backend/db/oracle/schema.sql:ITV_NEW_REGEN_SCHD",
       "table:backend/db/oracle/schema.sql:ITV_NEW_TYPE_RPT"
      ]

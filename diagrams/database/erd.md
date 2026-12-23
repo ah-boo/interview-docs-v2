@@ -1,8 +1,10 @@
 # DB 구조 그림 (ERD) — 영역별
 
 > 만든 날: 2026-12-21. 지금 있는 스키마를 그대로 그린 문서다(새 설계 제안이 아니다).
-> 근거: backend `db/oracle/schema.sql`(표 53개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 209개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
+> 근거: backend `db/oracle/schema.sql`(표 54개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 210개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
 > 만든 방법: skill `database-schema-designer` 의 순서(엔티티 → 관계 → 공통 관심사 → Mermaid `erDiagram`)를 지금 스키마에 거꾸로 적용했다.
+
+> **2026-12-23: 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다**(표 54개. 3.1절 · 5장). 머리말의 수도 이 날 기준으로 고쳤다(만든 날에는 표 53개 · CHECK 209개).
 
 > **2026-12-22: 외래 키 제약은 걸지 않기로 했다.** 관계는 그대로이고, 어느 칸이 어느 표를 가리키는지는 `design-constraints.sql` 의 `-- 참조(제약 없음)` 주석에 있다. 맞추는 것은 서버가 하고, 부모 없는 줄은 `check-references.sql` 로 찾는다(backend `docs/database.md` 3장).
 
@@ -140,6 +142,7 @@ erDiagram
     ITV_NEW_RECRT_MST ||--o{ ITV_NEW_REGEN_SCHD : "다시 만들기 예약"
     ITV_NEW_RECRT_MST ||--o{ ITV_NEW_INTVR_GRP : "평가위원조"
     ITV_NEW_APLCNT_MST ||..o| ITV_NEW_APLCNT_INFO : "기본사항(지원자당 한 줄)"
+    ITV_NEW_JD_MST |o..o{ ITV_NEW_APLCNT_MST : "지원부문 · 지원직군이 같은 JD"
     ITV_NEW_APLCNT_MST ||..o| ITV_NEW_APLCNT_ESSAY : "에세이(지원자당 한 줄)"
     ITV_NEW_APLCNT_MST ||..o{ ITV_NEW_APLCNT_EDU : "학력"
     ITV_NEW_APLCNT_MST ||..o{ ITV_NEW_APLCNT_CRS : "수강 과목"
@@ -154,10 +157,19 @@ erDiagram
     ITV_NEW_RECRT_MST {
         string RECRT_ID PK "채용 시즌 ID(NGR...)"
         string RECRT_NM "시즌 이름"
-        string APLCNT_TYPE "지원자 유형"
         string STAT "상태(READY, OPEN, CLOSED)"
         date INTV_STRT_DT "면접 시작일"
         date INTV_END_DT "면접 종료일"
+    }
+    ITV_NEW_JD_MST {
+        string JD_ID PK "JD ID"
+        string APLY_DIV "지원부문(사업부)"
+        string JOB_CTGR "지원직군(직무)"
+        string JOB_DSCR_TXT "직무 소개"
+        clob RESP_TXT "담당업무"
+        clob RCMD_CRS_TXT "추천 과목"
+        clob NEED_CMPTNC_TXT "필요역량"
+        clob PREF_CMPTNC_TXT "우대역량"
     }
     ITV_NEW_REGEN_SCHD {
         string RECRT_ID PK, FK "채용 시즌 ID"
@@ -168,6 +180,7 @@ erDiagram
     ITV_NEW_APLCNT_MST {
         string RECRT_ID PK, FK "채용 시즌 ID"
         string APLCNT_NO PK "지원자 번호(접수번호)"
+        string APLCNT_TYPE "지원자 유형(채용차수로 정한다)"
         string NM "이름"
         string APLY_DIV "지원부문"
         string JOB_GRP "그룹직군"
@@ -249,6 +262,7 @@ erDiagram
 - 시즌 아래의 표는 모두 `RECRT_ID` 로만 참조한다(→ `ITV_NEW_RECRT_MST`). 지원자 표끼리, 일정 표와 조 · 지원자 사이는 번호로 잇는다(점선).
 - 그림이 복잡해지지 않게, 지원자 하위 표 여덟과 일정 표 둘에서 시즌으로 가는 실선 10개는 그리지 않았다. 그 표의 `RECRT_ID` 칸에 `FK` 로 표시했다.
 - 지원자 정보 파일을 다시 올리면 지원자 표의 줄을 실제로 지우고 새로 넣는다(backend `docs/erd.md`).
+- `ITV_NEW_JD_MST`(신입 JD. 2026-12-23)는 키로 이어지지 않고 채용 시즌에도 매이지 않는다. 지원자의 지원부문(`APLY_DIV`) · 지원직군(`JOB_CTGR`)과 글자가 모두 같은 JD 를 찾아 쓴다(점선). 사업부 × 직무마다 최신 한 줄만 둔다. 데이터는 backend `db/newgrad-jd/` 의 INSERT 문으로 넣는다. 리포트 · 질문에 싣는 것은 아직 없다.
 
 ### 3.2 사전 리포트 · 면접 종류별 리포트 · 질문
 
@@ -612,7 +626,7 @@ erDiagram
 - "면접 하나에 방 하나"는 DB 제약이 아니라 서버가 면접 일정 줄을 잠가 지킨다(docs `21-unique-duplicate-review-2026-12-18.md` 4장).
 - 신입에는 면접 방이 없다. 신입의 면접 중 기록은 물었음 표시(`ITV_NEW_QST_ASK`)뿐이다.
 
-## 5. 표 목록 (53개)
+## 5. 표 목록 (54개)
 
 ### 공통 · 계정 (2)
 
@@ -633,12 +647,13 @@ erDiagram
 | `ITV_RPT_ITM` | 리포트 항목. 지금은 저장 · 조회만 한다 |
 | `ITV_PERSONA_MST` | 면접 페르소나(말투 · 질문 길이 · 지침) |
 
-### 신입 (19)
+### 신입 (20)
 
 | 표 | 무엇을 담는가 |
 | --- | --- |
 | `ITV_NEW_RECRT_MST` | 채용 시즌. 신입 채용 한 번 |
 | `ITV_NEW_REGEN_SCHD` | 다시 만들기 예약. 시즌 · 면접 종류마다 하나 |
+| `ITV_NEW_JD_MST` | 신입 JD. 사업부 × 직무마다 최신 한 줄(직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량). 시즌에 매이지 않는다 |
 | `ITV_NEW_APLCNT_MST` | 신입 지원자. 시즌마다 지원자 한 명 |
 | `ITV_NEW_APLCNT_INFO` | 기본사항(지원자당 한 줄) |
 | `ITV_NEW_APLCNT_EDU` | 학력사항 |
