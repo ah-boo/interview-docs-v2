@@ -39,9 +39,9 @@ flowchart LR
     end
 
     subgraph AG["Agent interview-agent-v2"]
-        rest["내부 REST<br/>app/api"]
+        rest["내부 REST<br/>app/api · app/dsagent/routes"]
         live["면접 방 파이프라인<br/>app/live"]
-        graphs["LangGraph 그래프<br/>app/graphs"]
+        graphs["LangGraph 그래프<br/>app/graphs · app/dsagent/graphs"]
     end
 
     oracle[("Oracle<br/>업무 DB")]
