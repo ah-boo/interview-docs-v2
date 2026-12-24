@@ -276,6 +276,7 @@ module.exports = [
       ['GET /internal/v1/jobs/{jobId}/jd', 'JD. 신입은 지원부문 · 지원직군, 경력은 코드 넷이 같은 최신 JD. 없으면 이름만'],
       ['GET /internal/v1/generation-settings', '질문 수 · 예상 꼬리 질문 수'],
       ['GET /internal/v1/personas', '사용 중인 질문 스타일'],
+      ['GET /internal/v1/prompts/{task}', '그 작업의 프롬프트(프롬프트 표). 없으면 Agent 의 파일 프롬프트'],
     ] },
     { list: ['Agent 가 저장에 실패하면 줄을 세워 다시 보낸다(app/backend/outbox.py). 그래서 백엔드는 같은 것이 두 번 와도 한 번만 저장한다. 자세한 것은 IV-08c 에 있다.'] },
     { h: 'AI 에 보내는 자료의 규칙', list: [
