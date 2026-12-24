@@ -369,8 +369,8 @@ module.exports = [
         [`GET ${IN}/context`, '방 상태 · 질문(숨긴 예상 꼬리 질문 포함) · 확인할 점 · 사전 리포트 요약 · 꼬리 질문 설정 · 저장된 말의 끝. 지원자 이름은 없다'],
         [`POST ${IN}/utterances`, 'items[] 를 저장하고 saved(저장한 수)를 준다. 다시 받아 적은 방이면 0. 말은 1000자에서 자른다'],
         [`POST ${IN}/follow-ups`, 'basedOnSeq · model · items[](PREPARED 면 preparedQuestionId)를 저장하고 saved 를 준다. 추천은 1000자, 까닭은 500자에서 자른다'],
-        [`PUT ${IN}/refined-transcript`, '면접 뒤 다시 받아 적은 말로 통째로 바꾼다'],
-        [`POST ${IN}/events`, 'QUESTION_ASKED 는 메인의 물었음으로, 그 밖은 로그로만 남긴다'],
+        [`PUT ${IN}/refined-transcript`, '다시 받아 적은 말로 바꾼다(afterSeq 뒤에 붙임). 같은 글이면 리포트는 그대로'],
+        [`POST ${IN}/events`, 'QUESTION_ASKED 는 메인의 물었음, 다시 받아 적기 실패는 메일로. 그 밖은 로그만'],
       ] },
     ] },
 
