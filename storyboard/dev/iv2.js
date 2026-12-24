@@ -241,7 +241,7 @@ module.exports = [
         ['text · rationale · origin', '글 · 까닭 · ANSWER 또는 PREPARED'],
         ['basedOnSeq', '보고 만든 말의 순번'],
         ['preparedQuestionId', 'PREPARED 추천이 가리키는 예상 꼬리 질문 ID. ANSWER 면 null'],
-        ['used · questionId', '내가 채택했는가 · 내 목록에 생긴 질문 ID'],
+        ['used · usedMethod · questionId', '내가 채택했는가 · 채택 방법(CLICK · SPOKEN) · 내 목록에 생긴 질문 ID'],
       ] },
       { api: 'POST /follow-ups/{id}/use', what: '채택. 내 목록에 생긴 질문 하나를 준다', req: [['method', '', 'CLICK(기본) · SPOKEN(말로 물어 저절로 채택)']] },
       { api: 'PATCH /questions/{id}', what: '내 물었음 바꾸기. 바뀐 질문 하나를 준다', req: [
@@ -288,10 +288,9 @@ module.exports = [
     check: [
       '테스트: ExperiencedRoomFlowTest · ExpRoomWritesTest · tests/test_ws_followup.py · test_speaker_matching.py · test_audio.py',
       '남은 문제: 마이크를 이어 받아도 메인은 바뀌지 않는다. 화면은 "내 목록에 표시됩니다"라고 알리지만, 저절로 붙는 물었음은 앞의 메인에게 저장되고 새로 고치면 내 화면에서 사라진다.',
-      '남은 문제: 마이크 단말이 한 번도 붙지 않은 방은 Agent 가 status 를 보내지 않는다. 듣기 전용 화면에 "이어 받기" 단추가 나오지 않는다.',
       '남은 문제: 진행 중에 마이크가 30분 끊기면 Agent 가 스스로 마무리한다. 그 뒤에 다시 붙어도 백엔드는 실시간 말을 저장하지 않는다(saveLive 가 0).',
       '확인(2026-12-24): 백엔드 · Agent · 화면을 붙여 방 하나를 돌려 봤다. 모델은 실제, 받아 적기는 가짜 대본이다. 실제 음성 · 사내 모델로는 아직이다.',
-      '남은 문제: 답변에서 만든 추천이 아직 묻지 않은 준비된 질문과 겹칠 수 있다. 방에 다시 들어오면 "말로 물어 자동으로 채택됨" 표시가 없다(서버가 채택 방법을 돌려주지 않는다).',
+      '고침(2026-12-24): 마이크가 붙은 적 없는 방에도 "이어 받기"가 나온다. 목록의 질문과 같은 추천은 내지 않는다. 다시 들어와도 "말로 물어 자동으로 채택됨"이 보인다(usedMethod).',
     ],
     blocks: [
       { h: 'WebSocket /ws/v1/rooms/{roomId}: 화면 → Agent', cols: [{ t: '보내는 것', w: 1.55, b: 1 }, { t: '값', w: 1.6 }, { t: '뜻', w: 2.75 }], rows: [
