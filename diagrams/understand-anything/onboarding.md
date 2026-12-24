@@ -54,7 +54,7 @@ flowchart LR
 | 백엔드 데이터 접근 | 78 | JPA 엔티티, MyBatis 매퍼 인터페이스와 XML | `experienced/schedule/entity/ExpInterviewSchedule.java`, `resources/mapper/**` |
 | DB 스키마 | 56 | `db/oracle/schema.sql` 과 테이블 55개(경력 `ITV_EXP_*` 25, 신입 `ITV_NEW_*` 20, 공통 10) | `db/oracle/schema.sql` |
 | AI 에이전트 API · 실시간 | 33 | 내부 REST API, 면접 방 WebSocket, 음성 처리, 화자 판정 | `app/api/internal.py`, `app/live/ws.py`, `app/live/session.py` |
-| AI 에이전트 코어 | 59 | LangGraph 그래프, 프롬프트, 모델 공급자, 블라인드 필터, 설정 | `app/graphs/briefing.py`, `app/providers/base.py`, `app/blind/filter.py` |
+| AI 에이전트 코어 | 59 | LangGraph 그래프, 프롬프트, 모델 공급자, 블라인드 필터, 설정 | `app/graphs/runner.py`, `app/providers/base.py`, `app/blind/filter.py` |
 | 설정 · 빌드 · 문서 | 17 | 레포별 설정 파일, 빌드 스크립트, README | `backend/src/main/resources/application.yml`, `agent/config/providers.yaml` |
 
 백엔드 패키지는 기능별이고 그 아래를 계층 폴더로 나눈다(`experienced` · `newgrad` 는 기능 → 업무 → 계층): `experienced`(경력), `newgrad`(신입), `agentconfig`(면접 종류별 AI 설정), `agent`(에이전트 호출), `auth`, `user`, `persona`(질문 스타일), `briefing`, `mail`, `systemstatus`, `scheduler`(주기 작업의 목록), `common`.
@@ -83,7 +83,7 @@ flowchart LR
 | 4 | 신입 자료 올리기 | `newgrad/applicant/controller/NewGradApplicantController.java`, `newgrad/schedule/controller/NewGradScheduleController.java`, `newgrad/applicant/service/NewGradApplicantService.java`, `newgrad/applicant/service/ExcelNewGradFileReader.java`, `resources/newgrad-columns.yml`, `newgrad/schedule/service/NewGradScheduleService.java`, `frontend/src/features/newgrad/ApplicantsTab.vue` |
 | 5 | 경력 자료 가져오기 | `experienced/sync/controller/ExperiencedSyncController.java`, `experienced/sync/service/ExperiencedSyncService.java`, `experienced/sync/service/ExperiencedSource.java`, `experienced/sync/service/ExpImporter.java`, `experienced/attachment/service/ExpAttachments.java`, `frontend/src/features/experienced/ApplicantsTab.vue` |
 | 6 | 사전 리포트·질문 생성 작업 | `newgrad/generation/service/NewGradGeneration.java`, `newgrad/generation/service/NewGradGenerationRunner.java`, `experienced/generation/service/ExpGeneration.java`, `experienced/generation/service/ExpAutoGeneration.java`, `briefing/BriefingNightBatch.java`, `agent/AgentClient.java` |
-| 7 | 에이전트의 그래프와 프롬프트 | `agent/app/api/internal.py`, `app/graphs/runner.py`, `app/graphs/briefing.py`, `app/prompts/briefing.py`, `app/blind/filter.py`, `app/providers/base.py` |
+| 7 | 에이전트의 그래프와 프롬프트 | `agent/app/api/internal.py`, `app/graphs/runner.py`, `app/graphs/report.py`, `app/prompts/report.py`, `app/dsagent/llm.py`, `app/blind/filter.py`, `app/providers/base.py` |
 | 8 | 면접위원의 준비 화면 | `features/interviewer/HomePage.vue`, `GroupRoomPage.vue`, `PrepPage.vue`, `lib/floatWindow.js`, `newgrad/my/service/NewGradMyService.java`, `experienced/my/service/ExperiencedMyService.java` |
 | 9 | 경력 면접 방 연결 | `features/room/RoomPage.vue`, `use-room.js`, `room-socket.js`, `use-microphone.js`, `agent/app/live/ws.py`, `experienced/room/service/ExpRoomService.java` |
 | 10 | 받아쓰기와 꼬리 질문 | `agent/app/live/session.py`, `app/speaker/chain.py`, `app/matching/matcher.py`, `app/live/followups.py`, `app/graphs/followup.py`, `experienced/room/service/ExpRoomCallbacks.java` |

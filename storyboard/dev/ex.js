@@ -102,7 +102,7 @@ module.exports = [
         ['기술면접 일정이 맞춰져 있고, HR면접 일정이 아직 없거나 그보다 뒤면 기다린다. 기술면접을 시작하지 않은 채 끝 시각이 지나면 기다리지 않는다', 'ExpQuestions.waitingFor'],
         ['기술면접의 AI 리포트가 끝나면(실패 · 만들지 않음 포함) 시작한다', 'ExpReportWork.runOne →\nExpAutoGeneration.previousInterviewSettled'],
         ['질문이 없으면 새로 만든다. 이미 있으면 리포트가 있을 때만 면접 종류별 리포트부터 다시 만든다', 'ExpQuestions.submit'],
-        ['기술면접 리포트의 요약만 싣는다. 대화와 사람 이름은 싣지 않는다. 사전 리포트에는 Agent 가 읽어 가는 지원자 자료의 「앞선 기술면접 결과」 항목으로, 질문에는 요청으로 간다', 'ExpAgentLookup.applicant\nExpPreviousInterviews.partsFor'],
+        ['기술면접 리포트의 요약만 싣는다. 대화와 사람 이름은 싣지 않는다. 사전 리포트도 질문도 Agent 가 읽어 가는 지원자 자료의 「앞선 기술면접 결과」 항목으로 간다(요청에는 싣지 않는다)', 'ExpAgentLookup.applicant\nExpPreviousInterviews.partsFor'],
       ], note: ['기다리는 것은 확인 필요로 세지 않는다. hr-after-job 을 끄면 한꺼번에 만든다.'] },
       { t: 'AI 에 보내는 지원자 정보', rows: [
         ['목록에 있는 항목만 싣는다. 이름 · 지원자ID · 학교명 · 병역 · 블라인드 항목은 목록에 없다', 'ApplicantSources.profile'],
