@@ -100,8 +100,8 @@ C4Container
   Rel(interviewer, spa, "면접 화면을 쓴다", "HTTPS")
   Rel(spa, backend, "조회와 저장을 요청한다", "REST /api/v1, JWT")
   Rel(spa, agent, "음성을 보내고 이벤트를 받는다", "WebSocket /ws/v1/rooms, 방 입장권")
-  Rel(backend, agent, "AI 작업을 요청한다", "REST /internal/v1, X-Internal-Key")
-  Rel(agent, backend, "방 정보를 읽고 전사와 꼬리 질문 저장을 부탁한다", "REST /internal/v1/rooms, X-Internal-Key")
+  Rel(backend, agent, "AI 작업을 요청한다", "REST /internal/v1 · /new_grad · /experienced, 서버 사이 키")
+  Rel(agent, backend, "방 정보를 읽고 전사와 꼬리 질문 저장을 부탁한다. 사전 리포트 · 질문의 자료를 읽어 간다", "REST /internal/v1, 서버 사이 키")
   Rel(backend, oracle, "읽고 쓴다", "JPA 쓰기, MyBatis 조회")
   Rel(backend, redis, "refresh 토큰을 둔다", "Redis")
   Rel(backend, fileStore, "첨부파일 원본을 두고 읽는다", "파일")
@@ -132,8 +132,8 @@ C4Container
 | --- | --- | --- | --- |
 | 화면 → 백엔드 | access 토큰(JWT) | 모든 조회 · 저장 | 2장, 7 ~ 17장 |
 | 화면 → Agent | 백엔드가 발급한 방 입장권(JWT, 5분, 방 고정) | 음성 올리기, 실시간 이벤트 받기 | 3장 |
-| 백엔드 → Agent | `X-Internal-Key` | 사전 리포트 · 질문, 꼬리 질문 다시 만들기, 말투 바꾸기, 리포트, 방 마무리, 상태 | 4장 |
-| Agent → 백엔드 | `X-Internal-Key` | 방 정보 읽기, 확정 전사 · 꼬리 질문 추천 · 다시 받아 적은 말 저장, 방에서 생긴 일 | 5장 |
+| 백엔드 → Agent | `X-Internal-Key`(18장 경로는 `X-API-Key`. 값은 같다) | 사전 리포트 · 질문 · 고른 것만 다시 만들기 · 질문 스타일별 글(`/new_grad/…` · `/experienced/…`), 리포트, 방 마무리, 상태 | 4장 · 18장 |
+| Agent → 백엔드 | `X-Internal-Key`(18.3 조회는 `X-API-Key`) | 방 정보 읽기, 확정 전사 · 꼬리 질문 추천 · 다시 받아 적은 말 저장, 방에서 생긴 일, 사전 리포트 · 질문에 쓸 자료 조회(지원자 · 질문 유형 · JD · 생성 설정 · 질문 스타일) | 5장 · 18.3 |
 
 - 음성만 화면에서 Agent 로 바로 간다(백엔드를 거치지 않는다). 이유는 `02-architecture.md` 1장.
 - 신입 면접은 면접 방이 없어 "화면 → Agent" 와 "Agent → 백엔드" 갈래를 쓰지 않는다. 사전 리포트 · 질문 요청만 간다.
@@ -165,7 +165,7 @@ C4Component
     Component(briefing, "briefing", "Spring Scheduling", "신입 사전 리포트와 질문의 저녁 자동 생성")
     Component(systemstatus, "systemstatus", "Spring MVC", "시스템 상태와 AI 모델 보기. 읽기 전용")
     Component(agentClient, "agent", "RestTemplate", "Agent 호출 창구. HTTP 구현과 가짜 구현")
-    Component(internal, "internal", "Servlet Filter", "Agent 콜백의 X-Internal-Key 검사")
+    Component(internal, "internal", "Servlet Filter, Controller", "서버 사이 키 검사와 새 Agent 가 읽는 조회")
     Component(mail, "mail", "인터페이스", "메일 보내기 창구. 로그 구현과 Knox 자리")
     Component(common, "common", "Spring", "오류와 목록 응답, 시각, ID 생성, 표 접두사, AI 작업 스레드풀")
   }
@@ -183,7 +183,7 @@ C4Component
   Rel(experienced, agentClient, "사전 리포트, 질문, 방 마무리, 리포트를 요청한다", "aiJobExecutor")
   Rel(agentconfig, agentClient, "꼬리 질문 설정을 시험한다", "동기 호출")
   Rel(systemstatus, agentClient, "Agent 상태와 모델 목록을 읽는다", "health, stats")
-  Rel(agentClient, agentSvc, "AI 작업을 요청한다", "REST /internal/v1, X-Internal-Key")
+  Rel(agentClient, agentSvc, "AI 작업을 요청한다", "REST /internal/v1 · /new_grad · /experienced, 서버 사이 키")
 
   Rel(agentSvc, internal, "방 정보 읽기와 저장을 부탁한다", "REST /internal/v1/rooms")
   Rel(internal, experienced, "키가 맞으면 콜백 컨트롤러로 넘긴다", "필터 체인")
@@ -219,7 +219,7 @@ C4Component
 | `briefing` | 신입의 저녁 자동 생성(기본 21:00 ~ 06:00): 아직 만들지 않은 것을 면접일이 가까운 순서로, 정해진 동시 수만큼 접수 | `BriefingNightBatch`, `BriefingNightController`, `NightBatchSource` |
 | `systemstatus` | 서비스 연결 상태, AI 리포트 작업 대기, 일별 면접 방 수, AI 모델 목록. 읽기 전용 | `SystemStatusController`, `SystemStatusService`, `AiModelController`, `AiModelService` |
 | `agent` | Agent 를 부르는 한 곳. 요청 · 응답 모양(API 명세 4 · 18장)과 제한 시간. Agent 없이 개발할 때의 가짜 구현 | `AgentClient`, `HttpAgentClient`, `FakeAgentClient`, `dto/AgentDtos`, `dto/NewGradAgentDtos`, `dto/AgentLookupDtos` |
-| `internal` | `/internal/v1/**` 로 오는 Agent 콜백의 `X-Internal-Key` 검사. 콜백 컨트롤러 자체는 `experienced` 에 있다 | `InternalKeyFilter` |
+| `internal` | `/internal/v1/**` 의 서버 사이 키 검사(`X-Internal-Key` 또는 `X-API-Key`)와 새 Agent 가 사전 리포트 · 질문을 만들 때 읽는 조회 다섯. 방 콜백 컨트롤러는 `experienced` 에 있다 | `InternalKeyFilter`, `AgentLookupController` |
 | `mail` | 메일을 보내는 창구. 무엇을 누구에게 보낼지와 발송 기록은 부르는 기능(`experienced.report.service.ExpMailWork`)이 정한다 | `MailSender`, `LogMailSender`, `KnoxMailSender`(자리), `MailMessage` |
 | `common` | 모든 기능이 쓰는 바탕: 오류 응답, 목록 · 쪽 응답, 시각, 글자 ID 생성, JSON 변환기, 표 접두사(`DEV_`), AI 호출 스레드풀 `aiJobExecutor`, 접속 중 판정, 상태 확인(`/api/v1/health`). 기능 코드는 넣지 않는다 | `ApiException`, `web/GlobalExceptionHandler`, `web/PageResponse`, `Times`, `DatedIdGenerator`, `TablePrefixConfig`, `JobConfig`, `Presence`, `web/HealthController` |
 
@@ -325,7 +325,8 @@ C4Component
   Container_Boundary(agent, "Agent 서비스  app") {
     Component(api, "api", "FastAPI router", "내부 REST. 키 검사와 오류 형식")
     Component(live, "live", "WebSocket, asyncio", "방 파이프라인. 입장권 검증, 꼬리 질문 시점, 면접 뒤 다시 받아 적기")
-    Component(graphs, "graphs", "LangGraph", "AI 작업 그래프 7종과 GraphRunner")
+    Component(graphs, "graphs", "LangGraph", "AI 작업 그래프 4종과 GraphRunner")
+    Component(dsagent, "dsagent", "FastAPI router, LangGraph", "사전 리포트 · 질문(/new_grad · /experienced). 자료는 백엔드에서 읽는다")
     Component(prompts, "prompts", "Python", "작업별 지시문")
     Component(providers, "providers", "httpx", "모델 창구. 동시 수 제한, 제한 시간, 재시도, 차단기, 대신 쓸 모델")
     Component(blind, "blind", "규칙 필터", "금지 항목. 입력에서 걸러 내고 출력을 검사한다")
@@ -337,9 +338,11 @@ C4Component
   }
 
   Rel(backend, api, "AI 작업을 요청한다", "REST /internal/v1, X-Internal-Key")
+  Rel(backend, dsagent, "사전 리포트 · 질문을 요청한다", "REST /new_grad · /experienced, X-API-Key")
+  Rel(dsagent, backend, "지원자 · 질문 유형 · JD · 설정 · 질문 스타일을 읽는다", "REST /internal/v1, X-API-Key")
   Rel(spa, live, "음성을 보내고 이벤트를 받는다", "WebSocket /ws/v1/rooms, 입장권")
 
-  Rel(api, graphs, "사전 리포트, 질문, 리포트를 만든다", "GraphRunner")
+  Rel(api, graphs, "리포트 · 평가를 만든다", "GraphRunner")
   Rel(api, live, "방을 마무리한다", "RoomManager.finalize")
   Rel(live, audio, "음성을 모으고 말소리 구간으로 자른다", "AudioStore, SpeechChunker")
   Rel(live, providers, "잘린 음성을 글자로 바꾼다", "STTProvider")
@@ -370,7 +373,7 @@ C4Component
 | `live` | 면접 방 하나의 실시간 처리: WebSocket 받기와 입장권 검증, 음성 → 임시 글자 → 다듬기 + 화자 판정 → 확정 전사 → 질문 맞추기 → 저장 → 꼬리 질문. 방 마무리와 면접 뒤 다시 받아 적기(사후 STT) | `live/ws.py`, `ticket.py`, `manager.py`(`RoomManager`), `session.py`(`RoomSession`), `hub.py`(`LocalHub`), `followups.py`(`FollowUpScheduler`), `post_stt.py` |
 | `graphs` | LangGraph 그래프 4종(사전 리포트 · 질문은 2026-12-24 부터 `dsagent` 가 만든다. `/new_grad/…` · `/experienced/…`): 문장 다듬기(refine), 면접 중 꼬리 질문(followup), 평가(evaluation), 리포트(report). `api` 와 `live` 는 `GraphRunner` 만 부른다 | `graphs/runner.py`(`GraphRunner`), `refine.py`, `followup.py`, `evaluation.py`, `report.py`, `structured.py`(`call_structured`) |
 | `prompts` | 작업별 지시문(작업 이름 · 판). 입력은 `tag()` 로 감싼다 | `prompts/live.py`, `report.py`, `evaluation.py`, `common.py`(사전 리포트 · 질문의 지시문은 레포 맨 위 `prompts/` 폴더) |
-| `providers` | 모델을 부르는 유일한 길. 역할별 모델(빠른 LLM · 품질 LLM · 실시간 STT · 사후 STT · 임베딩)을 설정 파일로 고른다. 프로세스 전역 동시 호출 제한, 제한 시간, 재시도, 연속 실패 차단기, 대신 쓸 모델, 키 여러 개 돌려 쓰기. 기본은 가짜 구현 | `providers/base.py`(`LLMProvider`, `STTProvider`, `EmbeddingProvider`), `registry.py`(`ProviderSet`), `openai_compatible.py`, `openai_http.py`, `whisper_http.py`, `failover.py`, `keypool.py`, `stt_filter.py`, `fake_llm.py`, `fake_stt.py` |
+| `providers` | 모델을 부르는 유일한 길. 역할별 모델(빠른 LLM · 품질 LLM · 실시간 STT · 사후 STT · 임베딩)을 설정 파일로 고른다. 프로세스 전역 동시 호출 제한, 제한 시간, 재시도, 연속 실패 차단기, 대신 쓸 모델, 키 여러 개 돌려 쓰기, LLM 을 한 번에 하나만 부르는 문(`LLM_SERIAL`. 서버가 여럿이면 Redis 잠금). 기본은 가짜 구현 | `providers/base.py`(`LLMProvider`, `STTProvider`, `EmbeddingProvider`), `registry.py`(`ProviderSet`), `openai_compatible.py`, `openai_http.py`, `whisper_http.py`, `failover.py`, `keypool.py`, `serial.py`, `stt_filter.py`, `fake_llm.py`, `fake_stt.py` |
 | `blind` | 금지 항목(성별, 가족 등) 규칙. 지원자 자료를 모델에 넣기 전에 걸러 내고, 모델이 낸 글을 내보내기 전에 검사한다 | `blind/filter.py`(`BlindFilter`), `rules.py`(`BlindRules`), 규칙 `config/blind_rules.yaml` |
 | `audio` | 말소리 구간 찾기(VAD), 청크로 자르기, 방 전체 음성 보관(기본은 메모리. 파일 저장 구현은 꺼져 있다) | `audio/chunker.py`(`SpeechChunker`), `vad.py`(`EnergyVad`), `store.py`(`AudioStore`, `MemoryAudioStore`, `FileAudioStore`) |
 | `speaker` | 화자 판정 체인: 사람이 지정한 값 → 채널 → 질문과 맞는가 → 규칙 → 모델 순으로 묻는다(순서는 설정) | `speaker/chain.py`(`SpeakerChain`, `ManualJudge`, `ChannelJudge`, `QuestionMatchJudge`, `LlmJudge`), `rules.py`(`RuleJudge`) |

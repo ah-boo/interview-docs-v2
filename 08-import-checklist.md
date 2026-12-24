@@ -130,14 +130,14 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 순서 | 붙일 것 | 레포 | 문서 | 확인할 것 |
 | --- | --- | --- | --- | --- |
 | 1 | Oracle | backend | `docs/database.md` | 스키마 생성(`db/oracle/reset-app-tables.sql` → `schema.sql` → `design-constraints.sql` 순서. 통째로 다시 만든다), 한글·CLOB 저장, 시퀀스 권한. 2026-12-17 부터 표 · 칸 이름이 명명 규칙(`ITV_…`. backend `docs/db-naming-rule.md`)이라 **처음 돌릴 때 볼 것**: ① 개발 DB(`DEV_` 접두사)에서 제약 · 인덱스 이름 16개가 31 ~ 34자다(Oracle 12.2 이상이어야 한다), ② 기본값을 거는 `ALTER TABLE … MODIFY (칸 DEFAULT 값)` 82개와 정규식 CHECK 가 실제 Oracle 에서 도는지, ③ 유니크가 없으므로 빈 DB 에는 서버 한 대만 먼저 띄운다(backend `docs/setup.md` 5장) |
-| 2 | Redis(Sentinel) | backend, agent | 각 `docs/` | 토큰 저장, 방 이벤트가 agent 두 대 사이에 중계되는지 |
-| 3 | 사내 LLM | agent | `docs/providers.md` | 주소·인증 헤더·모델 이름, 한국어 출력, JSON 형식 출력이 되는지, 응답 시간, 동시 호출 한도 |
+| 2 | Redis(Sentinel) | backend, agent | 각 `docs/` | 토큰 저장, 방 이벤트가 agent 두 대 사이에 중계되는지, agent 두 대가 LLM 을 서로 기다려 하나씩 부르는지(`LLM_SERIAL=redis`) |
+| 3 | 사내 LLM | agent | `docs/providers.md` | 주소·인증 헤더·모델 이름, 한국어 출력, JSON 형식 출력이 되는지, 응답 시간, 동시 호출 한도. 동시에 부르면 10분쯤 잠긴다(2026-12-24): `LLM_SERIAL` 을 켜고 잠기지 않는지, 잠김이 키 단위인지 |
 | 4 | 사내 Whisper large-v3 | agent | `docs/providers.md`, `docs/audio-pipeline.md` | 요청 형식(파일 형식, 필드 이름), 응답에 구간 시각·화자 정보가 있는지, 30초 음성의 처리 시간, 동시 호출 한도 |
 | 5 | AD SSO (6~7주 차, [10-roadmap.md](10-roadmap.md)) | backend, frontend | 각 `docs/auth.md` | 사내에 일부 구현된 AD SSO 연동 코드를 참고한다. 로그인 흐름, 녹스아이디·이름·부서 매핑(사람은 녹스아이디로 찾고 이름 · 부서는 사내 `USERS` 에서 읽는다. SSO 가 넘기는 계정이 `USERS.KNOX_ID` 와 같은 값인지 확인한다), 관리자 권한을 주는 방법. 붙기 전까지는 임시 로그인 |
 | 6 | 실제 엑셀(마스킹 샘플) | backend | `src/main/resources/newgrad-columns.yml` 머리말 | 컬럼 이름을 `newgrad-columns.yml`에 맞추기, 블라인드 컬럼 표시, DRM 해제본으로 올리기 |
 | 7 | 블라인드·금지 질문 기준(현업 제공) | backend, agent | agent `docs/blind-rules.md` | 기준을 YAML에 반영, 검수 스크립트 |
 | 8 | 배포(PaaS, 서비스별 config 레포를 거친 자동 배포) | 세 레포 + 각 config 레포 | 각 레포 `docs/setup.md` | config 레포에 넣을 빌드·실행 명령과 환경변수, HTTPS(마이크는 HTTPS에서만), WebSocket 프록시. 세 레포에는 CI/CD 파일이 없다 |
-| 9 | 질문 유형 · 유형별 질문 · 우선순위(사내에 정리된 것이 있다. 2026-11-29 사용자 확인) | backend, agent, frontend | backend `docs/contract/api-contract.md`의 에이전트 관리 장 | 사내 정리본을 에이전트 관리의 질문 유형으로 옮긴다(유형, 질문 예시, 우선순위, 금지 질문). 목업의 견본(frontend `src/mocks/question-types.js`)은 화면을 보여 주려고 지어낸 것이라 쓰지 않는다. 에이전트 14개는 서버가 처음 뜰 때 넣고 질문 유형은 빈 채로 시작하므로 화면에서 넣는다. 백엔드는 질문 유형 · 금지 질문을 사전 리포트 요청(`questionSetting`)에 실어 보낸다 |
+| 9 | 질문 유형 · 유형별 질문 · 우선순위(사내에 정리된 것이 있다. 2026-11-29 사용자 확인) | backend, agent, frontend | backend `docs/contract/api-contract.md`의 에이전트 관리 장 | 사내 정리본을 에이전트 관리의 질문 유형으로 옮긴다(유형, 질문 예시, 우선순위, 금지 질문). 목업의 견본(frontend `src/mocks/question-types.js`)은 화면을 보여 주려고 지어낸 것이라 쓰지 않는다. 에이전트 14개는 서버가 처음 뜰 때 넣고 질문 유형은 빈 채로 시작하므로 화면에서 넣는다. 질문 유형 · 금지 질문은 요청에 싣지 않는다. Agent 가 만들 때 백엔드 조회(`GET /internal/v1/question-type-rules` · `/generation-settings`. API 명세 18.3)로 읽어 간다(2026-12-24) |
 
 ### 2026-11-29에 더한 것: 사내에서 값을 넣거나 정해야 하는 설정
 
@@ -147,6 +147,9 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | --- | --- | --- | --- | --- |
 | LLM 키를 하나로 돌릴지 둘로 돌릴지 | agent | `.env` 의 `PROVIDERS__LLM__<역할>__OPTIONS__API_KEY_ENVS=LLM_API_KEY,LLM_API_KEY_2` 와 그 키 값 | 키 하나(`LLM_API_KEY`)로 돈다 | agent `docs/providers.md` "키 여러 개로 나눠 부르기" |
 | 키마다 동시에 부르는 수 | agent | `.env` 의 `PROVIDERS__LLM__FAST__MAX_CONCURRENCY`, `PROVIDERS__LLM__QUALITY__MAX_CONCURRENCY` | 16, 4 로 돈다. 사내 호출 제한보다 크면 실패가 난다(키마다 1개씩이면 1) | agent `docs/providers.md` |
+| 새 Agent(사전 리포트 · 질문. 2026-12-24)가 백엔드에서 자료를 읽게 하기 | agent, backend | Agent 를 `BACKEND_MODE=http` · `BACKEND_BASE_URL` 로 띄우고 백엔드와 같은 키(`INTERNAL_API_KEY`)를 준다. 레포 맨 위 `prompts/` 폴더를 함께 배포한다 | 가짜 백엔드로 떠서 견본 지원자(`A-NEW-001` · `A-EXP-001`)만 되고 실제 지원자는 404 `NOT_FOUND` 로 실패한다 | agent `app/dsagent/README.md`, API 명세 18장 |
+| LLM 을 한 번에 하나만 부르기(사내 LLM 은 동시에 부르면 잠긴다) | agent | `.env` 의 `LLM_SERIAL=redis`(서버가 하나뿐이면 `process`)와 Redis 주소 `STATE_REDIS_*`. 잠김이 키 단위로 확인되면 `LLM_SERIAL_PER=key` | 지금까지처럼 동시에 부른다(사전 리포트 4건, 스타일 5건) | agent `docs/concurrency.md` 2장, `docs/setup.md` 4장 |
+| backend 가 agent 를 기다리는 시간(위를 켜면 요청이 줄을 서서 길어진다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 120초 · 300초. 뒤에 선 요청이 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | agent `docs/concurrency.md` 2장, backend `docs/setup.md` 7장 |
 | 대신 쓸 모델(주 모델이 실패하거나 느릴 때) | agent | `.env` 의 `PROVIDERS__LLM__<역할>__FALLBACK__*` 와 그 키. 면접 중에 넘어가게 하려면 `FAST` 역할에 적는다 | 넘어가지 않는다(실패하면 실패) | agent `docs/providers.md` "대신 쓸 모델" |
 | 느림 기준(몇 초부터 느리다고 볼지) | agent | `.env` 의 `PROVIDERS__LLM__FAST__FAILOVER__SLOW_RATIO` 등, `LIVE_FOLLOWUP_TIMEOUT_S` | 꼬리 질문 6초 · 다듬기 2초 · 화자 판정 2초(임시 값) | agent `docs/providers.md` |
 | 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
@@ -155,8 +158,8 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 사내 사람 정보 읽기 | backend | 구현은 들어 있다(기본 `app.hr.mode=db`. 2026-12-18). 우리 표와 **같은 DB 계정**의 `USERS` · `DEPARTMENT` 를 읽기만 한다(우리 스크립트는 이 두 표를 만들거나 지우지 않는다). 운영은 이미 있는 표를 그대로 읽고, 개발 DB 는 `DEV_USERS` · `DEV_DEPARTMENT` 를 만들어(`./gradlew generatePrefixedSchema` 가 만든 `inhouse` 폴더) 데이터를 넣는다. 사람은 녹스아이디(`KNOX_ID`)로 찾고 재직(`STATUS` `0`) · 휴직(`3`)만 사람으로 본다. **먼저 확인할 것**: 같은 `KNOX_ID` 가 둘인 사람, `KNOX_ID` 가 빈 사람, 휴직 상태 값이 `3` 하나인지, `UPPER(KNOX_ID)` 조회 속도, 부서 권한이 하위 부서까지 가야 하는지(지금은 부서 코드가 정확히 같은 사람만), `KNOX_ID` 에 인덱스가 있는지, 녹스아이디가 다른 사람에게 다시 쓰이는지, 부서 코드에 `%` · `;` · `/` 가 든 것이 있는지, 채용 시스템의 채용담당자 · 면접위원에 퇴직자가 있는지(있으면 경력 받기가 멈춘다), 견본 경력 데이터를 쓸 때 견본 사람이 `DEV_USERS` 에 있는지 | 표가 없거나 칸이 다르면 dev · prod 서버가 뜨지 않는다. `app.hr.mode=fake`(견본)이면 prod 는 뜨지 않는다 | backend `docs/inhouse-hr-tables.md`(5 · 6장), `application.yml` 의 `app.hr` |
 | 주기 작업의 잠금 표(2026-12-22) | backend | 구현은 들어 있다(ShedLock 4.48.0. 사내 기본 레포가 쓰는 `@SchedulerLock` 방식). 우리 표와 같은 DB 계정의 `SHEDLOCK` 을 쓴다(우리 스크립트는 이 표를 만들거나 지우지 않는다). 운영은 이미 있는 표를 쓰고, 개발 DB 는 `DEV_SHEDLOCK` 을 만든다(`./gradlew generatePrefixedSchema` 가 만든 `inhouse/shedlock.sql`. 개발과 운영이 표를 같이 쓰면 서로의 작업을 건너뛴다). 사내에서 볼 것: 기본 레포의 ShedLock 버전, 기본 레포에 이미 있는 잠금 설정(`@EnableSchedulerLock` · `LockProvider`)과 그 표 이름(한쪽만 남긴다), 표의 실제 칸 이름 · 종류 | 표가 없거나 칸이 다르면 dev · prod 서버가 뜨지 않는다 | backend `docs/database.md` 1장 "주기 작업의 잠금 표" |
 | 백엔드 폴더 구조(2026-12-23) | backend | 업무 → 계층(`controller` · `service` · `repository` · `mapper` · `entity` · `dto`)으로 나눴다. 사내에서 볼 것: 기본 레포의 폴더 이름(`entity` · `mapper` · `repository` 를 무엇이라 부르는지, `vo` 를 따로 두는지. 우리는 `vo` 를 `dto` 에 합쳤다). 옮긴 파일이 많아 예전 구조 위에 덮어쓰면 옛 자리의 파일이 남으므로, 지난 `src/` 를 비우고 통째로 넣는다. **비우기 전에 사내에서 고치거나 더한 파일(설정 값, 채용 시스템 뷰의 조회 XML, 메일 · 글자 추출 구현 등)을 따로 두었다가** 새 자리에 다시 넣는다 | 옛 파일이 남으면 같은 클래스가 두 곳에 있어 서버가 뜨지 않거나 `PackageStructureTest` 가 실패한다. 폴더 이름을 바꾸면 이 테스트의 `LAYERS` 와 `AGENTS.md` 3장을 함께 고친다 | backend `AGENTS.md` 3장 |
-| 경력 JD 넣기(2026-12-18) | backend | 표 `ITV_EXP_JD_MST` 에 JD(JD 고유코드, 사업부 · 대 · 중 · 소직무 코드와 이름, 담당업무 · 필요역량 · 우대역량)를 넣는다. 넣는 화면 · 연동이 없어 SQL 로 넣는다. 지원자의 코드 넷이 모두 같은 JD 만 맞는다 | 맞는 JD 가 없는 지원자는 JD 없이 사전 리포트 · 질문을 만든다 | backend `docs/database.md` 의 `ITV_EXP_JD_MST`, [05-open-questions.md](05-open-questions.md) 35 · 77번 |
-| 신입 JD 넣기(2026-12-23) | backend | 표 `ITV_NEW_JD_MST` 에 공채 JD(지원부문 = 사업부, 지원직군 = 직무, 직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량)를 넣는다. '26 하반기 자료 11건의 INSERT 문이 backend `db/newgrad-jd/newgrad-jd.sql` 에 있다(개발 DB 는 `python db/newgrad-jd/make_sql.py DEV_` 로 만든 판). 표의 줄을 모두 지우고 새로 넣으므로 최신 것만 남는다. DB 를 다시 만들 때마다 다시 넣는다. **먼저 확인할 것**: 기본사항 파일의 지원부문 · 지원직군에 실제로 오는 글자가 자료 표기(예 `메모리사업부` · `CTO_반도체연구소`)와 같은지. 다르면 md 의 제목을 고치고 다시 만든다. `TO_CLOB` · `SET DEFINE OFF` 는 실제 Oracle 에서 아직 돌려 보지 않았다 | 표가 비어 있다. 지금은 JD 를 쓰는 곳이 없어 달라지는 것은 없다 | backend `db/newgrad-jd/README.md`, `docs/database.md` 의 `ITV_NEW_JD_MST`, [05-open-questions.md](05-open-questions.md) 90번 |
+| 경력 JD 넣기(2026-12-18) | backend | 표 `ITV_EXP_JD_MST` 에 JD(JD 고유코드, 사업부 · 대 · 중 · 소직무 코드와 이름, 담당업무 · 필요역량 · 우대역량)를 넣는다. 넣는 화면 · 연동이 없어 SQL 로 넣는다. 지원자의 코드 넷이 모두 같은 JD 만 맞는다 | 맞는 JD 가 없는 지원자는 지원부서 이름만으로 기술면접의 사전 리포트 · 질문을 만든다(JD 는 기술면접에만 쓴다) | backend `docs/database.md` 의 `ITV_EXP_JD_MST`, [05-open-questions.md](05-open-questions.md) 35 · 77번 |
+| 신입 JD 넣기(2026-12-23) | backend | 표 `ITV_NEW_JD_MST` 에 공채 JD(지원부문 = 사업부, 지원직군 = 직무, 직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량)를 넣는다. '26 하반기 자료 11건의 INSERT 문이 backend `db/newgrad-jd/newgrad-jd.sql` 에 있다(개발 DB 는 `python db/newgrad-jd/make_sql.py DEV_` 로 만든 판). 표의 줄을 모두 지우고 새로 넣으므로 최신 것만 남는다. DB 를 다시 만들 때마다 다시 넣는다. **먼저 확인할 것**: 기본사항 파일의 지원부문 · 지원직군에 실제로 오는 글자가 자료 표기(예 `메모리사업부` · `CTO_반도체연구소`)와 같은지. 다르면 md 의 제목을 고치고 다시 만든다. `TO_CLOB` · `SET DEFINE OFF` 는 실제 Oracle 에서 아직 돌려 보지 않았다 | 표가 비어 있으면 신입 기술면접(`JOB`)의 사전 리포트 · 질문이 JD 없이(지원직군 이름만으로) 만들어진다(2026-12-24 부터 Agent 가 JD 를 읽어 간다). 임원면접에는 JD 를 쓰지 않는다 | backend `db/newgrad-jd/README.md`, `docs/database.md` 의 `ITV_NEW_JD_MST`, [05-open-questions.md](05-open-questions.md) 90번 |
 | 프롬프트 표(2026-12-23) | backend | 표 `ITV_PROMPT_MST`(AI 작업마다의 시스템 · 사용자 프롬프트)는 스키마를 만들 때 함께 생긴다. 새 Agent 의 기본 프롬프트 16건을 넣는다(2026-12-24): 개발 DB 는 `python db/prompt/make_sql.py DEV_` 로 만든 `prompt-DEV_.sql`, 운영은 `db/prompt/prompt.sql`. 표의 줄을 모두 지우고 새로 넣으므로 화면에서 프롬프트를 고치기 시작한 뒤에는 돌리지 않는다. 읽는 코드(프롬프트 조회 API)는 아직 없어 **넣어도 AI 가 쓰는 프롬프트는 바뀌지 않는다** | 16건이 들어간다. 달라지는 것은 없다 | backend `db/prompt/README.md`, `docs/database.md` 의 `ITV_PROMPT_MST`, [05-open-questions.md](05-open-questions.md) 91번 |
 | 경력 지원자 가져오기(채용 시스템의 뷰) | backend | 환경변수 `EXPERIENCED_SOURCE=view`, 접속 정보 `EXP_VIEW_DB_URL` · `EXP_VIEW_DB_USERNAME` · `EXP_VIEW_DB_PASSWORD`, 뷰 이름 `app.experienced.view.names.*`, 칸 이름은 `src/main/resources/recruit-view/ExperiencedViewQueryMapper.xml`, 첨부 원본은 `EXP_FILE_API_URL` · `EXP_FILE_API_KEY` | 견본으로 돈다. prod 는 뜨지 않는다. `view` 인데 값이 비면 서버가 뜨지 않고 무엇이 비었는지 알려 준다 | backend `docs/experienced-view.md` |
 | 경력 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
@@ -166,8 +169,8 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델로만 확인했다):
 
-- 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문의 유형 이름이 설정한 이름 그대로 오는지.
-- 질문만 다시 만들 때 모델 호출이 두 번인지(요약을 건너뛴다).
+- 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문마다 질문 유형 ID(`question_type_code`)가 설정한 질문 유형과 맞는지.
+- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번).
 - 주 모델을 일부러 막았을 때 대신 쓸 모델로 넘어가고, 풀면 돌아오는지. 대신 쓸 모델이 같은 프롬프트로 형식에 맞는 답을 내는지.
 - 저녁 자동 생성이 정한 시간에만, 정한 동시 수로 도는지(시스템 관리 > 시스템 상태의 "저녁 자동 생성").
 - 신입의 "질문 n명 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
@@ -190,7 +193,7 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 
 - [ ] 모든 비밀값을 환경변수로 교체(JWT 키, `INTERNAL_API_KEY`, `ROOM_TICKET_SECRET`, DB·Redis 비밀번호, 모델 API 키, 채용 시스템 뷰의 `EXP_VIEW_DB_PASSWORD` 와 파일 API 의 `EXP_FILE_API_KEY`). 레포의 개발용 기본값이 운영에 남아 있지 않은지
 - [ ] backend의 개발용 로그인(`/auth/dev-login`)이 운영 프로파일에서 닫혀 있는지
-- [ ] agent의 내부 API(`/internal/v1`)가 사내망 안에서 backend만 부를 수 있는지
+- [ ] agent의 내부 API(`/internal/v1`, `/new_grad/…`, `/experienced/…`)가 사내망 안에서 backend만 부를 수 있는지
 - [ ] 개인정보 암호화(KMS) 적용. `_ENC` · `_HASH` 칸은 있고 비어 있다. 채우는 순서와 고칠 곳은 backend `docs/database.md` "개인정보 암호화를 붙일 때". 8주 차에 붙인다([10-roadmap.md](10-roadmap.md) 3장). 붙이기 전에 넣은 데이터는 지우고 다시 넣는다
 - [ ] 사후 STT 실패 시 음성을 메모리에 30분 들고 있는 것이 괜찮은지 확인([05-open-questions.md](05-open-questions.md) 12번)
 - [ ] 녹음 보관 정책 확정(기본: 보관 안 함)과 지원자 동의 문구

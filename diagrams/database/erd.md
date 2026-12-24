@@ -329,7 +329,7 @@ erDiagram
         string PRE_RPT_ID FK "사전 리포트 ID"
         string CUR_YN "지금 쓰는 줄인가"
         string GEN_STAT "생성 상태"
-        clob CHK_PNT "확인할 점"
+        clob CHK_PNT "확인할 점(새 Agent: 검증해야 할 내용)"
     }
     ITV_NEW_QST_MST {
         string QST_SET_ID PK "질문 묶음 ID(NGQ...)"
@@ -529,7 +529,7 @@ erDiagram
         string PRE_RPT_ID FK "사전 리포트 ID"
         string CUR_YN "지금 쓰는 줄인가"
         string GEN_STAT "생성 상태"
-        clob CHK_PNT "확인할 점"
+        clob CHK_PNT "확인할 점(새 Agent: 검증해야 할 내용)"
     }
     ITV_EXP_QST_MST {
         string QST_SET_ID PK "질문 묶음 ID(EQS...)"

@@ -6,12 +6,12 @@ module.exports = [
     { h: '서버와 연결', cols: [{ t: '구간', w: 1.55, b: 1 }, { t: '방식', w: 1.7 }, { t: '인증', w: 2.3 }], rows: [
       ['화면 → 백엔드', 'REST JSON, /api/v1', 'Authorization: Bearer 에 접근 토큰'],
       ['화면 → Agent', 'WebSocket, 경력 면접 방만', '백엔드가 준 방 입장권(IV-08)'],
-      ['백엔드 → Agent', 'REST JSON, /internal/v1', 'X-Internal-Key'],
-      ['Agent → 백엔드', 'REST JSON, /internal/v1', 'X-Internal-Key (InternalKeyFilter)'],
+      ['백엔드 → Agent', 'REST JSON, /internal/v1 · /new_grad · /experienced', 'X-Internal-Key · X-API-Key'],
+      ['Agent → 백엔드', 'REST JSON, /internal/v1', 'X-Internal-Key · X-API-Key (InternalKeyFilter)'],
     ] },
     { h: '나눈 일', list: [
       '백엔드가 기록의 주인이다. DB 에 쓰는 것은 백엔드뿐이고 Agent 는 DB 에 닿지 않는다.',
-      'Agent 는 AI 만 한다. 질문 · 리포트 API 는 받은 것으로 결과를 만들어 돌려주고 아무것도 기억하지 않는다. 실시간 면접 방만 상태를 갖는다.',
+      'Agent 는 AI 만 한다. 리포트는 받은 것으로, 사전 리포트 · 질문은 백엔드에서 읽어 와 만들고 아무것도 기억하지 않는다. 실시간 면접 방만 상태를 갖는다.',
       '오래 걸리는 AI 작업은 백엔드가 표에 상태를 두고 뒤에서 돌린다. 화면은 응답의 상태를 읽어 다 될 때까지 다시 묻는다.',
       '화면은 api/index.js 의 함수로만 서버를 부른다. 실제 요청은 api/http.js 한 곳에서 나간다.',
     ] },
@@ -126,7 +126,7 @@ module.exports = [
     { h: 'API 를 막는 규칙(SecurityConfig)', cols: [{ t: '주소', w: 2, b: 1 }, { t: '누가', w: 3.6 }], rows: [
       ['/api/v1/health\n/api/v1/auth/**', '누구나'],
       ['/api/v1/**', '로그인한 사람. 관리자만 쓰는 것은 컨트롤러에 @PreAuthorize("hasRole(\'ADMIN\')") 를 붙인다'],
-      ['/internal/v1/**', 'X-Internal-Key 가 맞는 Agent 만'],
+      ['/internal/v1/**', 'X-Internal-Key · X-API-Key 가 맞는 Agent 만'],
       ['그 밖', '모두 막는다'],
     ] },
     { h: '지킬 것', list: [
@@ -287,10 +287,10 @@ module.exports = [
     { h: '제한 시간(초)', cols: [{ t: '일', w: 2.6, b: 1 }, { t: '신입', w: 1.5 }, { t: '경력', w: 1.5 }], rows: [['사전 리포트 · 질문 만들기', '120', '300'], ['AI 리포트', '120', '3,600'], ['꼬리 질문 시험', '30', '30'], ['면접 방 마무리', '-', '30']] },
     { h: '프롬프트와 모델의 자리(interview-agent-v2)', cols: [{ t: '폴더', w: 1.6, b: 1 }, { t: '담긴 것', w: 4 }], rows: [
       ['app/prompts', 'AI 에 보내는 글. 화면에서 고친 지침이 여기에 끼워진다. DB 의 프롬프트 표(ITV_PROMPT_MST)는 만들기만 했고 아직 읽는 곳이 없다'],
-      ['app/dsagent · prompts', '신입 사전 리포트 · 질문을 만드는 새 Agent 코드와 그 프롬프트 파일. 모델은 app/dsagent/llm.py 한 곳에서 부르고 거기서 블라인드 검사를 한다'],
+      ['app/dsagent · prompts', '신입 · 경력 사전 리포트 · 질문을 만드는 새 Agent 코드와 그 프롬프트 파일. 모델은 app/dsagent/llm.py 한 곳에서 부르고 거기서 블라인드 검사를 한다'],
       ['app/graphs', '일마다의 차례. 만들기 → 모양 검사 → 규칙 검사'],
       ['app/schemas', '백엔드와 주고받는 값의 모양'],
-      ['app/providers', '모델을 부르는 구현. 고르는 것은 config/providers.yaml 이다'],
+      ['app/providers', '모델을 부르는 구현. 고르는 것은 config/providers.yaml 이다. LLM 을 한 번에 하나만 부르는 설정(LLM_SERIAL)도 여기 있다'],
     ] },
     { h: '다른 것으로 바꿔 끼우는 자리', cols: [{ t: '설정', w: 2.45, b: 1 }, { t: '값', w: 3.2 }], rows: [
       ['app.agent.mode', 'http 실제 Agent · fake 가짜 답(시험용)'],
