@@ -296,7 +296,7 @@ module.exports = [
       ] },
     ],
     tables: [['ITV_EXP_INTV_RPT', '면접 종료 · 만들기', '면접마다 한 줄. 상태 · 시도 수 · 내용'], ['ITV_EXP_MAIL_SEND', '리포트 저장 · 보내기', '면접 × 면접위원마다 한 줄']],
-    save: ['처음 만든 리포트로는 메일을 보내지 않는다. 다시 받아 적은 말로 만든 것만 보낸다.', 'app.mail.mode 가 off(기본)면 메일 줄을 넣지 않는다.'],
+    save: ['처음 만든 리포트로는 메일을 보내지 않는다. 다시 받아 적은 말로 만든 것만 보낸다. 다시 받아 적은 말이 오지 않는다고 Agent 가 알리면 처음 만든 리포트로 보낸다(2026-12-24).', 'app.mail.mode 가 off(기본)면 메일 줄을 넣지 않는다.'],
     check: ['테스트: ExpWorkRetryTest · ExpReportListMixedDataTest · ExperiencedRoomFlowTest', '남은 문제: 메일 설정이 꺼져 있으면 state 는 DONE 이어도 mailDone 에 세지 않아 "메일 발송 완료"가 0이다. 면접위원이 없는 면접은 반대로 완료로 센다(ExperiencedScheduleService.reportsFrom).', '사내에서 할 것: 사내 메일을 연결하고(KnoxMailSender) MAIL_MODE 를 켠다.'] },
 
   // ───────── EX-08 AI 리포트 창 ─────────

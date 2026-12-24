@@ -350,10 +350,10 @@ module.exports = [
         ['저장이 끝나면 바로 줄을 가져가 RUNNING 으로 바꾼다', 'ExpReportWork.runOne'],
         ['Agent 에 마무리를 부른다. 남은 소리를 처리하고 모든 연결을 1000 으로 닫는다', 'AgentClient.finalizeRoom\napp/live/manager.py'],
         ['실시간으로 받아 적은 말로 첫 리포트를 만든다', 'AgentClient.createReport'],
-        ['그동안 Agent 는 모아 둔 소리를 다시 받아 적어 보내고 버린다', 'app/live/post_stt.py'],
+        ['그동안 Agent 는 모아 둔 소리를 다시 받아 적어 보내고, 백엔드가 받았다고 답하면 버린다', 'app/live/post_stt.py'],
         ['앞의 POST 말을 지우고 새로 넣는다. 방에 쓴 모델 이름을 남긴다', 'ExpRoomCallbacks.replaceRefined'],
         ['리포트 줄을 PENDING 으로 되돌려 새 말로 다시 만든다. 그 뒤에 메일을 보낸다', 'ExpReportWork.refined\nExpMailWork.request'],
-      ], note: '마무리 부르기가 실패해도 첫 리포트는 만든다. 자세한 것은 EX-07 참고. 다시 받아 적으면 순번은 1부터 다시 매기고, 사람이 고친 화자는 물려받는다.' },
+      ], note: '마무리 부르기가 실패해도 첫 리포트는 만든다. 자세한 것은 EX-07 참고. 다시 받아 적으면 순번은 1부터 다시 매기고, 사람이 고친 화자는 물려받는다. 면접 도중 Agent 가 다시 켜졌으면 그 전의 말은 그대로 두고 뒤에 붙인다(afterSeq).' },
     ],
     tables: [
       ['ITV_EXP_INTV_SESS', '종료 · 다시 받아 적음', 'SESS_STAT · END_DT · END_ID · STT_MODEL_NM 고치기'],
@@ -363,7 +363,7 @@ module.exports = [
     errors: [['409', 'ROOM_NOT_LIVE', '시작하지 않은 방을 끝냈다'], ['409', 'ROOM_ALREADY_ENDED', '다른 사람이 먼저 끝냈다']],
     check: [
       '테스트: ExperiencedRoomFlowTest · ExpWorkRetryTest · tests/test_ws_finalize.py',
-      '남은 문제: 메일은 다시 받아 적은 말로 만든 리포트 뒤에만 보낸다. 마이크 단말이 한 번도 붙지 않았거나 다시 받아 적기가 끝내 실패하면 메일이 나가지 않는다.',
+      '다시 받아 적은 말이 오지 않으면(소리 · 말이 없다, 끝내 실패) Agent 가 알리고 첫 리포트로 메일을 보낸다(2026-12-24). 남은 문제: 그 알림이 백엔드에 닿지 못하면 메일이 나가지 않는다.',
     ],
     blocks: [
       { h: 'Agent → 백엔드: 내부 API 5개', sub: 'ExpInternalRoomController → ExpRoomCallbacks. /api/v1 없음. X-Internal-Key 필요', cols: [{ t: 'API', w: 2.75, b: 1 }, { t: '하는 일', w: 3.15 }], rows: [
