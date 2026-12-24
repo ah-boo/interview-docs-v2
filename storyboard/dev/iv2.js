@@ -241,7 +241,7 @@ module.exports = [
         ['text · rationale · origin', '글 · 까닭 · ANSWER 또는 PREPARED'],
         ['basedOnSeq', '보고 만든 말의 순번'],
         ['preparedQuestionId', 'PREPARED 추천이 가리키는 예상 꼬리 질문 ID. ANSWER 면 null'],
-        ['used · questionId', '내가 채택했는가 · 내 목록에 생긴 질문 ID'],
+        ['used · usedMethod · questionId', '내가 채택했는가 · 채택 방법(CLICK · SPOKEN) · 내 목록에 생긴 질문 ID'],
       ] },
       { api: 'POST /follow-ups/{id}/use', what: '채택. 내 목록에 생긴 질문 하나를 준다', req: [['method', '', 'CLICK(기본) · SPOKEN(말로 물어 저절로 채택)']] },
       { api: 'PATCH /questions/{id}', what: '내 물었음 바꾸기. 바뀐 질문 하나를 준다', req: [
@@ -288,10 +288,9 @@ module.exports = [
     check: [
       '테스트: ExperiencedRoomFlowTest · ExpRoomWritesTest · tests/test_ws_followup.py · test_speaker_matching.py · test_audio.py',
       '남은 문제: 마이크를 이어 받아도 메인은 바뀌지 않는다. 화면은 "내 목록에 표시됩니다"라고 알리지만, 저절로 붙는 물었음은 앞의 메인에게 저장되고 새로 고치면 내 화면에서 사라진다.',
-      '남은 문제: 마이크 단말이 한 번도 붙지 않은 방은 Agent 가 status 를 보내지 않는다. 듣기 전용 화면에 "이어 받기" 단추가 나오지 않는다.',
       '남은 문제: 진행 중에 마이크가 30분 끊기면 Agent 가 스스로 마무리한다. 그 뒤에 다시 붙어도 백엔드는 실시간 말을 저장하지 않는다(saveLive 가 0).',
       '확인(2026-12-24): 백엔드 · Agent · 화면을 붙여 방 하나를 돌려 봤다. 모델은 실제, 받아 적기는 가짜 대본이다. 실제 음성 · 사내 모델로는 아직이다.',
-      '남은 문제: 답변에서 만든 추천이 아직 묻지 않은 준비된 질문과 겹칠 수 있다. 방에 다시 들어오면 "말로 물어 자동으로 채택됨" 표시가 없다(서버가 채택 방법을 돌려주지 않는다).',
+      '고침(2026-12-24): 마이크가 붙은 적 없는 방에도 "이어 받기"가 나온다. 목록의 질문과 같은 추천은 내지 않는다. 다시 들어와도 "말로 물어 자동으로 채택됨"이 보인다(usedMethod).',
     ],
     blocks: [
       { h: 'WebSocket /ws/v1/rooms/{roomId}: 화면 → Agent', cols: [{ t: '보내는 것', w: 1.55, b: 1 }, { t: '값', w: 1.6 }, { t: '뜻', w: 2.75 }], rows: [
@@ -350,10 +349,10 @@ module.exports = [
         ['저장이 끝나면 바로 줄을 가져가 RUNNING 으로 바꾼다', 'ExpReportWork.runOne'],
         ['Agent 에 마무리를 부른다. 남은 소리를 처리하고 모든 연결을 1000 으로 닫는다', 'AgentClient.finalizeRoom\napp/live/manager.py'],
         ['실시간으로 받아 적은 말로 첫 리포트를 만든다', 'AgentClient.createReport'],
-        ['그동안 Agent 는 모아 둔 소리를 다시 받아 적어 보내고 버린다', 'app/live/post_stt.py'],
+        ['그동안 Agent 는 모아 둔 소리를 다시 받아 적어 보내고, 백엔드가 받았다고 답하면 버린다', 'app/live/post_stt.py'],
         ['앞의 POST 말을 지우고 새로 넣는다. 방에 쓴 모델 이름을 남긴다', 'ExpRoomCallbacks.replaceRefined'],
         ['리포트 줄을 PENDING 으로 되돌려 새 말로 다시 만든다. 그 뒤에 메일을 보낸다', 'ExpReportWork.refined\nExpMailWork.request'],
-      ], note: '마무리 부르기가 실패해도 첫 리포트는 만든다. 자세한 것은 EX-07 참고. 다시 받아 적으면 순번은 1부터 다시 매기고, 사람이 고친 화자는 물려받는다.' },
+      ], note: '마무리 부르기가 실패해도 첫 리포트는 만든다. 자세한 것은 EX-07 참고. 다시 받아 적으면 순번은 1부터 다시 매기고, 사람이 고친 화자는 물려받는다. 면접 도중 Agent 가 다시 켜졌으면 그 전의 말은 그대로 두고 뒤에 붙인다(afterSeq).' },
     ],
     tables: [
       ['ITV_EXP_INTV_SESS', '종료 · 다시 받아 적음', 'SESS_STAT · END_DT · END_ID · STT_MODEL_NM 고치기'],
@@ -363,15 +362,15 @@ module.exports = [
     errors: [['409', 'ROOM_NOT_LIVE', '시작하지 않은 방을 끝냈다'], ['409', 'ROOM_ALREADY_ENDED', '다른 사람이 먼저 끝냈다']],
     check: [
       '테스트: ExperiencedRoomFlowTest · ExpWorkRetryTest · tests/test_ws_finalize.py',
-      '남은 문제: 메일은 다시 받아 적은 말로 만든 리포트 뒤에만 보낸다. 마이크 단말이 한 번도 붙지 않았거나 다시 받아 적기가 끝내 실패하면 메일이 나가지 않는다.',
+      '다시 받아 적은 말이 오지 않으면(소리 · 말이 없다, 끝내 실패) Agent 가 알리고 첫 리포트로 메일을 보낸다(2026-12-24). 남은 문제: 그 알림이 백엔드에 닿지 못하면 메일이 나가지 않는다.',
     ],
     blocks: [
       { h: 'Agent → 백엔드: 내부 API 5개', sub: 'ExpInternalRoomController → ExpRoomCallbacks. /api/v1 없음. X-Internal-Key 필요', cols: [{ t: 'API', w: 2.75, b: 1 }, { t: '하는 일', w: 3.15 }], rows: [
         [`GET ${IN}/context`, '방 상태 · 질문(숨긴 예상 꼬리 질문 포함) · 확인할 점 · 사전 리포트 요약 · 꼬리 질문 설정 · 저장된 말의 끝. 지원자 이름은 없다'],
         [`POST ${IN}/utterances`, 'items[] 를 저장하고 saved(저장한 수)를 준다. 다시 받아 적은 방이면 0. 말은 1000자에서 자른다'],
         [`POST ${IN}/follow-ups`, 'basedOnSeq · model · items[](PREPARED 면 preparedQuestionId)를 저장하고 saved 를 준다. 추천은 1000자, 까닭은 500자에서 자른다'],
-        [`PUT ${IN}/refined-transcript`, '면접 뒤 다시 받아 적은 말로 통째로 바꾼다'],
-        [`POST ${IN}/events`, 'QUESTION_ASKED 는 메인의 물었음으로, 그 밖은 로그로만 남긴다'],
+        [`PUT ${IN}/refined-transcript`, '다시 받아 적은 말로 바꾼다(afterSeq 뒤에 붙임). 같은 글이면 리포트는 그대로'],
+        [`POST ${IN}/events`, 'QUESTION_ASKED 는 메인의 물었음, 다시 받아 적기 실패는 메일로. 그 밖은 로그만'],
       ] },
     ] },
 
