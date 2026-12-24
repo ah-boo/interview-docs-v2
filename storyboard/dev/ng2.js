@@ -35,11 +35,11 @@ module.exports = [
         ['줄이 없으면 NONE, 최근 줄이 만드는 중이면 RUNNING, 기다리면 RETRY 다', 'NewGradQuestions.QSet'],
         ['최근 줄이 실패면 FAILED 다. 지금 쓰는 줄이 있으면 앞의 질문을 보인다', 'showingPrevious'],
         ['고른 질문만 만드는 중이면 상태는 앞의 것 그대로다', 'partialRunning'],
-        ['그 밖에는 저장된 결과(OK · SHORT · FALLBACK)와 까닭을 쓴다', 'GEN_RSLT · FAIL_RSN'],
+        ['그 밖에는 저장된 결과(OK · SHORT · FALLBACK)와 까닭을 쓴다. 새 Agent 로 만든 묶음에는 FALLBACK 이 나오지 않는다', 'GEN_RSLT · FAIL_RSN'],
         ['면접일이 어제까지거나 시즌을 마감했으면 잠근다', 'locked'],
       ] },
       { t: '결과를 저장할 때', rows: [
-        ['대체 질문이 하나라도 있으면 FALLBACK', 'NewGradGeneration.finish'], ['정한 수보다 적으면 SHORT, 아니면 OK', 'TRGT_QST_CNT 와 견준다'], ['하나도 없으면 다시 시도한다. 끝까지 안 되면 FAILED', 'NewGradGeneration.failSet'],
+        ['옮겨 적은 앞 방식의 대체 질문이 하나라도 있으면 FALLBACK(새 Agent 는 대체 질문을 넣지 않는다)', 'NewGradGeneration.finish'], ['정한 수보다 적으면 SHORT, 아니면 OK', 'TRGT_QST_CNT 와 견준다'], ['하나도 없으면 다시 시도한다. 끝까지 안 되면 FAILED', 'NewGradGeneration.failSet'],
       ] },
     ],
     save: [
@@ -51,15 +51,14 @@ module.exports = [
     tables: [['ITV_NEW_QST_MST', '목록', '읽기. 질문 수는 ITV_NEW_QST_DTL 과 묶어 한 번에 센다'], ['ITV_NEW_REGEN_SCHD', '예약 줄', '읽기 · 취소하면 줄을 지운다'], ['ITV_NEW_INTVR_GRP\nITV_NEW_APLCNT_SCHD', '잠금 · 면접일', '읽기']],
     check: ['테스트: NewGradApplicantListMixedDataTest · NewGradApiTest · NewGradGenerationTest', '질문을 만드는 전체 차례는 NG-05, 목록을 거르는 값은 NG-03 참고'] },
 
-  // 자리: 1 면접 종류, 2 이전 · 다음, 3 상태 줄, 4 질문 스타일, 5 정렬, 6 질문 고르기, 7 다시 만들기
+  // 자리: 1 면접 종류, 2 이전 · 다음, 3 상태 줄, 4 질문 스타일, 5 질문 고르기, 6 다시 만들기(정렬 칸은 첫 질문 지수가 없는 신입에서는 보이지 않는다)
   { id: 'NG-08', flow: 'ng', cur: 3, base: S, files: ['components/ApplicantQuestionDialog.vue', 'components/PreparedQuestionList.vue'],
     f: [
       [null, '창 열기', '지원자 상세(NG-06)와 같은 API 다', `GET ${A}`],
-      [6, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른 것이 된다. 꼬리 질문만 따로 고를 수도 있다'],
-      [[0.925, 0.36], '선정 근거', 'checkPoint · priority · firstScore · answerTypes · guide 를 펼친다'],
-      [7, '다시 만들기', '사전 리포트만, 고른 질문, 질문 전체. 모두 확인 창을 거친다', `POST ${A}/questions/regenerate\nPOST ${A}/pre-interview-report/regenerate`],
+      [5, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른 것이 된다. 꼬리 질문만 따로 고를 수도 있다'],
+      [[0.925, 0.36], '선정 근거', 'rationale(없으면 checkPoint) · priority · guide 를 펼친다. firstScore · answerTypes 는 값이 있을 때만 보인다(새 Agent 로 만든 질문에는 없다)'],
+      [6, '다시 만들기', '사전 리포트만, 고른 질문, 질문 전체. 모두 확인 창을 거친다', `POST ${A}/questions/regenerate\nPOST ${A}/pre-interview-report/regenerate`],
       [4, '질문 스타일', '고른 말투의 질문을 다시 읽는다. 고르기 칸은 꺼진다', `GET ${A}`],
-      [5, '순서', '우선순위 또는 첫 질문 지수 순. 화면에서만 바꾸고, 지수가 없는 것은 뒤로 간다'],
       [1, '면접 종류', '탭을 바꾸면 고른 것을 비운다'],
       [2, '이전 · 다음', '목록에 보이는 순서로 넘긴다', `GET ${A}`],
     ],
@@ -76,7 +75,7 @@ module.exports = [
       ], res: [['interviews[]', '접수한 뒤의 상세. 아래와 같다']] },
       { api: `GET ${A}`, what: '질문 부분만 적는다. 지원자 · 사전 리포트는 NG-06 참고', req: [['personaId', '', '볼 질문 스타일. 쓰지 않는 것이면 400 PERSONA_NOT_AVAILABLE']], res: [
         ['interviews[]', 'interviewType · status · reason · locked · kindOff · target · partialRunning · showingPrevious · round(사람이 눌러 만든 횟수)'], ['… personas[]', '질문 스타일마다 state: READY · RUNNING · FAILED · NONE'],
-        ['… questions[]', 'id · order · text · followUps[] · typeName · priority · fallback'], ['…… checkPoint', '바탕이 된 확인할 점의 title · detail. 대체 질문이거나 확인할 점 없이 만들었으면 없다'], ['…… firstScore', '첫 질문 지수 0 ~ 100. 대체 질문이면 없다'], ['…… regenerated', '고른 질문만 다시 만들 때 새로 만든 질문이다'],
+        ['… questions[]', 'id · order · text · followUps[] · typeName · priority · fallback · guide[]'], ['…… rationale', '이 질문을 고른 까닭(새 Agent 가 쓴 글). 앞 방식의 질문은 null'], ['…… checkPoint', '같은 질문 유형의 검증해야 할 내용(title · detail). 없으면 null'], ['…… firstScore', '첫 질문 지수 0 ~ 100. 새 Agent 로 만든 질문은 null'], ['…… regenerated', '고른 질문만 다시 만들 때 새로 만든 질문이다'],
       ] },
     ],
     steps: [
@@ -87,11 +86,12 @@ module.exports = [
       { t: '고른 질문만(요청에는 트랜잭션을 걸지 않는다)', rows: [
         ['위와 같은 것을 보고, 고른 ID 가 지금 질문인지 본다', 'NewGradApplicantService.regeneratePicked\nNewGradQuestions.validPicks'],
         ['범위 SELECTED, 바탕 묶음 ID 를 적은 새 묶음을 저장한다', 'NewGradGeneration.regenerateSelectedDefault'],
-        ['다른 스레드에서 Agent 에 질문을 새로 청한다. 꼬리 질문은 따로 청한다', 'NewGradGeneration.executeSelected\nNewGradGeneration.redoFollowUps'],
-        ['바탕 묶음을 차례로 훑어 고른 자리만 새 질문으로 바꾼다. 같은 질문 유형의 것을 먼저 쓴다', 'NewGradGeneration.saveSelected'],
+        ['다른 스레드에서 고른 것마다 Agent 를 차례로 한 번씩 부른다. 질문은 POST /new_grad/regenerate_question, 꼬리 질문은 POST /new_grad/regenerate_follow_up 이다. 지금 질문 전체를 함께 보낸다', 'NewGradGeneration.executeSelected\nNewGradGeneration.redo'],
+        ['바탕 묶음을 차례로 훑어 고른 자리만 새 글로 바꾼다. 다시 만든 질문의 순서 · 질문 유형은 그대로다. 만들지 못한 것은 앞의 것을 둔다', 'NewGradGeneration.saveSelected'],
         ['나머지는 새 묶음에 옮겨 적고 원래 질문 ID 를 남긴다', 'NewGradGeneration.copyOf'],
         ['앞 묶음을 지난 줄로, 새 묶음을 지금 쓰는 줄로 바꾼다', 'NewGradGeneration.finish'],
-      ], note: ['고른 질문 ID 는 서버 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 적고 다시 시도하지 않는다(selected-stale-minutes).', '새로 만든 것이 하나도 없으면 실패다. 이때도 앞의 질문을 그대로 보인다.'] },
+        ['질문 스타일 묶음: 새 글의 스타일별 글은 함께 와서 바로 넣고, 고르지 않은 줄은 그 스타일의 앞 묶음에서 옮겨 적는다', 'NewGradGeneration.startPersonaSets\nsavePersona'],
+      ], note: ['고른 수만큼 Agent 를 부르고, 한 번마다 AI 를 1 + 질문 스타일 수만큼 부른다. 여러 개를 고르면 그만큼 오래 걸린다.', '고른 질문 ID 는 서버 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 적고 다시 시도하지 않는다(selected-stale-minutes).', '새로 만든 것이 하나도 없으면 실패다. 이때도 앞의 질문을 그대로 보인다.'] },
     ],
     tables: [['ITV_NEW_QST_MST', '다시 만들기', '새 줄 넣기. 끝나면 CUR_YN 을 옮긴다. 고른 것이면 BASE_QST_SET_ID · REGEN_SCOPE'], ['ITV_NEW_QST_DTL', '다 만든 때', '질문 · 꼬리 질문을 새로 넣는다. 옮겨 적은 줄은 COPY_FROM_QST_ID'], ['ITV_NEW_PRE_RPT\nITV_NEW_TYPE_RPT', '전체를 만들 때', '없거나 다시 만들 것이면 새 줄을 넣는다']],
     errors: [
@@ -228,14 +228,14 @@ module.exports = [
       '정할 것: 카드 모양이 둘 남아 있다. 하나로 정하면 다른 파일과 주소의 card 값을 지운다.',
     ] },
 
-  // 자리: 1 지원자 일정, 2 올린 기록, 3 면접 종류 고르기, 4 면접위원, 5 안내, 6 견본(모의만), 7 올리기
+  // 자리: 1 지원자 일정, 2 올린 기록, 3 면접 종류 고르기, 4 면접위원, 5 안내, 6 올리기
   { id: 'NG-12', flow: 'ng', cur: 4, base: S, files: ['features/newgrad/ScheduleUploadDialog.vue', 'features/newgrad/ScheduleTab.vue(창을 여는 쪽)'],
     f: [
       [1, '지원자 일정 넣기', '.xlsx · .xls 만, 부분마다 10개까지 넣는다'],
       [4, '면접위원 넣기', '넣은 부분이 파일의 종류(kind)를 정한다'],
       [3, '면접 종류 고르기', '파일 이름의 낱말(기술 · 직무 / 임원 · 인성)로 미리 고른다. 모르거나 둘 다 있으면 비워 둔다'],
       [2, '올린 기록', '면접 종류 × 부분마다 마지막에 올린 때 · 사람', `GET ${S}/schedule-files`],
-      [7, '올리기', '면접 종류를 안 고른 파일이 있으면 꺼진다. 같은 종류 · 같은 부분은 한 요청에 묶는다', `POST ${S}/schedule-files`],
+      [6, '올리기', '면접 종류를 안 고른 파일이 있으면 꺼진다. 같은 종류 · 같은 부분은 한 요청에 묶는다', `POST ${S}/schedule-files`],
     ],
     ui: ['보내는 차례: 기술면접 지원자 일정 → 기술면접 면접위원 → 임원면접 지원자 일정 → 임원면접 면접위원. 하나가 실패해도 다음 것을 보낸다.', '견본 파일 단추는 모의 서버에서만 보인다(isMock).'],
     apis: [

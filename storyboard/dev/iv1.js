@@ -84,8 +84,8 @@ module.exports = [
         ['applicant', '조의 지원자 한 줄 + applicantType · finalEducation'],
         ['brief', 'headline · points · checks · history · finalEducation · totalCareer · excluded. 기본사항이 없으면 null'],
         ['interviews[]', '이 조의 면접 종류 하나. 그 유형에 없는 면접 종류면 빈 배열'],
-        ['… kindSummary', '면접 종류별 리포트: status · reason · career · items[](요약과 checkPoint)'],
-        ['… questions[]', 'id · defaultQuestionId · order · text · followUps · typeName · priority · fallback · checkPoint · firstScore · answerTypes · guide'],
+        ['… kindSummary', '면접 종류별 리포트: status · reason · keyCareers[](핵심 이력) · verificationItems[](검증해야 할 내용). 앞 방식의 career · items[] 는 다시 만들기 전의 리포트에만 있다'],
+        ['… questions[]', 'id · defaultQuestionId · order · text · followUps · typeName · priority · fallback · rationale · checkPoint · firstScore · answerTypes · guide'],
         ['… note', '질문이 없을 때의 까닭. 질문이 있으면 빈 글'],
         ['… personas[]', '쓰는 질문 스타일마다 id · name · tone · state(READY · RUNNING · FAILED · NONE)'],
         ['… personaId · personaStale', '고른 스타일 · 앞의 기본 질문으로 만든 것인가'],
@@ -207,7 +207,7 @@ module.exports = [
     wins: [
       { id: 'IV-04p', name: '질문 상세 팝업', img: 'IV-04p', f: [
         ['질문 상세 보기', '메인 질문에 0.3초 머물면 뜬다. 키보드 초점도 같고, 터치와 꼬리 질문 줄은 뜨지 않는다'],
-        ['보이는 내용', 'checkPoint · followUps · guide · answerTypes · firstScore. 값이 없는 칸은 그리지 않고, 모두 없으면 뜨지 않는다'],
+        ['보이는 내용', 'rationale(없으면 checkPoint) · followUps · guide · answerTypes · firstScore. 값이 없는 칸은 그리지 않고, 모두 없으면 뜨지 않는다'],
         ['닫기', '벗어나거나 스크롤하거나 Esc 를 누르면 닫힌다. 한 번에 하나만 뜬다'],
       ] },
       { id: 'IV-04f', name: '질문 창', img: 'IV-04q', f: [

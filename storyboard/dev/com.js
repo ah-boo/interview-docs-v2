@@ -253,9 +253,13 @@ module.exports = [
 
   { title: 'AI 서버와 주고받는 것', blocks: [
     { h: '백엔드가 Agent 를 부르는 것(AgentClient)', cols: [{ t: 'Agent API', w: 2.75, b: 1 }, { t: '하는 일', w: 2.25 }, { t: '쓰는 화면', w: 0.9 }], rows: [
-      ['POST /internal/v1/briefings', '사전 리포트, 면접 종류별 요약, 확인할 점, 질문을 만든다. 무엇을 만들지는 parts 로 고른다', 'NG-05 EX-02'],
-      ['POST /internal/v1/briefings/follow-ups', '고른 예상 꼬리 질문만 다시 만든다', 'NG-08 EX-05'],
-      ['POST /internal/v1/briefings/restyle', '만든 질문의 말투만 질문 스타일에 맞게 바꾼다', 'PS-02'],
+      ['POST /new_grad/pre_report', '신입 사전 리포트: 면접 종류마다 핵심 이력과 검증해야 할 내용. 지원자마다 한 번', 'NG-05'],
+      ['POST /new_grad/pre_questions', '신입 질문: 질문 · 선정 근거 · 예상 꼬리 질문 · 평가 가이드와 질문 스타일별 글. 면접 종류마다 한 번', 'NG-05'],
+      ['POST /new_grad/regenerate_question\nPOST /new_grad/regenerate_follow_up', '신입: 고른 질문 · 예상 꼬리 질문 하나를 다시 만든다', 'NG-08'],
+      ['POST /new_grad/persona_questions', '신입: 기본 질문은 두고 질문 스타일별 글만 만든다', 'NG-08'],
+      ['POST /internal/v1/briefings', '경력: 사전 리포트, 면접 종류별 요약, 확인할 점, 질문을 만든다. 무엇을 만들지는 parts 로 고른다', 'EX-02'],
+      ['POST /internal/v1/briefings/follow-ups', '경력: 고른 예상 꼬리 질문만 다시 만든다', 'EX-05'],
+      ['POST /internal/v1/briefings/restyle', '경력: 만든 질문의 말투만 질문 스타일에 맞게 바꾼다', 'PS-02'],
       ['POST /internal/v1/follow-ups/test', '저장하기 전의 지침으로 꼬리 질문을 만들어 본다', 'AG-06'],
       ['POST /internal/v1/rooms/{room_id}/finalize', '면접이 끝난 방의 남은 음성을 처리하고 다시 받아 적기를 시작한다', 'IV-08c'],
       ['POST /internal/v1/reports', '면접 뒤 AI 리포트를 만든다', 'EX-07'],
@@ -266,10 +270,15 @@ module.exports = [
       ['POST /internal/v1/rooms/{roomId}/follow-ups', '만든 꼬리 질문을 저장한다'],
       ['PUT /internal/v1/rooms/{roomId}/refined-transcript', '다시 받아 적은 전사로 바꾼다'],
       ['POST /internal/v1/rooms/{roomId}/events', '방의 상태를 알린다'],
+      ['GET /internal/v1/applicants/{applicantId}', '신입 사전 리포트 · 질문: 지원자 정보(이름 · 학교명 · 블라인드 칸은 빼고 가린 것). pk 는 "시즌 ID:접수번호"'],
+      ['GET /internal/v1/question-type-rules', '그 유형 · 면접 종류의 질문 유형(순위 순)'],
+      ['GET /internal/v1/jobs/{jobId}/jd', 'JD. 신입은 지원부문 · 지원직군이 같은 최신 JD, 없으면 직무 이름만'],
+      ['GET /internal/v1/generation-settings', '질문 수 · 예상 꼬리 질문 수'],
+      ['GET /internal/v1/personas', '사용 중인 질문 스타일'],
     ] },
     { list: ['Agent 가 저장에 실패하면 줄을 세워 다시 보낸다(app/backend/outbox.py). 그래서 백엔드는 같은 것이 두 번 와도 한 번만 저장한다. 자세한 것은 IV-08c 에 있다.'] },
     { h: 'AI 에 보내는 자료의 규칙', list: [
-      '백엔드가 자료를 모아 보낸다. Agent 가 스스로 찾아 읽지 않는다.',
+      '경력: 백엔드가 자료를 모아 보낸다. 신입(2026-12-24 부터 새 Agent): 백엔드는 지원자 pk 와 유형만 보내고 Agent 가 위의 조회 다섯으로 읽어 간다(AgentLookupController).',
       '이름 · 연락처 · 학교명과 블라인드 칸은 보내지 않는다. 글 속에 든 것은 가린다(ProfileMask). 자세한 것은 EX-02 에 있다.',
       '지원자가 쓴 글은 프롬프트에서 태그로 감싸 지시로 읽히지 않게 한다.',
       '만든 질문은 Agent 가 블라인드 규칙(config/blind_rules.yaml)으로 한 번 더 거른다.',
@@ -277,6 +286,7 @@ module.exports = [
     { h: '제한 시간(초)', cols: [{ t: '일', w: 2.6, b: 1 }, { t: '신입', w: 1.5 }, { t: '경력', w: 1.5 }], rows: [['사전 리포트 · 질문 만들기', '120', '300'], ['AI 리포트', '120', '3,600'], ['꼬리 질문 시험', '30', '30'], ['면접 방 마무리', '-', '30']] },
     { h: '프롬프트와 모델의 자리(interview-agent-v2)', cols: [{ t: '폴더', w: 1.6, b: 1 }, { t: '담긴 것', w: 4 }], rows: [
       ['app/prompts', 'AI 에 보내는 글. 화면에서 고친 지침이 여기에 끼워진다. DB 의 프롬프트 표(ITV_PROMPT_MST)는 만들기만 했고 아직 읽는 곳이 없다'],
+      ['app/dsagent · prompts', '신입 사전 리포트 · 질문을 만드는 새 Agent 코드와 그 프롬프트 파일. 모델은 app/dsagent/llm.py 한 곳에서 부르고 거기서 블라인드 검사를 한다'],
       ['app/graphs', '일마다의 차례. 만들기 → 모양 검사 → 규칙 검사'],
       ['app/schemas', '백엔드와 주고받는 값의 모양'],
       ['app/providers', '모델을 부르는 구현. 고르는 것은 config/providers.yaml 이다'],

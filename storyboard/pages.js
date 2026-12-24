@@ -5,7 +5,7 @@ const { createDeck, C } = require('./lib.js');
 const { items } = require('./pages.data.js');
 const { STEPS } = require('./flows.js');
 const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'build/screens.json'), 'utf8'));
-const DAY = '2026-12-23', OUT = process.argv[2] || __dirname;
+const DAY = '2026-12-24', OUT = process.argv[2] || __dirname;
 
 const d = createDeck({ footer: `DSInterview 페이지별 상세기획서 · ${DAY}` }), { X0, XW, TOP, BOTTOM } = d;
 const FLOW = { ng: '신입 흐름', ex: '경력 흐름', cfg: '기준 정하기' };
