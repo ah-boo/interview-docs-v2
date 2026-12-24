@@ -223,6 +223,7 @@ module.exports = [
     ui: [
       '단축키: 1 ~ 3 최신 추천 채택, M 마이크, Alt + 1 ~ 3 말하는 사람. 잠긴 면접에서는 쓰지 않는다.',
       '채택한 꼬리 질문은 그 추천의 basedOnSeq 바로 전에 물은 질문 아래에 붙인다. 못 찾으면 "질문과 이어지지 않은 꼬리 질문"에 둔다.',
+      '미리 만든 추천(PREPARED)은 preparedQuestionId 로 내 목록의 예상 꼬리 질문을 찾아 그 부모 아래에 내 질문 스타일의 글로 그린다. 채택하면 한 번만 보인다.',
       '질문 스타일을 바꾸면 질문의 글만 바뀐다. id · 물었음 · 채택은 그대로다.',
       '끊기면 0.8초부터 최대 8초까지 기다리며 다시 붙고, 티켓을 새로 받는다. 놓친 말은 ready 의 lastSeq 와 견주어 읽어 온다.',
       '마이크를 맡은 사람이 빠지면 듣기 전용 화면에 "이 노트북의 마이크로 이어 받기"가 나온다.',
@@ -239,6 +240,7 @@ module.exports = [
         ['id · clientId', '저장한 ID(EFR…) · Agent 가 붙인 번호(f-순번-번호)'],
         ['text · rationale · origin', '글 · 까닭 · ANSWER 또는 PREPARED'],
         ['basedOnSeq', '보고 만든 말의 순번'],
+        ['preparedQuestionId', 'PREPARED 추천이 가리키는 예상 꼬리 질문 ID. ANSWER 면 null'],
         ['used · questionId', '내가 채택했는가 · 내 목록에 생긴 질문 ID'],
       ] },
       { api: 'POST /follow-ups/{id}/use', what: '채택. 내 목록에 생긴 질문 하나를 준다', req: [['method', '', 'CLICK(기본) · SPOKEN(말로 물어 저절로 채택)']] },
@@ -256,8 +258,9 @@ module.exports = [
         ['맞은 질문이 있으면 메인 면접위원의 물었음을 남긴다', 'ExpRoomService.mark'],
       ], note: '화자는 사람이 고름 → 질문과 비슷함 → 말투 규칙 → AI 의 차례로 정한다. 정하지 못하면 UNKNOWN 이다.' },
       { t: '꼬리 질문 추천과 채택', rows: [
+        ['준비된 질문이 물어지면(말로 맞음 · 마이크 단말이 누름) 그 질문의 숨긴 예상 꼬리 질문을 AI 없이 바로 추천한다(PREPARED)', 'app/live/followups.py'],
         ['지원자의 말 뒤 1.5초 조용하고 이어진 답이 20자 이상이면 만든다. "지금 만들기"는 바로 만든다', 'app/live/followups.py'],
-        ['최근 말 8개와 관리자의 지침 · 금지 질문 · 수로 만들고, 금지 항목과 겹치는 질문을 뺀다', 'app/graphs/followup.py'],
+        ['최근 말 8개 · 지금 질문 · 같은 질문 유형의 확인할 점과 관리자의 지침 · 금지 질문 · 수로 만들고, 금지 항목과 겹치는 질문을 뺀다', 'app/graphs/followup.py'],
         ['followup.suggested 를 모두에게 보내고 저장한다', 'ExpRoomCallbacks.saveFollowUps'],
         ['채택하면 clientId 로 저장된 추천을 찾아 내 채택을 넣는다', 'ExpRoomService.useFollowUp'],
         ['question.added 를 보내면 Agent 가 질문을 다시 읽는다', 'ExpRoomCallbacks.context'],
@@ -287,7 +290,8 @@ module.exports = [
       '남은 문제: 마이크를 이어 받아도 메인은 바뀌지 않는다. 화면은 "내 목록에 표시됩니다"라고 알리지만, 저절로 붙는 물었음은 앞의 메인에게 저장되고 새로 고치면 내 화면에서 사라진다.',
       '남은 문제: 마이크 단말이 한 번도 붙지 않은 방은 Agent 가 status 를 보내지 않는다. 듣기 전용 화면에 "이어 받기" 단추가 나오지 않는다.',
       '남은 문제: 진행 중에 마이크가 30분 끊기면 Agent 가 스스로 마무리한다. 그 뒤에 다시 붙어도 백엔드는 실시간 말을 저장하지 않는다(saveLive 가 0).',
-      '남은 문제: Agent 는 추천의 출처를 모두 ANSWER 로 보낸다. 그래서 숨긴 예상 꼬리 질문(hidden)은 추천으로 드러나지 않는다.',
+      '확인(2026-12-24): 백엔드 · Agent · 화면을 붙여 방 하나를 돌려 봤다. 모델은 실제, 받아 적기는 가짜 대본이다. 실제 음성 · 사내 모델로는 아직이다.',
+      '남은 문제: 답변에서 만든 추천이 아직 묻지 않은 준비된 질문과 겹칠 수 있다. 방에 다시 들어오면 "말로 물어 자동으로 채택됨" 표시가 없다(서버가 채택 방법을 돌려주지 않는다).',
     ],
     blocks: [
       { h: 'WebSocket /ws/v1/rooms/{roomId}: 화면 → Agent', cols: [{ t: '보내는 것', w: 1.55, b: 1 }, { t: '값', w: 1.6 }, { t: '뜻', w: 2.75 }], rows: [
@@ -305,7 +309,7 @@ module.exports = [
         ['transcript.final', 'seq · speaker · rawText · refinedText · startMs · endMs', '확정한 말. 같은 seq 를 바꾼다'],
         ['transcript.updated', 'seq · speaker · speakerMethod', '말한 사람이 바뀌었다'],
         ['question.matched', 'seq · questionId · similarity', '준비된 질문을 물었다'],
-        ['followup.suggested', 'basedOnSeq · items[]', '새 추천 묶음'],
+        ['followup.suggested', 'basedOnSeq · items[]', '새 추천 묶음. 미리 만든 것(PREPARED)은 질문이 물어질 때, 답변에서 만든 것(ANSWER)은 답 뒤에 온다'],
         ['followup.matched', 'seq · id · similarity', '추천을 말로 물었다'],
         ['status', 'stt · llm · queueDepth · audioConnected', '바뀔 때만. 5초마다 바뀌었는지 본다. 마이크가 붙거나 끊기면 늘 보낸다'],
         ['error', 'code · message · retryable', '화면에 8초 동안 보인다'],
@@ -363,9 +367,9 @@ module.exports = [
     ],
     blocks: [
       { h: 'Agent → 백엔드: 내부 API 5개', sub: 'ExpInternalRoomController → ExpRoomCallbacks. /api/v1 없음. X-Internal-Key 필요', cols: [{ t: 'API', w: 2.75, b: 1 }, { t: '하는 일', w: 3.15 }], rows: [
-        [`GET ${IN}/context`, '방 상태 · 질문 · 사전 리포트 요약 · 꼬리 질문 설정. 지원자 이름은 없다'],
+        [`GET ${IN}/context`, '방 상태 · 질문(숨긴 예상 꼬리 질문 포함) · 확인할 점 · 사전 리포트 요약 · 꼬리 질문 설정 · 저장된 말의 끝. 지원자 이름은 없다'],
         [`POST ${IN}/utterances`, 'items[] 를 저장하고 saved(저장한 수)를 준다. 다시 받아 적은 방이면 0. 말은 1000자에서 자른다'],
-        [`POST ${IN}/follow-ups`, 'basedOnSeq · model · items[] 를 저장하고 saved 를 준다. 추천은 1000자, 까닭은 500자에서 자른다'],
+        [`POST ${IN}/follow-ups`, 'basedOnSeq · model · items[](PREPARED 면 preparedQuestionId)를 저장하고 saved 를 준다. 추천은 1000자, 까닭은 500자에서 자른다'],
         [`PUT ${IN}/refined-transcript`, '면접 뒤 다시 받아 적은 말로 통째로 바꾼다'],
         [`POST ${IN}/events`, 'QUESTION_ASKED 는 메인의 물었음으로, 그 밖은 로그로만 남긴다'],
       ] },

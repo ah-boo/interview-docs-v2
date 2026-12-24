@@ -59,7 +59,8 @@
 마이크 ─PCM16 16kHz─▶ agent ─▶ 말소리 구간으로 자름 ─▶ Whisper ─▶ (partial 이벤트)
                                ─▶ LLM 다듬기 ─▶ 화자 판정 ─▶ (final 이벤트) ─▶ backend에 저장
                                ─▶ 면접관 말이면 준비된 질문·제안한 꼬리질문과 매칭 ─▶ (question.matched / followup.matched 이벤트)
-                               ─▶ 지원자 답이 끝나면 꼬리질문 ─▶ (followup 이벤트) ─▶ backend에 저장
+                               ─▶ 준비된 질문이 물어지면 면접 전에 만든 예상 꼬리질문을 먼저 추천(모델 없이. 경력, 2026-12-24) ─▶ (followup 이벤트) ─▶ backend에 저장
+                               ─▶ 지원자 답이 끝나면 꼬리질문(지금 질문 · 확인할 점을 함께 본다) ─▶ (followup 이벤트) ─▶ backend에 저장
 ```
 
 ### 면접 후
