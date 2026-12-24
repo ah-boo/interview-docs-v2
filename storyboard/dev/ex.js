@@ -94,8 +94,8 @@ module.exports = [
         ['공통 줄: AI 를 부르지 않는다. 쓴 첨부파일을 적고 지금 쓰는 줄로 바꾼다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
         ['공통이 끝나면 면접 종류마다 Agent 를 한 번 부른다(POST /experienced/pre_report). 지원자 번호 · 유형 · 면접 유형만 보내고, Agent 가 만드는 동안 지원자 자료 · JD · 질문 유형을 읽어 간다', 'ExpGeneration.executeKind\nExpGeneration.kindTarget\nExpAgentLookup.applicant'],
         ['받은 핵심 이력과 검증해야 할 내용을 그 면접 종류의 줄에 넣는다', 'ExpGeneration.saveKindItems'],
-        ['둘이 끝나면 질문을 만든다. 앞의 것이 실패해도 만든다', 'ExpGeneration.executeSet'],
-        ['질문이 끝나면 질문 스타일마다 말투만 바꾼 묶음을 만든다', 'ExpGeneration.startPersonaSets'],
+        ['둘이 끝나면 질문을 만든다(POST /experienced/pre_questions, 면접 종류마다 한 번). 앞의 것이 실패해도 만든다', 'ExpGeneration.executeSet\nExpGeneration.saveNewQuestions'],
+        ['질문과 함께 온 질문 스타일별 글로 스타일 묶음도 바로 넣는다. 글이 다 오지 않은 스타일만 따로 만든다', 'ExpGeneration.startPersonaSets'],
         ['실패하면 5분 뒤 다시 한다. 3번까지 한다. 30분 넘게 멈춘 줄도 실패로 돌린다', 'ExpGeneration.sweep'],
       ], note: ['면접 일정이 없어도 만든다. Agent 는 트랜잭션 밖에서 부르고, 저장할 때 줄을 잠그고 읽어 지워졌으면 결과를 버린다.'] },
       { t: 'HR면접은 기술면접 뒤에', rows: [
@@ -197,7 +197,7 @@ module.exports = [
   { id: 'EX-05', flow: 'ex', cur: 3, base: E, files: ['components/ApplicantQuestionDialog.vue', 'features/experienced/ApplicantsTab.vue(API 를 부르는 쪽)'],
     f: [
       [6, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른다. 꼬리 질문만 고를 수도 있다'],
-      [[0.952, 0.36], '선정 근거', '펼치면 확인할 점 · 우선순위 · 첫 질문 지수 · 예상 답변 유형 · 평가 가이드를 보인다'],
+      [[0.952, 0.36], '선정 근거', '펼치면 선정 근거(없는 질문은 확인할 점) · 우선순위 · 첫 질문 지수 · 평가 가이드를 보인다. 예상 답변 유형은 값이 있을 때만'],
       [7, '다시 만들기', '왼쪽은 사전 리포트, 오른쪽은 질문이다. 고른 것이 있으면 "고른 질문 n개 다시 만들기"가 된다', `POST ${A}/pre-interview-report/regenerate\nPOST ${A}/questions/regenerate`],
       [4, '질문 스타일', '그 스타일의 묶음을 읽어 보인다. 만드는 중 · 실패도 표시한다', DETAIL],
       [5, '정렬', '우선순위 · 첫 질문 지수(firstScore). 화면에서만 바꾼다'],
@@ -209,8 +209,8 @@ module.exports = [
       { api: `POST ${A}/questions/regenerate`, what: '질문 다시 만들기를 접수한다. 응답은 지원자 상세(EX-02)와 같다', req: [
         ['interviewType', '', '면접 종류. 없으면 확인이 필요한 면접 종류 모두'], ['questionIds[]', '', '고른 것. 질문은 질문 id, 꼬리 질문은 "질문 id#f순번"(0부터). 있으면 interviewType 도 꼭 보낸다'],
       ], res: [
-        ['questions[]', 'id · text · typeName · priority · firstScore · fallback'], ['questions[].followUps[]', '예상 꼬리 질문'], ['questions[].checkPoint', '바탕이 된 확인할 점(title · detail)'],
-        ['answerTypes[] · guide[]', '예상 답변 유형 · 평가 가이드'], ['regenerated · followRegenerated[]', '고른 것만 다시 만든 묶음에서 새로 만든 것'], ['personas[] · note', '질문 스타일의 state(READY · RUNNING · FAILED · NONE), 질문이 없는 까닭'],
+        ['questions[]', 'id · text · typeName · priority · firstScore · fallback · rationale(선정 근거)'], ['questions[].followUps[]', '예상 꼬리 질문'], ['questions[].checkPoint', '같은 질문 유형의 검증해야 할 내용(title · detail)'],
+        ['answerTypes[] · guide[]', '예상 답변 유형(새 Agent 가 만든 질문은 빈 목록) · 평가 가이드'], ['regenerated · followRegenerated[]', '고른 것만 다시 만든 묶음에서 새로 만든 것'], ['personas[] · note', '질문 스타일의 state(READY · RUNNING · FAILED · NONE), 질문이 없는 까닭'],
       ] },
     ],
     steps: [
@@ -222,9 +222,10 @@ module.exports = [
         ['하나도 만들지 못하면 실패로 적고 앞 질문을 그대로 쓴다. 다시 시도하지 않는다', 'ExpGeneration.failSelected'],
       ], note: ['고른 질문 id 는 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 돌린다(selected-stale-minutes).'] },
       { t: '질문 만들기의 내용', rows: [
-        ['확인할 점이 있으면 하나에서 질문 하나를 만든다. 없으면 JD 와 이력서로 수를 나눈다', 'ExpGeneration.prepare'],
-        ['예상 꼬리 질문은 면접 AI 사용 여부와 상관없이 함께 만든다', 'ExpGeneration.prepare'],
-        ['기본 질문을 저장한 뒤 질문 스타일마다 말투만 바꾼다', 'ExpGeneration.startPersonaSets'],
+        ['질문 전체: 새 Agent 가 지원자 정보 · 질문 유형 · JD 를 읽어 만든다. 선정 근거 · 평가 가이드 · 첫 질문 지수(점수만 저장)가 함께 온다', 'ExpGeneration.prepare\nExpGeneration.addNew'],
+        ['고른 질문만: 옛 경로다. 확인할 점이 있으면 하나에서 질문 하나를 만들고, 없으면 JD 와 이력서로 수를 나눈다', 'ExpGeneration.prepare'],
+        ['예상 꼬리 질문은 면접 AI 사용 여부와 상관없이 함께 만든다(에이전트의 예상 꼬리 질문 수까지)', 'ExpGeneration.addNew'],
+        ['기본 질문을 저장하며 함께 온 글로 질문 스타일 묶음을 넣는다. 고른 질문만 다시 만든 뒤에는 말투만 바꾸는 호출로 만든다', 'ExpGeneration.startPersonaSets\nExpGeneration.runPersona'],
       ] },
     ],
     tables: [['ITV_EXP_QST_MST', '접수 · 끝', '새 묶음 넣기. 까닭 MANUAL, 고른 것이면 범위 SELECTED'], ['ITV_EXP_QST_DTL', '저장', '새 질문과 옮겨 적은 질문 넣기']],
