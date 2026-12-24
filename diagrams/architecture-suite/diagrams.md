@@ -70,8 +70,9 @@ flowchart LR
     jobs -.->|"지원자 · 일정 · 첨부파일 읽기<br/>기본은 견본"| recruit
     jobs -.->|"리포트 메일<br/>기본은 끔"| mail
 
-    jobs -->|"REST /internal/v1 · X-Internal-Key<br/>사전 리포트 · 리포트 · 방 마무리"| rest
+    jobs -->|"REST /new_grad · /experienced(사전 리포트 · 질문)<br/>/internal/v1(리포트 · 방 마무리)"| rest
     live -->|"REST /internal/v1/rooms · X-Internal-Key<br/>방 정보 읽기, 받아 적은 말 · 꼬리 질문 저장"| api
+    rest -->|"REST /internal/v1 · X-API-Key<br/>사전 리포트 · 질문 자료 조회"| api
 
     rest --> graphs
     live --> graphs
@@ -86,8 +87,8 @@ flowchart LR
 | --- | --- |
 | 화면 → 백엔드 | frontend `src/api/http.js`(`VITE_API_BASE_URL`), API 명세 2장 |
 | 화면 → Agent | frontend `src/features/room/room-socket.js`, agent `app/live/ws.py` 의 `/ws/v1/rooms/{room_id}` |
-| 백엔드 → Agent | backend `agent/HttpAgentClient`, agent `app/api/internal.py` |
-| Agent → 백엔드 | agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter` |
+| 백엔드 → Agent | backend `agent/HttpAgentClient`, agent `app/api/internal.py` · `app/dsagent/routes/` |
+| Agent → 백엔드 | agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter`. 조회는 agent `app/dsagent/backend.py`, backend `internal/AgentLookupController` |
 | 백엔드 → Oracle | backend `build.gradle`(`ojdbc8`, MyBatis 2.3.2), `AGENTS.md` 2.1절 |
 | 백엔드 → Redis | `application-prod.yml`(`token-store.type: redis`, Sentinel) |
 | 백엔드 → 채용 시스템 | backend `experienced/sync/service/ViewExperiencedSource` · `ExperiencedViewDb` · `ExperiencedFileApiClient`(`app.experienced.source=fake\|view`) |

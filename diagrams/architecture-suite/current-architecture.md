@@ -70,7 +70,7 @@
 | `persona` | 질문 스타일(페르소나) |
 | `briefing` | 신입 질문 · 사전 리포트의 저녁 자동 생성 |
 | `agent` | Agent 를 부르는 창구(`AgentClient`: 실제 HTTP · 가짜) |
-| `internal` | Agent 가 백엔드를 부를 때의 인증(`X-Internal-Key`) |
+| `internal` | Agent 가 백엔드를 부를 때의 인증(`X-Internal-Key` 또는 `X-API-Key`)과 새 Agent 가 읽는 조회(`AgentLookupController`) |
 | `auth` · `user` | 로그인 · 토큰 · 보안 설정 / 사람 정보 · 권한 |
 | `mail` | 메일 보내는 곳(끔 · 로그 · Knox) |
 | `systemstatus` | 시스템 상태 · AI 모델 보기(읽기 전용) |
@@ -93,7 +93,7 @@
 | `app/api/` | 백엔드가 부르는 내부 REST |
 | `app/live/` | 면접 방의 WebSocket, 방 파이프라인, 꼬리 질문 시점, 면접 뒤 다시 받아 적기 |
 | `app/graphs/` · `app/prompts/` | LangGraph 그래프(사전 리포트, 꼬리 질문, 말투 바꾸기, 다듬기, 리포트 등)와 지시문 |
-| `app/providers/` | 모델 창구(LLM · STT), 동시 호출 제한 · 차단기 · 대신 쓸 모델 |
+| `app/providers/` | 모델 창구(LLM · STT), 동시 호출 제한 · 차단기 · 대신 쓸 모델 · LLM 을 한 번에 하나만 부르는 문(`LLM_SERIAL`) |
 | `app/blind/` | 금지 항목 규칙과 필터 |
 | `app/audio/` · `app/speaker/` · `app/matching/` | 말소리 구간 자르기 · 음성 보관 / 화자 판정 / 질문 유사도 |
 | `app/state/` | 방 상태와 이벤트 중계(메모리 또는 Redis) |
@@ -125,6 +125,7 @@
 | 화면 → Agent | WebSocket(음성은 올리고 이벤트는 받는다) | 백엔드가 준 방 입장권(JWT, 5분, 방 고정) | `/ws/v1/rooms/{roomId}` | **[코드]** agent `app/live/ws.py`, front `room-socket.js`. **[문서]** API 명세 3장 |
 | 백엔드 → Agent | REST | `X-Internal-Key` | `/internal/v1/reports`, `/follow-ups/test`, `/rooms/{roomId}/finalize`, `/stats`, `/health`. 사전 리포트 · 질문은 `/new_grad/…` · `/experienced/…` 다섯 경로씩(헤더 `X-API-Key`. 2026-12-24. 옛 `/briefings` 아래 셋은 지웠다) | **[코드]** backend `agent/HttpAgentClient`, agent `app/api/internal.py` · `app/dsagent/routes/` |
 | Agent → 백엔드 | REST(콜백) | `X-Internal-Key` | `/internal/v1/rooms/{roomId}/context`, `/utterances`, `/follow-ups`, `/refined-transcript`, `/events` | **[코드]** agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter` |
+| Agent → 백엔드 | REST(조회. 2026-12-24) | `X-API-Key` | `/internal/v1/applicants/{id}`, `/question-type-rules`, `/jobs/{jobId}/jd`, `/generation-settings`, `/personas` | **[코드]** agent `app/dsagent/backend.py`, backend `internal/AgentLookupController` |
 
 - Agent 주소는 화면이 설정으로 갖지 않는다. 백엔드의 `POST /rooms/{id}/ticket` 이 입장권과 함께 준다. **[문서]** frontend `AGENTS.md`
 - `/internal/v1/evaluations` 경로와 그래프는 Agent 와 `HttpAgentClient` 에 남아 있지만, 백엔드의 다른 패키지에서 부르는 곳을 찾지 못했다. **[코드]** (문서: 2026-12-06 부터 부르지 않는다)
@@ -187,13 +188,13 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 | --- | --- | --- |
 | 인증 | 화면 ↔ 백엔드는 JWT. `/api/v1/health` · `/api/v1/auth/**` 만 인증 없음. 로그인은 개발용만 있다 | **[문서]** backend `docs/architecture.md` 6장 |
 | 권한 | 관리자 전용은 컨트롤러의 `@PreAuthorize`. 경력 면접 방은 그 면접의 면접위원만(`ExpRoomAccess`). 관리자도 면접위원이 아니면 403 | **[문서]** 같은 곳 |
-| 서비스 사이 인증 | `X-Internal-Key`(양쪽 방향), 방 입장권 비밀키 공유 | **[코드]** `InternalKeyFilter`, `application.yml` `INTERNAL_API_KEY` |
+| 서비스 사이 인증 | `X-Internal-Key` 또는 `X-API-Key`(양쪽 방향. 값은 같다), 방 입장권 비밀키 공유 | **[코드]** `InternalKeyFilter`, `application.yml` `INTERNAL_API_KEY` |
 | 비밀값 | 환경변수로만 넣는다. 백엔드는 local 이 아닌 프로파일에서 개발용 기본 키를 거부한다(`SecretsGuard`). Agent 에는 그 검사가 아직 없다 | **[문서]** docs `02-architecture.md` 5장 |
 | 블라인드 | 백엔드가 저장 단계에서 버리고, Agent 가 입력을 거르고 출력을 한 번 더 검사한다. `BlindFieldTest` 가 검사한다 | **[문서]** backend `docs/architecture.md` 7장, agent `AGENTS.md` 2장 |
 | 개인정보 암호화 | 아직 적용하지 않았다. 암호문 · 해시 칸(`_ENC` · `_HASH`)만 비워 둔 채 있다 | **[문서]** docs `02-architecture.md` 5장 |
 | 오류 모양 | 백엔드 응답은 `{ code, message, details }`. 화면은 `ApiError` 로 통일하고 401 은 refresh 를 한 번 시도한다 | **[문서]** backend `AGENTS.md` 3장, frontend `docs/architecture.md` |
 | 오래 걸리는 AI 호출 | 요청 스레드에서 하지 않는다. 그 기능의 표에 상태를 두고 스레드풀에서 트랜잭션 밖으로 부르고, 저장만 트랜잭션으로 묶는다 | **[문서]** backend `AGENTS.md` 5장 |
-| 모델 장애 | 연속 실패한 모델을 잠시 부르지 않는 차단기, 대신 쓸 모델, 프로세스 전역 동시 호출 제한 | **[문서]** agent `AGENTS.md` 9장, `docs/architecture.md` 4 · 7장 |
+| 모델 장애 | 연속 실패한 모델을 잠시 부르지 않는 차단기, 대신 쓸 모델, 프로세스 전역 동시 호출 제한. 사내 LLM 은 동시에 부르면 잠겨, 켜면 서버를 통틀어 한 번에 하나만 부른다(`LLM_SERIAL`, agent `docs/concurrency.md` 2장) | **[문서]** agent `AGENTS.md` 9장, `docs/architecture.md` 4 · 7장 |
 | 환경 나누기 | 프로파일 `local`(H2 · 견본) · `dev` · `prod`. 개발 · 로컬은 표 이름 앞에 `DEV_`(`app.db.table-prefix`) | **[코드]** `application-*.yml`. **[문서]** backend `AGENTS.md` 2장 |
 | 바꿔 끼우는 곳 | 인터페이스 + 설정값(Agent 호출, 토큰 저장, 로그인, 사람 정보, 경력 원천, 메일, 첨부파일 추출, 모델) | **[문서]** docs `02-architecture.md` 3장 |
 | 시각 | 업무 시간대 `Asia/Seoul`(`app.time-zone`) | **[코드]** `application.yml` |

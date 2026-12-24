@@ -4,7 +4,7 @@
 > 대상: backend `db/oracle/schema.sql` + `db/oracle/design-constraints.sql`. 배경: `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`, docs `21-unique-duplicate-review-2026-12-18.md`.
 > 그림은 [erd.md](erd.md), 인덱스는 [index-review.md](index-review.md).
 
-> **2026-12-23 뒤로 달라진 것:** 신입 JD 표 `ITV_NEW_JD_MST` 와 프롬프트 표 `ITV_PROMPT_MST` 를 더했다. 지금은 표 55개(공통 10 · 신입 20 · 경력 25) · 칸 878개(이름 332가지) · 기본 키 55개 · CHECK 212개 · 기본값 82개 · 인덱스 84개이고, 참조 66개는 그대로다. 외래 키(참조)가 하나도 없는 표는 이 두 표가 더해져 17개다. 지원자 유형 `APLCNT_TYPE` 은 시즌 표(`ITV_NEW_RECRT_MST`)에서 지원자 표(`ITV_NEW_APLCNT_MST`)로 옮겨 갔다(12/21 결정). 아래 본문의 수는 검토한 때(12/21)의 것이다.
+> **2026-12-23 뒤로 달라진 것:** 신입 JD 표 `ITV_NEW_JD_MST` 와 프롬프트 표 `ITV_PROMPT_MST` 를 더했다. 지금은 표 55개(공통 10 · 신입 20 · 경력 25) · 칸 880개(이름 332가지. 2026-12-24: 질문 표 둘에 선정 근거 `RATNL`) · 기본 키 55개 · CHECK 212개 · 기본값 82개 · 인덱스 84개이고, 참조 66개는 그대로다. 외래 키(참조)가 하나도 없는 표는 이 두 표가 더해져 17개다. 지원자 유형 `APLCNT_TYPE` 은 시즌 표(`ITV_NEW_RECRT_MST`)에서 지원자 표(`ITV_NEW_APLCNT_MST`)로 옮겨 갔다(12/21 결정). 아래 본문의 수는 검토한 때(12/21)의 것이다.
 
 > **2026-12-22 뒤로 달라진 것:** 외래 키 66개를 걸지 않기로 했다. 아래의 "외래 키"는 이 검토를 한 때(12/21)의 모습이고, 지금은 같은 관계가 제약 없는 "참조" 주석으로만 남아 있다. 칸과 인덱스는 그대로다(backend `docs/database.md` 3장 "참조 점검").
 

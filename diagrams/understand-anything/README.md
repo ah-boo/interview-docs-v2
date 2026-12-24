@@ -1,6 +1,6 @@
 # understand-anything 산출물
 
-understand-anything 스킬로 코드 세 레포(백엔드 · 프론트엔드 · AI 에이전트)를 분석한 결과다. 분석 기준일은 2026-12-21 이다. 2026-12-23 에 신입 JD 표(`ITV_NEW_JD_MST`) · 프롬프트 표(`ITV_PROMPT_MST`)와 그 엔티티를 손으로 더하고 표마다의 칸 수를 맞췄다. 같은 날 백엔드 폴더 나누기(업무 → 계층)에 맞춰 파일 경로를 옮기고, 셋으로 나뉜 컨트롤러 두 개(`ExperiencedController` · `NewGradController`)를 새 컨트롤러로 바꿨다. 12-21 뒤의 다른 코드 변경은 들어 있지 않다.
+understand-anything 스킬로 코드 세 레포(백엔드 · 프론트엔드 · AI 에이전트)를 분석한 결과다. 분석 기준일은 2026-12-21 이다. 2026-12-24 에 지운 것(agent 의 `briefing` · `restyle` 그래프와 `/internal/v1/briefings` 경로)과 새로 생긴 agent `app/dsagent/` · 백엔드 조회(`internal/AgentLookupController`)는 반영되지 않았다. 2026-12-23 에 신입 JD 표(`ITV_NEW_JD_MST`) · 프롬프트 표(`ITV_PROMPT_MST`)와 그 엔티티를 손으로 더하고 표마다의 칸 수를 맞췄다. 같은 날 백엔드 폴더 나누기(업무 → 계층)에 맞춰 파일 경로를 옮기고, 셋으로 나뉜 컨트롤러 두 개(`ExperiencedController` · `NewGradController`)를 새 컨트롤러로 바꿨다. 12-21 뒤의 다른 코드 변경은 들어 있지 않다.
 
 ## 파일
 
