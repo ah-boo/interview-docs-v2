@@ -266,9 +266,9 @@ module.exports = [
       ['POST /internal/v1/reports', '면접 뒤 AI 리포트를 만든다', 'EX-07'],
     ] },
     { h: 'Agent 가 백엔드를 부르는 것', cols: [{ t: '백엔드 API', w: 3.35, b: 1 }, { t: '하는 일', w: 2.5 }], rows: [
-      ['GET /internal/v1/rooms/{roomId}/context', '방에 필요한 질문 · 지원자 요약을 읽는다'],
+      ['GET /internal/v1/rooms/{roomId}/context', '방에 필요한 질문 · 예상 꼬리 질문 · 확인할 점 · 지원자 요약을 읽는다'],
       ['POST /internal/v1/rooms/{roomId}/utterances', '받아 적은 말을 저장한다'],
-      ['POST /internal/v1/rooms/{roomId}/follow-ups', '만든 꼬리 질문을 저장한다'],
+      ['POST /internal/v1/rooms/{roomId}/follow-ups', '추천한 꼬리 질문(미리 만든 것 · 답변에서 만든 것)을 저장한다'],
       ['PUT /internal/v1/rooms/{roomId}/refined-transcript', '다시 받아 적은 전사로 바꾼다'],
       ['POST /internal/v1/rooms/{roomId}/events', '방의 상태를 알린다'],
       ['GET /internal/v1/applicants/{applicantId}', '사전 리포트 · 질문: 지원자 정보(이름 · 학교명 · 블라인드 칸은 빼고 가린 것). pk 는 신입 "시즌 ID:접수번호", 경력 지원자 번호'],
