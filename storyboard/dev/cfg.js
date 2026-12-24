@@ -291,7 +291,7 @@ module.exports = [
     ],
     check: [
       '테스트: AgentConfigApiTest',
-      '남은 문제: 저장한 리포트 설정이 AI 리포트에 쓰이지 않는다. ExpReportWork.request 가 항목 · 정리할 내용 · 지침을 Agent 에 보내지 않고, Agent 의 요청에도 받을 칸이 없다.',
+      '쓰이는 곳: 경력 면접 뒤 AI 리포트. ExpReportWork.request 가 항목 · 정리할 내용 · 지침을 리포트 요청(reportSetting)에 싣고 Agent 가 항목마다 쓴다(2026-12-25).',
     ] },
 
   { id: 'PS-01', flow: 'cfg', cur: 5, base: P, files: ['features/personas/PersonaPage.vue'],

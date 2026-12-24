@@ -285,7 +285,7 @@ module.exports = [
         ['면접 종료와 같은 트랜잭션에서 기다림(PENDING) 줄을 넣는다. 만들지 않는 면접이면 SKIPPED 와 까닭을 적는다', 'ExpReportWork.ended'],
         ['커밋한 뒤 바로 가져간다. 놓치면 30초마다 찾는다', 'ExpReportWork.runOne\nExpReportWork.poll'],
         ['다시 받아 적은 말이 아직 없으면 Agent 에 방 마무리를 부른다', 'finalizeRoom'],
-        ['지금까지 받아 적은 말로 리포트를 만들어 저장한다', 'createReport'],
+        ['지금까지 받아 적은 말과 리포트 작성 설정 · 물은 질문으로 리포트를 만들어 저장한다', 'createReport'],
         ['다시 받아 적은 말이 오면 시도 수를 0으로 되돌리고 다시 만든다', 'ExpReportWork.refined'],
         ['다시 만든 리포트를 저장할 때 면접위원마다 메일 줄을 넣는다', 'ExpMailWork.request'],
         ['기술면접이면 기다리던 HR면접의 리포트 · 질문을 시작한다', 'ExpAutoGeneration.previousInterviewSettled'],
