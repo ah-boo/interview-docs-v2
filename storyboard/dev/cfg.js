@@ -25,7 +25,7 @@ module.exports = [
       { api: 'GET /agents', what: '지우지 않은 면접 종류. 신입 → 경력, 유형, 유형 안의 순서대로 준다', res: [
         ['id · track · applicantType', 'AGT 로 시작하는 ID · NEW_GRAD 또는 EXPERIENCED · 유형'],
         ['interviewType · name', '면접 종류 코드 · 이름'],
-        ['order', '유형 안의 순서. JOB → PERSONALITY → 더한 순서'],
+        ['order', '유형 안의 순서. 직무(신입 JOB · 경력 TECH) → 인성(신입 PERSONALITY · 경력 HR) → 더한 순서'],
         ['enabled · liveEnabled', '사용 여부 · 면접 AI 사용 여부(신입은 늘 false)'],
         ['questionTypes[]', 'id · name · enabled'],
         ['maxQuestions · maxFollowUps', '최대 질문 수 · 예상 꼬리 질문 수'],
@@ -182,7 +182,7 @@ module.exports = [
     ],
     check: [
       '테스트: AgentConfigApiTest · AgentUsageTest',
-      '남은 문제: 더한 면접 종류는 사용을 켜도 질문을 만들지 못한다. 코드가 JOB · PERSONALITY 인 것만 만든다(NewGradQuestions.interviewType · ExpQuestions.interviewType). 화면은 켜면 만든다고 적는다.',
+      '남은 문제: 더한 면접 종류는 사용을 켜도 질문을 만들지 못한다. 코드가 신입 JOB · PERSONALITY, 경력 TECH · HR 인 것만 만든다(NewGradQuestions.interviewType · ExpQuestions.interviewType). 화면은 켜면 만든다고 적는다.',
       '사내에서 할 것: 경력의 코드를 채용 시스템의 면접 종류 코드와 맞춘다.',
     ] },
 

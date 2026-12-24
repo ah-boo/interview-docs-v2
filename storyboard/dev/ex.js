@@ -76,7 +76,7 @@ module.exports = [
       [6, '질문 탭에서 보기', '질문 상세(EX-05)를 연다'],
       [1, '이전 · 다음', '목록의 차례대로 옮긴다', DETAIL],
     ],
-    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 JOB 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', 'kindSummary.career 가 없으면 받은 학력 · 경력 줄(brief.history)을 보인다.'],
+    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', 'kindSummary.career 가 없으면 받은 학력 · 경력 줄(brief.history)을 보인다.'],
     apis: [
       { api: DETAIL, what: '지원자 한 명. EX-02 · EX-02b · EX-05 가 같이 쓴다', req: [['personaId', '', '질문을 볼 질문 스타일. 없으면 기본 질문']], res: [
         ['applicant · brief', '지원자 줄, 최종학력 · 총경력 · 학력 · 경력'],
@@ -174,11 +174,11 @@ module.exports = [
     ],
     ui: ['그 유형에 없는 면접 종류는 "해당 없음"으로 보인다.', '만드는 중이면 15초마다 다시 읽고, 끝나면 남은 확인 필요 수를 알린다.', '신입과 달리 예약은 없다. 누르면 바로 접수한다.'],
     apis: [
-      { api: `POST ${E}/questions/regenerate-check`, what: '확인이 필요한 질문 모두 다시 만들기', req: [['interviewType', '', 'JOB · PERSONALITY. 화면은 늘 보낸다. 없으면 모든 면접 종류']], res: [['applicants · sets', '접수한 지원자 수 · 묶음 수'], ['interviewType', '받은 면접 종류']] },
+      { api: `POST ${E}/questions/regenerate-check`, what: '확인이 필요한 질문 모두 다시 만들기', req: [['interviewType', '', 'TECH · HR. 화면은 늘 보낸다. 없으면 모든 면접 종류']], res: [['applicants · sets', '접수한 지원자 수 · 묶음 수'], ['interviewType', '받은 면접 종류']] },
       { api: `GET ${E}/applicants`, what: '목록 응답 가운데 질문에 쓰는 값(나머지는 EX-01)', res: [
         ['questions[].status', 'OK · SHORT(개수 부족) · FALLBACK(대체 질문) · FAILED · NONE(만들기 전) · RUNNING · RETRY · SKIPPED(쓰지 않는 면접 종류)'],
         ['questions[].check', '확인 필요. SHORT · FALLBACK · FAILED · NONE 이고, 잠기지 않았고, 쓰는 면접 종류이고, 기다리지 않는다'],
-        ['questions[].waitingFor', 'JOB 이면 기술면접을 기다린다'], ['questions[].locked', '면접일 다음 날부터, 또는 면접을 시작했다'],
+        ['questions[].waitingFor', 'TECH 이면 기술면접을 기다린다'], ['questions[].locked', '면접일 다음 날부터, 또는 면접을 시작했다'],
       ] },
     ],
     steps: [{ t: '확인 필요 다시 만들기(접수는 한 트랜잭션)', rows: [

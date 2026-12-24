@@ -171,7 +171,7 @@ module.exports = [
   { title: '상태와 코드 값', blocks: [
     { h: '면접', cols: [{ t: '이름', w: 1.5, b: 1 }, { t: '값', w: 4.1 }], rows: [
       ['구분(track)', 'NEW_GRAD 신입 · EXPERIENCED 경력'],
-      ['면접 종류', 'JOB: 신입 기술면접 · 경력 기술면접\nPERSONALITY: 신입 임원면접 · 경력 HR면접'],
+      ['면접 종류', '신입 JOB: 기술면접 · PERSONALITY: 임원면접\n경력 TECH: 기술면접 · HR: HR면접\nAgent 로는 늘 JOB · PERSONALITY'],
       ['지원자 유형', '신입: OPEN 공채 · INTERN 인턴 · SCHOLARSHIP 장학생\n경력: CAREER 일반 경력 · PHD 박사 · CAREER_MASTER 경력 석사 · CAREER_PHD 기업경력+박사'],
       ['채용 시즌', 'READY 면접 준비 · OPEN 면접 진행 · CLOSED 마감'],
       ['면접 방(경력)', 'CREATED 만듦 · LIVE 진행 중 · ENDED 끝남'],
