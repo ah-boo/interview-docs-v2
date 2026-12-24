@@ -75,7 +75,7 @@ module.exports = [
       ] },
       { t: '저장한 설정이 쓰이는 때', rows: [
         ['질문을 만들기 시작하면 최대 질문 수를 질문 묶음에 적어 둔다', 'NewGradGeneration.startDefault\nExpGeneration.startDefault'],
-        ['Agent 에 보낼 때 사용 중인 질문 유형 · 금지 질문 · 꼬리 질문 수를 읽는다', 'QuestionPrepService.findFor'],
+        ['Agent 가 받아 갈 때 사용 중인 질문 유형 · 금지 질문 · 꼬리 질문 수를 준다', 'QuestionPrepService.lookupRules\nQuestionPrepService.lookupSetting'],
         ['만든 질문에 그때의 질문 유형 ID · 이름 · 순위를 남긴다', 'QuestionPrepService.ranksOf'],
       ], note: ['이미 만든 질문은 바뀌지 않는다. 설정을 고쳐도 "다시 만들 것"이 되지 않으니 새 설정으로 바꾸려면 다시 만들기를 누른다.'] },
     ],
@@ -128,7 +128,7 @@ module.exports = [
       ['같은 구분에서 자기 자신을 뺀 면접 종류를 읽는다. 질문 유형이 없는 곳은 뺀다', 'QuestionPrepService.importable'],
     ] }],
     tables: [['ITV_AGENT_MST\nITV_QST_TYPE', '창 열기', '읽기']],
-    save: ['규칙 글(AG-02)은 AgentQuestionTab.vue 에 있다. 만드는 규칙은 Agent 의 app/prompts/briefing.py 에 있으니 바꿀 때 둘을 함께 고친다.'],
+    save: ['규칙 글(AG-02)은 AgentQuestionTab.vue 에 있다. 만드는 규칙은 Agent 의 prompts/question/default.md 에 있으니 바꿀 때 둘을 함께 고친다.'],
     check: ['테스트: AgentConfigApiTest'] },
 
   { title: '에이전트 관리: 면접 종류를 더하고 고치기', flow: 'cfg', cur: 0,
@@ -315,8 +315,8 @@ module.exports = [
     steps: [
       { t: '질문 스타일이 쓰이는 차례', rows: [
         ['기본 질문을 다 만들면 사용 중인 스타일마다 묶음을 하나씩 더 만든다', 'NewGradGeneration.startPersonaSets\nExpGeneration.startPersonaSets'],
-        ['Agent 의 POST /internal/v1/briefings/restyle 이 말투만 바꾼다. 지원자 정보는 보내지 않는다', 'app/graphs/restyle.py'],
-        ['바꾼 질문을 저장한다. 금지 항목에 걸린 글은 원래 질문을 쓴다', 'NewGradGeneration.savePersona\nExpGeneration.savePersona'],
+        ['Agent 가 질문을 만들 때 스타일마다 말투를 바꾼 글을 함께 준다(POST /new_grad/pre_questions · /experienced/pre_questions). 함께 오지 않은 스타일은 …/persona_questions 로 따로 만든다', 'app/dsagent/graphs/shared/persona.py'],
+        ['받은 글을 저장한다. 글이 모자란 스타일의 묶음은 만드는 중으로 두고 다시 만든다', 'NewGradGeneration.savePersona\nExpGeneration.savePersona'],
       ] },
       { t: '새로 켜거나 더한 스타일의 빠진 묶음 채우기', rows: [
         ['신입: 저녁 자동 생성이 기본 질문을 다 만든 뒤, 면접일이 가까운 것부터', 'NewGradApplicantService.nearestMissingPersonas'],
@@ -388,7 +388,7 @@ module.exports = [
       '질문 스타일의 목록은 PS-01 이 읽은 것을 받아 쓴다.',
     ],
     save: [
-      '여기서 보이는 글은 실제 AI 의 결과가 아니다. 실제 질문은 기본 질문을 만든 뒤 Agent 의 POST /internal/v1/briefings/restyle 이 바꾼다(PS-01 참고).',
+      '여기서 보이는 글은 실제 AI 의 결과가 아니다. 실제 질문은 Agent 가 기본 질문과 함께 스타일마다 만들어 준다(POST /new_grad/pre_questions · /experienced/pre_questions. PS-01 참고).',
       '실제 AI 로 시험하는 API 는 없다. 꼬리 질문 지침의 시험은 AG-06 에 있다.',
     ] },
 

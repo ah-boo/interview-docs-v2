@@ -109,7 +109,7 @@ module.exports = [
         ['총 경력 · 최대 공백 · 졸업 후 경과는 서버가 계산해 넣는다', 'ExpCandidates.profile\nExpBrief.careerMonths'],
         ['상태가 OK 인 첨부파일의 글만 「첨부파일.내용」에 싣는다', 'ExpStore.snapshot'],
         ['모든 글에서 이름 · 학교명 · 연락처를 [지원자] · [학교] · [연락처]로 바꾼다', 'ProfileMask.mask'],
-        ['지원자와 사업부 · 대 · 중 · 소직무 코드가 모두 같은 JD 를 쓴다. 여럿이면 가장 늦게 고친 것이다. 사전 리포트는 Agent 가 읽어 가고, 질문은 요청에 싣는다', 'ExpAgentLookup.jobDescription\nExpJobDescriptions.textFor'],
+        ['지원자와 사업부 · 대 · 중 · 소직무 코드가 모두 같은 JD 를 쓴다. 여럿이면 가장 늦게 고친 것이다. 사전 리포트도 질문도 Agent 가 읽어 간다', 'ExpAgentLookup.jobDescription\nExpJobDescriptions.find'],
       ], note: ['JD 는 면접 종류별 리포트(Agent 가 기술면접에만 쓴다)와 질문에 쓴다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말은 Agent 가 문장째 가린다.'] },
     ],
     tables: [

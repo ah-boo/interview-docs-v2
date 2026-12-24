@@ -121,7 +121,7 @@ flowchart LR
 - 저녁 자동 생성 — `BriefingNightBatch` 예약 배치
 - 확인 필요 질문 다시 만들기(즉시·예약) — `POST /api/v1/new-grad/questions/regenerate-check`
 - 경력 사전 리포트·기본 질문 자동 생성 — `ExpAutoGeneration` (첨부파일 처리가 모두 끝났을 때)
-- 에이전트 사전 리포트 그래프 실행 — `POST /internal/v1/briefings`
+- 에이전트 사전 리포트 그래프 실행 — `POST /new_grad/pre_report` · `POST /experienced/pre_report`
 
 **면접 진행**
 - 경력 면접 준비 — `GET /api/v1/me/experienced/interviews/{id}`

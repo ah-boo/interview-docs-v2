@@ -44,11 +44,12 @@
       ─▶ 저녁 자동 생성(또는 다시 만들기) ─▶ agent /new_grad/pre_report · /new_grad/pre_questions
          (agent 가 backend 의 /internal/v1 조회로 지원자 정보 · 질문 유형 · JD · 설정을 읽어 간다) ─▶ 사전 리포트 · 질문 저장
 경력: 채용 시스템(뷰. 기본은 견본) ─▶ backend experienced 지원자 정보 받기 ─▶ 첨부 글자 추출
-      ─▶ agent /briefings ─▶ 사전 리포트 · 질문 저장
+      ─▶ agent /experienced/pre_report · /experienced/pre_questions
+         (신입과 같이 agent 가 backend 의 /internal/v1 조회로 읽어 간다) ─▶ 사전 리포트 · 질문 저장
       채용 시스템 ─▶ backend experienced 면접 일정 받기 ─▶ 일정 맞추기(지원자 × 면접 종류)
 ```
 
-신입은 2026-12-24 부터 새 Agent 경로를 쓴다: backend 는 지원자 pk(시즌 ID:접수번호)와 유형만 보내고, agent 가 필요한 자료를 backend 에서 읽어 사전 리포트(핵심 이력 · 검증해야 할 내용)와 질문(선정 근거 · 예상 꼬리 질문 · 평가 가이드 · 질문 스타일별 글)을 만든다. 경력은 전처럼 backend 가 자료를 모아 `/briefings` 로 보낸다. 자세한 것은 [03-api-contract.md](03-api-contract.md) 18장에 있다.
+신입 · 경력 모두 2026-12-24 부터 새 Agent 경로를 쓴다: backend 는 지원자 pk(신입은 시즌 ID:접수번호, 경력은 지원자 번호)와 유형만 보내고, agent 가 필요한 자료를 backend 에서 읽어 사전 리포트(핵심 이력 · 검증해야 할 내용)와 질문(선정 근거 · 예상 꼬리 질문 · 평가 가이드 · 질문 스타일별 글)을 만든다. 경력은 사전 리포트를 면접 종류마다 따로 만들고 질문에 첫 질문 지수가 붙는다. backend 가 자료를 모아 보내던 옛 경로(`/internal/v1/briefings` 아래 셋)는 2026-12-24 에 지웠다. 자세한 것은 [03-api-contract.md](03-api-contract.md) 18장에 있다.
 
 경력의 두 받기는 따로 돈다(2026-12-17). 관리자가 단추를 누를 때와 매일 19:30(`app.experienced.auto-sync-cron`)에 차례로 돌고 따로 성공 · 실패한다. 사전 리포트와 질문은 면접 일정이 없어도 만든다.
 
