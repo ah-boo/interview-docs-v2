@@ -23,7 +23,7 @@ module.exports = [
       { api: `GET ${ME}/interviews`, what: '내가 면접위원인 면접. 면접 시각 순서로 준다', res: [
         ['items[].interviewId', '면접 키. EIV + 날짜 8자리 + 번호 8자리'],
         ['applicant', 'applicantId · name · applicantType · applyDeptName 등'],
-        ['interviewType · interviewTypeName', '면접 종류 코드(JOB · PERSONALITY) · 이름'],
+        ['interviewType · interviewTypeName', '면접 종류 코드(TECH · HR) · 이름'],
         ['matchStatus · kindMissing', '일정을 맞춘 결과 · 쓰는 면접 종류(에이전트)가 없는가'],
         ['scheduledAt · endedAt', '면접 시작 · 끝 예정 시각'],
         ['status', 'SCHEDULED · IN_PROGRESS · DONE. 면접 방의 상태로 정한다'],
@@ -71,7 +71,7 @@ module.exports = [
       [[0.785, 0.315], '질문 스타일', '고르면 personaId 를 넣어 다시 읽는다. 고른 값은 브라우저에만 기억한다', `GET ${ME}/interviews/{id}`],
     ],
     ui: [
-      '질문이 없을 때의 글은 차례로 본다: 면접 종류 없음 → 면접 AI 꺼짐 → 기술면접을 기다림(waitingFor 가 JOB) → questionNote.',
+      '질문이 없을 때의 글은 차례로 본다: 면접 종류 없음 → 면접 AI 꺼짐 → 기술면접을 기다림(waitingFor 가 TECH) → questionNote.',
       '질문 스타일은 다른 경력 면접과 면접 방에서도 같이 쓴다. 없어졌거나 쓰지 않는 스타일이면 기본으로 되돌리고 다시 읽는다.',
       '면접위원은 질문을 다시 만들 수 없다. 관리자의 지원자 상세에서만 한다.',
     ],
@@ -81,7 +81,7 @@ module.exports = [
       ['brief · kindSummary', '공통 사전 리포트 · 이 면접 종류의 요약과 검증 사항'],
       ['questions[] · questionNote', '준비된 질문과 예상 꼬리 질문 · 질문이 없는 까닭'],
       ['personas[] · personaId · personaStale', '고를 수 있는 스타일 · 고른 것 · 기본 질문보다 낡았는가'],
-      ['waitingFor · previousInterview', '기다리는 면접 종류(JOB) · 끝난 기술면접 리포트의 요약'],
+      ['waitingFor · previousInterview', '기다리는 면접 종류(TECH) · 끝난 기술면접 리포트의 요약'],
       ['durationMinutes · startableToday', '예정 시간(분) · 날짜 규칙으로 지금 시작할 수 있는가'],
       ['followUp.pick', '한 번에 추천하는 꼬리 질문 수'],
       ['report · transcript', 'DONE 일 때만. IV-09 · IV-10 참고'],
