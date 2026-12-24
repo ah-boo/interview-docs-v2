@@ -5,7 +5,7 @@ const path = require('path'), fs = require('fs');
 const { createDeck } = require('./lib');
 const F = require('./flows');
 
-const DAY = '2026-12-22';
+const DAY = '2026-12-24';
 const d = createDeck({ footer: `DSInterview 화면 시나리오 · ${DAY} 기준` });
 const { C, X0, XW, TOP, BOTTOM } = d;
 const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'build', 'screens.json'), 'utf8'));

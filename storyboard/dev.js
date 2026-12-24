@@ -3,7 +3,7 @@
 const path = require('path'), fs = require('fs'), { execSync } = require('child_process');
 const { createDeck, C } = require('./lib.js'), { STEPS } = require('./flows.js'), src = require('./dev/source.js');
 const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'build/screens.json'), 'utf8'));
-const DAY = '2026-12-23', OUT = process.argv[2] || __dirname, only = process.argv.slice(3), rev = (r) => execSync(`git -C "${path.join(__dirname, '../..', `interview-${r}-v2`)}" rev-parse --short HEAD`).toString().trim();
+const DAY = '2026-12-24', OUT = process.argv[2] || __dirname, only = process.argv.slice(3), rev = (r) => execSync(`git -C "${path.join(__dirname, '../..', `interview-${r}-v2`)}" rev-parse --short HEAD`).toString().trim();
 const REV = `backend ${rev('backend')} · frontend ${rev('frontend')} · agent ${rev('agent')}`;
 const d = createDeck({ footer: `DSInterview 개발 명세서 · ${DAY} · ${REV}` }), { X0, XW, TOP, BOTTOM } = d;
 const FLOW = { ng: '신입 흐름', ex: '경력 흐름', cfg: '기준 정하기' }, FS = 9.5, GAP = 0.35, CW = (XW - GAP) / 2, B0 = BOTTOM - 0.02;
