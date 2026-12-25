@@ -396,7 +396,7 @@ module.exports = [
       ['report.skipReason', 'NO_AGENT · AGENT_OFF · LIVE_OFF'],
       ['report.content.headline · overall', '한 줄 요약 · 전체 의견'],
       ['report.content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · NOT_CONFIRMED) · finding · quote'],
-      ['report.content.items[]', 'name · good · quote. weak · unknown 은 늘 null 이다'],
+      ['report.content.items[]', 'name · description · good · weak · quote · unknown. 리포트 작성에서 끈 것은 null 이다'],
       ['report.content.basis', 'interviewers · questions · asked. 면접위원 모두의 질문을 한 번씩만 센다'],
     ] }],
     steps: [{ t: '리포트를 화면 모양으로', rows: [

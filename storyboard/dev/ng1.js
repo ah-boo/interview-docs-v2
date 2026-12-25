@@ -290,7 +290,7 @@ module.exports = [
       '테스트: NewGradKindRegenerateTest · NewGradGenerationTest · NewGradRetryClaimTest · NewGradAgentLookupTest · test_dsagent_new_grad.py',
       '남은 문제: 남은 지원자는 누른 서버의 메모리에만 있다. 서버가 멈추면 다시 눌러야 하고, 서버가 여러 대면 briefFilling 도 누른 서버만 안다.',
       '남은 문제: 리포트를 만든 AI 모델 이름과 JD 를 실제로 썼는지를 새 Agent 가 알려 주지 않아 저장하지 않는다(AI_MODEL_NM 은 비어 있다).',
-      '사내에서 할 것: 새 Agent 는 사전 리포트 한 번에 AI 를 네 번 부른다. 사내 모델이 느리면 제한 시간(120초)을 늘린다.',
+      '사내에서 할 것: 새 Agent 는 사전 리포트 한 번에 AI 를 네 번 부른다. 사내 모델이 느리면 제한 시간(300초)을 늘린다.',
     ] },
   { id: 'NG-06', flow: 'ng', cur: 2, base: S, files: ['components/ApplicantDetailDialog.vue(신입 · 경력 공통)', 'components/PreReport.vue(사전 리포트 내용)', 'features/newgrad/ApplicantsTab.vue(창을 여는 쪽)', 'lib/question-check.js(읽기 · 다시 만들기)'],
     f: [
