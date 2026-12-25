@@ -310,7 +310,7 @@ module.exports = [
       [6, '메일 발송 목록', '면접위원마다 상태 · 보낸 때 · 실패 까닭 · 다음 시도 때'],
     ],
     apis: [{ api: `GET ${E}/reports/{interviewId}`, what: '끝난 면접 한 건. interviewId 는 우리 면접 키다', res: [
-      ['report.content', 'headline · overall · items[](name · good · quote) · checks[] · basis'], ['content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · 그 밖은 확인 안 됨) · finding · quote'],
+      ['report.content', 'headline · overall · items[](name · description · good · weak · quote · unknown) · checks[] · basis'], ['content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · 그 밖은 확인 안 됨) · finding · quote'],
       ['content.basis', 'interviewers · questions · asked. 리포트의 바탕이 된 수'], ['mails[]', 'name · department · knoxId · status · attempts · doneAt · error · nextRetryAt · skipReason'], ['state · report · mail', 'EX-07 과 같다'],
     ] }],
     steps: [{ t: '한 건 읽기', rows: [
