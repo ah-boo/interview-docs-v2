@@ -253,6 +253,7 @@ module.exports = [
 
   { title: 'AI 서버와 주고받는 것', blocks: [
     { h: '백엔드가 Agent 를 부르는 것(AgentClient)', cols: [{ t: 'Agent API', w: 2.75, b: 1 }, { t: '하는 일', w: 2.25 }, { t: '쓰는 화면', w: 0.9 }], rows: [
+      ['POST /new_grad/career_summary\nPOST /experienced/career_summary', '사전 리포트의 학력 · 경력 요약: 한 줄 요약과 경력 항목마다 한 줄. 지원자마다 한 번', 'NG-05\nEX-02'],
       ['POST /new_grad/pre_report', '신입 사전 리포트: 면접 종류마다 핵심 이력과 검증해야 할 내용. 지원자마다 한 번', 'NG-05'],
       ['POST /new_grad/pre_questions', '신입 질문: 질문 · 선정 근거 · 예상 꼬리 질문 · 평가 가이드와 질문 스타일별 글. 면접 종류마다 한 번', 'NG-05'],
       ['POST /new_grad/regenerate_question\nPOST /new_grad/regenerate_follow_up', '신입: 고른 질문 · 예상 꼬리 질문 하나를 다시 만든다', 'NG-08'],

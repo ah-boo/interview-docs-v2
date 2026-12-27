@@ -91,7 +91,7 @@ module.exports = [
     steps: [
       { t: '저절로 만들기(가져온 뒤 · 첨부파일이 끝난 뒤)', rows: [
         ['만들 수 있는지 본다: 유형이 있고, 마지막 면접일이 안 지났고, 첨부파일이 모두 끝났다', 'ExpAutoGeneration.ensure'],
-        ['공통 줄: AI 를 부르지 않는다. 쓴 첨부파일을 적고 지금 쓰는 줄로 바꾼다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
+        ['공통 줄: 쓴 첨부파일을 적고, 학력 · 경력 요약을 Agent 에 시켜(POST /experienced/career_summary, 지원자마다 한 번) 내용 칸에 넣는다. 못 만들면 다시 시도하고 끝내 안 되면 요약 없이 끝낸다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
         ['공통이 끝나면 면접 종류마다 Agent 를 한 번 부른다(POST /experienced/pre_report). 지원자 번호 · 유형 · 면접 유형만 보내고, Agent 가 만드는 동안 지원자 자료 · JD · 질문 유형을 읽어 간다', 'ExpGeneration.executeKind\nExpGeneration.kindTarget\nExpAgentLookup.applicant'],
         ['받은 핵심 이력과 검증해야 할 내용을 그 면접 종류의 줄에 넣는다', 'ExpGeneration.saveKindItems'],
         ['둘이 끝나면 질문을 만든다(POST /experienced/pre_questions, 면접 종류마다 한 번). 앞의 것이 실패해도 만든다', 'ExpGeneration.executeSet\nExpGeneration.saveNewQuestions'],
