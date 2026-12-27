@@ -179,8 +179,8 @@ C4Component
   Rel(spa, systemstatus, "상태를 읽는다", "REST /api/v1/system/status, /admin/models")
   Rel(spa, briefing, "저녁 자동 생성 현황을 본다", "REST /api/v1/admin/night-batch")
 
-  Rel(newgrad, agentClient, "사전 리포트와 질문을 만든다", "aiJobExecutor")
-  Rel(experienced, agentClient, "사전 리포트, 질문, 방 마무리, 리포트를 요청한다", "aiJobExecutor")
+  Rel(newgrad, agentClient, "사전 리포트와 질문을 만든다", "aiGenerationExecutor")
+  Rel(experienced, agentClient, "사전 리포트, 질문, 방 마무리, 리포트를 요청한다", "aiGenerationExecutor, aiJobExecutor")
   Rel(agentconfig, agentClient, "꼬리 질문 설정을 시험한다", "동기 호출")
   Rel(systemstatus, agentClient, "Agent 상태와 모델 목록을 읽는다", "health, stats")
   Rel(agentClient, agentSvc, "AI 작업을 요청한다", "REST /internal/v1 · /new_grad · /experienced, 서버 사이 키")

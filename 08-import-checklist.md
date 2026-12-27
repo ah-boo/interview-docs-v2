@@ -149,7 +149,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 키마다 동시에 부르는 수 | agent | `.env` 의 `PROVIDERS__LLM__FAST__MAX_CONCURRENCY`, `PROVIDERS__LLM__QUALITY__MAX_CONCURRENCY` | 16, 4 로 돈다. 사내 호출 제한보다 크면 실패가 난다(키마다 1개씩이면 1) | agent `docs/providers.md` |
 | 새 Agent(사전 리포트 · 질문. 2026-12-24)가 백엔드에서 자료를 읽게 하기 | agent, backend | Agent 를 `BACKEND_MODE=http` · `BACKEND_BASE_URL` 로 띄우고 백엔드와 같은 키(`INTERNAL_API_KEY`)를 준다. 레포 맨 위 `prompts/` 폴더를 함께 배포한다 | 가짜 백엔드로 떠서 견본 지원자(`A-NEW-001` · `A-EXP-001`)만 되고 실제 지원자는 404 `NOT_FOUND` 로 실패한다 | agent `app/dsagent/README.md`, API 명세 18장 |
 | LLM 을 한 번에 하나만 부르기(사내 LLM 은 동시에 부르면 잠긴다) | agent | `.env` 의 `LLM_SERIAL=redis`(서버가 하나뿐이면 `process`)와 Redis 주소 `STATE_REDIS_*`. 잠김이 키 단위로 확인되면 `LLM_SERIAL_PER=key` | 지금까지처럼 동시에 부른다(사전 리포트 4건, 스타일 5건) | agent `docs/concurrency.md` 2장, `docs/setup.md` 4장 |
-| backend 가 agent 를 기다리는 시간(위를 켜면 요청이 줄을 서서 길어진다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 120초 · 300초. 뒤에 선 요청이 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | agent `docs/concurrency.md` 2장, backend `docs/setup.md` 7장 |
+| backend 가 agent 를 기다리는 시간(backend 는 서버마다 한 번에 하나씩 보내지만, 서버가 여러 대이거나 면접 방과 겹치면 줄을 선다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 둘 다 300초. 모자라면 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | agent `docs/concurrency.md` 2장, backend `docs/setup.md` 7장 |
 | 대신 쓸 모델(주 모델이 실패하거나 느릴 때) | agent | `.env` 의 `PROVIDERS__LLM__<역할>__FALLBACK__*` 와 그 키. 면접 중에 넘어가게 하려면 `FAST` 역할에 적는다 | 넘어가지 않는다(실패하면 실패) | agent `docs/providers.md` "대신 쓸 모델" |
 | 느림 기준(몇 초부터 느리다고 볼지) | agent | `.env` 의 `PROVIDERS__LLM__FAST__FAILOVER__SLOW_RATIO` 등, `LIVE_FOLLOWUP_TIMEOUT_S` | 꼬리 질문 6초 · 다듬기 2초 · 화자 판정 2초(임시 값) | agent `docs/providers.md` |
 | 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
@@ -167,7 +167,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 글로벌인재포털 주소(경력 면접 후 화면의 바로가기) | frontend | `src/lib/links.js` 의 `GLOBAL_TALENT_PORTAL_URL`. 사내 주소라 사내 레포에서만 채운다 | 단추를 누르면 빈 창이 열린다 | frontend `docs/architecture.md`, [05-open-questions.md](05-open-questions.md) 73번 |
 | 메일 보내기 | backend | 환경변수 `MAIL_MODE`(off · log · knox) | 보내지 않는다 | backend `docs/mail.md` |
 
-사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델로만 확인했다):
+사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델과 외부의 실제 모델로 확인했다. 사내 모델로는 아니다):
 
 - 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문마다 질문 유형 ID(`question_type_code`)가 설정한 질문 유형과 맞는지.
 - 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번).

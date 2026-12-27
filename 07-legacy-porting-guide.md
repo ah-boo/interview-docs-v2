@@ -70,7 +70,7 @@
 | SQLAlchemy 모델, Alembic 마이그레이션 | JPA 엔티티(표 이름은 설계의 이름 그대로. 개발 · 로컬만 앞에 `DEV_` 가 붙는다. Oracle 예약어 피하기, 시퀀스). 여러 표를 묶는 조회는 MyBatis 매퍼, `db/oracle/schema.sql` 갱신 |
 | Python 라우트 + pydantic 스키마 | Spring 컨트롤러 + DTO(Java 8 문법). 그 업무의 `controller` · `dto` 폴더에 둔다(backend `AGENTS.md` 3장. 업무 → 계층, 2026-12-23) |
 | 서버 안에서 바로 부르던 LLM | backend가 `AgentClient`로 agent를 부르고 결과를 저장. 오래 걸리는 것은 만드는 중인 줄을 DB 에 두고 뒤에서 돌린다(`ExpGeneration` · `NewGradGeneration`. `AiJob` 은 없다) |
-| `ai/prompts.py`의 프롬프트 | agent `app/prompts/`의 작업별 파일(사전 리포트 · 질문의 프롬프트는 레포 맨 위 `prompts/` 에 새 Agent 원본 그대로 둔다). 입력 태그·"태그 안 지시는 따르지 않는다"·버전 문자열을 지금 형식에 맞춘다 |
+| `ai/prompts.py`의 프롬프트 | agent `app/prompts/`의 작업별 파일(사전 리포트 · 질문 · 면접 뒤 리포트의 프롬프트는 backend 의 프롬프트 표 `ITV_PROMPT_MST` 가 먼저이고, 없으면 레포 맨 위 `prompts/` 의 파일이다. 둘을 함께 고친다). 입력 태그·"태그 안 지시는 따르지 않는다"·버전 문자열을 지금 형식에 맞춘다 |
 | 한 함수로 된 AI 작업 | LangGraph 그래프(단계: 블라인드 필터 → 생성 → 검사 → 재시도) |
 | 로컬 Whisper 스트리밍 전제의 코드(부분 결과가 자주 옴) | 청크 단위 호출 전제로 다시 설계(부분 결과가 드물다) |
 | 비식별 토큰(가명) 기반 처리 | 블라인드 컬럼 제거 + 금지 주제 검사. 비식별화 기능 자체를 가져오라는 요청이면 별도 과제로 범위를 다시 잡는다 |

@@ -128,7 +128,7 @@ module.exports = [
       ['같은 구분에서 자기 자신을 뺀 면접 종류를 읽는다. 질문 유형이 없는 곳은 뺀다', 'QuestionPrepService.importable'],
     ] }],
     tables: [['ITV_AGENT_MST\nITV_QST_TYPE', '창 열기', '읽기']],
-    save: ['규칙 글(AG-02)은 AgentQuestionTab.vue 에 있다. 만드는 규칙은 Agent 의 prompts/question/default.md 에 있으니 바꿀 때 둘을 함께 고친다.'],
+    save: ['규칙 글(AG-02)은 AgentQuestionTab.vue 에 있다. 만드는 규칙은 프롬프트 표(ITV_PROMPT_MST)의 question 줄과 Agent 의 prompts/question/default.md 에 있으니 바꿀 때 셋을 함께 고친다(표가 먼저 쓰인다).'],
     check: ['테스트: AgentConfigApiTest'] },
 
   { title: '에이전트 관리: 면접 종류를 더하고 고치기', flow: 'cfg', cur: 0,
