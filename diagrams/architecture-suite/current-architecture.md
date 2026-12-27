@@ -134,7 +134,7 @@
 
 ## 6. 뒤에서 도는 일
 
-백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 를 켠다. 뒤에서 도는 일은 아래 11개다. `@Scheduled` 는 `scheduler/Schedules` 한 파일에만 있고(메서드 9개. 15초마다 도는 신입 접수 셋을 한 메서드가 부른다), 하는 일은 표의 클래스에 있다. **[코드]**
+백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 와 사전 리포트 · 질문 전용 줄 `aiGenerationExecutor`(한 번에 하나. 2026-12-25)를 켠다. 뒤에서 도는 일은 아래 11개다. `@Scheduled` 는 `scheduler/Schedules` 한 파일에만 있고(메서드 9개. 15초마다 도는 신입 접수 셋을 한 메서드가 부른다), 하는 일은 표의 클래스에 있다. **[코드]**
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |

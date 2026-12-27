@@ -167,7 +167,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 글로벌인재포털 주소(경력 면접 후 화면의 바로가기) | frontend | `src/lib/links.js` 의 `GLOBAL_TALENT_PORTAL_URL`. 사내 주소라 사내 레포에서만 채운다 | 단추를 누르면 빈 창이 열린다 | frontend `docs/architecture.md`, [05-open-questions.md](05-open-questions.md) 73번 |
 | 메일 보내기 | backend | 환경변수 `MAIL_MODE`(off · log · knox) | 보내지 않는다 | backend `docs/mail.md` |
 
-사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델로만 확인했다):
+사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델과 외부의 실제 모델로 확인했다. 사내 모델로는 아니다):
 
 - 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문마다 질문 유형 ID(`question_type_code`)가 설정한 질문 유형과 맞는지.
 - 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번).

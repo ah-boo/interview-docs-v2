@@ -188,7 +188,7 @@ module.exports = [
       '실패하면 5분 뒤에 같은 줄로 다시 한다. 모두 세 번 하고 그래도 안 되면 실패로 둔다.',
       '만드는 중인 채 30분이 지난 줄은 서버가 멈춘 것으로 보고 오류로 친다.',
       '고른 질문만 다시 만들기는 이어서 만들 수 없어 12분이 지나면 멈춘 것으로 본다.',
-      '동시에 도는 수는 app.jobs.max-pool-size(지금 24)다. 넘으면 줄을 선다.',
+      '사전 리포트 · 질문은 한 번에 하나씩 만든다(app.jobs.generation-parallel). 그 밖의 AI 작업은 max-pool-size(지금 24)까지 함께 돈다.',
       '횟수와 시간은 application.yml 의 app.new-grad.generation, app.experienced.generation, app.experienced.report 에 있다.',
     ] },
     { h: '코드 값을 고칠 때', list: ['화면의 이름과 색은 lib/labels.js 한 곳에 있다.', '값을 더하면 표의 CHECK 제약도 함께 고친다. 빠뜨리면 저장할 때 409 CONFLICT 가 난다.'] },
@@ -239,7 +239,7 @@ module.exports = [
     ] },
     { h: '새 주기 작업을 넣을 때', list: [
       'Schedules 에 메서드 하나를 더하고 본문은 업무 서비스에 둔다. 다른 곳에 @Scheduled 를 쓰면 SchedulesTest 가 실패한다.',
-      '스케줄러 스레드는 하나다. 오래 걸리는 일은 접수만 하고 실제 일은 aiJobExecutor 에 맡긴다.',
+      '스케줄러 스레드는 하나다. 오래 걸리는 일은 접수만 하고 실제 일은 aiJobExecutor(사전 리포트 · 질문은 aiGenerationExecutor)에 맡긴다.',
       '겹쳐 돌면 안 되는 일이면 잠금을 붙인다. 메서드는 public 이어야 한다.',
       '오류는 업무 서비스가 잡아 로그에 남긴다.',
     ] },
