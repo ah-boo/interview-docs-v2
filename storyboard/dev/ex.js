@@ -76,7 +76,7 @@ module.exports = [
       [6, '질문 탭에서 보기', '질문 상세(EX-05)를 연다'],
       [1, '이전 · 다음', '목록의 차례대로 옮긴다', DETAIL],
     ],
-    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 새 Agent 로 만든 리포트면 받은 학력 · 경력 줄(brief.history)을 보인다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
+    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 brief.careerSummary(학력은 받은 줄, 경력은 AI 가 줄인 줄)를 보인다. 없으면 받은 학력 · 경력 줄(brief.history)을 보인다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
     apis: [
       { api: DETAIL, what: '지원자 한 명. EX-02 · EX-02b · EX-05 가 같이 쓴다', req: [['personaId', '', '질문을 볼 질문 스타일. 없으면 기본 질문']], res: [
         ['applicant · brief', '지원자 줄, 최종학력 · 총경력 · 학력 · 경력'],
@@ -113,7 +113,7 @@ module.exports = [
       ], note: ['JD 는 면접 종류별 리포트(Agent 가 기술면접에만 쓴다)와 질문에 쓴다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말은 Agent 가 문장째 가린다.'] },
     ],
     tables: [
-      ['ITV_EXP_PRE_RPT', '만들 때마다', '공통 줄 한 줄 넣기(상태만 적고 내용은 비운다). 끝나면 지금 쓰는 줄이 된다'],
+      ['ITV_EXP_PRE_RPT', '만들 때마다', '공통 줄 한 줄 넣기(상태와 학력 · 경력 요약을 적는다). 끝나면 지금 쓰는 줄이 된다'],
       ['ITV_EXP_PRE_RPT_ATCH', '공통 리포트', '리포트가 쓴 첨부파일과 글의 회차'],
       ['ITV_EXP_TYPE_RPT', '면접 종류마다', 'CARR_SUMM(핵심 이력) · CHK_PNT(검증해야 할 내용) 채우기. SUMM_ITM 은 비운다'], ['ITV_EXP_JD_MST', '만들 때', '읽기'],
     ],
