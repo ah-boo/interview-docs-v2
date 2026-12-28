@@ -123,7 +123,7 @@
 | --- | --- | --- | --- | --- |
 | 화면 → 백엔드 | REST | access 토큰(JWT) | `/api/v1/**` | **[코드]** `src/api/http.js`. **[문서]** API 명세 2장 |
 | 화면 → Agent | WebSocket(음성은 올리고 이벤트는 받는다) | 백엔드가 준 방 입장권(JWT, 5분, 방 고정) | `/ws/v1/rooms/{roomId}` | **[코드]** agent `app/live/ws.py`, front `room-socket.js`. **[문서]** API 명세 3장 |
-| 백엔드 → Agent | REST | `X-Internal-Key` | `/internal/v1/reports`, `/follow-ups/test`, `/rooms/{roomId}/finalize`, `/stats`, `/health`. 사전 리포트 · 질문은 `/new_grad/…` · `/experienced/…` 다섯 경로씩(헤더 `X-API-Key`. 2026-12-24. 옛 `/briefings` 아래 셋은 지웠다) | **[코드]** backend `agent/HttpAgentClient`, agent `app/api/internal.py` · `app/dsagent/routes/` |
+| 백엔드 → Agent | REST | `X-Internal-Key` | `/internal/v1/reports`, `/follow-ups/test`, `/rooms/{roomId}/finalize`, `/stats`, `/health`. 사전 리포트 · 질문은 `/new_grad/…` · `/experienced/…` 다섯 경로씩(헤더 `X-API-Key`. 2026-12-24. 옛 `/briefings` 아래 셋은 지웠다)과 학력 · 경력 요약 `career_summary` 하나씩(2026-12-27) | **[코드]** backend `agent/HttpAgentClient`, agent `app/api/internal.py` · `app/dsagent/routes/` |
 | Agent → 백엔드 | REST(콜백) | `X-Internal-Key` | `/internal/v1/rooms/{roomId}/context`, `/utterances`, `/follow-ups`, `/refined-transcript`, `/events` | **[코드]** agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter` |
 | Agent → 백엔드 | REST(조회. 2026-12-24) | `X-API-Key` | `/internal/v1/applicants/{id}`, `/question-type-rules`, `/jobs/{jobId}/jd`, `/generation-settings`, `/personas` | **[코드]** agent `app/dsagent/backend.py`, backend `internal/AgentLookupController` |
 
@@ -156,8 +156,8 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 
 ### 7.1 면접 전: 사전 리포트와 질문
 
-- 신입: 관리자가 파일을 올린다 → 백엔드가 줄을 검사하고 블라인드 열을 버린다 → 저녁 자동 생성(또는 화면의 다시 만들기)이 Agent `POST /new_grad/pre_report` · `pre_questions` 를 부른다(Agent 가 백엔드의 조회로 자료를 읽어 간다) → 결과를 백엔드가 저장한다.
-- 경력: 불러오기(단추 또는 매일 19:30) → 첨부파일 받기 · 글자 추출 → Agent `POST /experienced/pre_report` · `pre_questions`(자료는 Agent 가 읽어 간다) → 저장.
+- 신입: 관리자가 파일을 올린다 → 백엔드가 줄을 검사하고 블라인드 열을 버린다 → 저녁 자동 생성(또는 화면의 다시 만들기)이 Agent `POST /new_grad/career_summary` · `pre_report` · `pre_questions` 를 부른다(Agent 가 백엔드의 조회로 자료를 읽어 간다) → 결과를 백엔드가 저장한다.
+- 경력: 불러오기(단추 또는 매일 19:30) → 첨부파일 받기 · 글자 추출 → Agent `POST /experienced/career_summary` · `pre_report` · `pre_questions`(자료는 Agent 가 읽어 간다) → 저장.
 - 만드는 순서: 면접 종류별 사전 리포트(핵심 이력 + 검증해야 할 내용) → 기본 질문 → 사용 중인 질문 스타일마다 말투만 바꾼 묶음(질문과 함께 온다. 빠진 것은 `persona_questions`).
 - 화면은 표의 상태를 15초마다 다시 읽는다(`lib/poll.js`).
 

@@ -256,9 +256,9 @@ module.exports = [
       { t: '지원자 한 명 만들기(사전 리포트 → 질문. 2026-12-24 부터 새 Agent)', rows: [
         ['질문 묶음 줄을 "만드는 중"으로 넣는다. 공통 · 면접 종류별 리포트는 쓰는 줄이 없거나 "다시 만들 것"이면 함께 넣고, 공통을 새로 만들면 면접 종류별도 새로 만든다(한 트랜잭션)', 'NewGradGeneration.startDefault\nensureReport · ensureKind'],
         ['커밋한 뒤 다른 스레드에 맡긴다. 앞 단계가 끝나지 않았으면 뒤 단계는 기다린다', 'NewGradGenerationRunner'],
-        ['① 사전 리포트: 지원자 pk(시즌 ID:접수번호)와 유형만 보내 Agent 를 한 번 부른다(POST /new_grad/pre_report). 인성 · 직무 리포트가 함께 온다', 'NewGradGeneration.executeReport\ncallPreReport'],
+        ['① 사전 리포트: 지원자 pk(시즌 ID:접수번호)와 유형만 보내 Agent 를 한 번 부른다(POST /new_grad/pre_report). 인성 · 직무 리포트가 함께 온다. 되면 이어서 학력 · 경력 요약을 시킨다(POST /new_grad/career_summary). 못 만들면 요약 없이 끝낸다', 'NewGradGeneration.executeReport\ncallPreReport\ncallCareerSummary'],
         ['Agent 가 만드는 동안 백엔드에 지원자 정보 · 질문 유형 · JD · 생성 설정을 물어 읽어 간다(공통 장의 "Agent 가 백엔드를 부르는 것")', 'AgentLookupController\nNewGradAgentLookup'],
-        ['② 받은 것을 면접 종류별 줄에 나눠 넣는다: 핵심 이력과 검증해야 할 내용. 공통 줄에는 상태만 남는다', 'NewGradGeneration.saveKind'],
+        ['② 받은 것을 면접 종류별 줄에 나눠 넣는다: 핵심 이력과 검증해야 할 내용. 공통 줄에는 상태와 학력 · 경력 요약이 남는다', 'NewGradGeneration.saveKind'],
         ['③ 질문: 면접 종류마다 한 번 부른다(POST /new_grad/pre_questions). 질문 · 선정 근거 · 예상 꼬리 질문 · 평가 가이드와 질문 스타일별 글이 함께 온다', 'NewGradGeneration.executeSet\nprepare · saveNewQuestions'],
         ['새 줄을 "지금 쓰는 줄"로 바꾸고 앞 줄은 지난 줄로 둔다. 결과는 OK · SHORT 다', 'NewGradGeneration.finish'],
         ['글이 다 온 질문 스타일의 묶음은 같은 트랜잭션에서 바로 넣는다. 오지 않은 것만 따로 만든다(POST /new_grad/persona_questions)', 'NewGradGeneration.startPersonaSets\nrunPersona'],
@@ -306,7 +306,7 @@ module.exports = [
     ui: [
       '다시 만들기 단추: 만드는 중이면 "다시 만드는 중입니다", applicant.closed 나 briefInfo.locked 면 "잠김", 그 밖에는 단추를 보인다.',
       '만드는 동안 15초마다 목록과 이 지원자를 함께 읽는다. 끝나면 성공이나 실패를 한 번 알린다.',
-      '학력 · 경력 요약은 kindSummary.career 를 쓰고, 없으면(새 Agent 로 만든 리포트) brief.history 의 학력 · 경력 줄을 보인다.',
+      '학력 · 경력 요약은 brief.careerSummary(학력은 올린 줄, 경력은 AI 가 줄인 줄)를 보인다. 없으면 brief.history 의 학력 · 경력 줄을 보인다.',
       '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 실패면 reason 을 함께 적는다.',
       '둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 의 요약과 checkPoint 를 그린다.',
       '창을 읽지 못하면 알리고 창을 닫는다. 늦게 온 앞 지원자의 답은 버린다.',

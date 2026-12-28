@@ -25,7 +25,9 @@ const endpoints = java.filter((j) => /@RestController|@Controller/.test(j.t) && 
 const norm = (p) => p.replace(/^\/api\/v1/, '').replace(/\?.*$/, '').replace(/\{[^}]*\}/g, '{}').replace(/\/$/, '');
 const agentApi = [...read(path.join(AG, 'app/api/internal.py')).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: m[2] }))
   // 신입 · 경력 사전 리포트 · 질문(새 Agent 코드. 2026-12-24): 경로가 /new_grad · /experienced 아래다
-  .concat(['new_grad', 'experienced'].flatMap((k) => [...read(path.join(AG, `app/dsagent/routes/${k}.py`)).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: `/${k}` + m[2] }))));
+  .concat(['new_grad', 'experienced'].flatMap((k) => [...read(path.join(AG, `app/dsagent/routes/${k}.py`)).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: `/${k}` + m[2] }))))
+  // 학력 · 경력 요약(2026-12-27. 우리가 더한 파일): 경로를 통째로 적어 둔다
+  .concat([...read(path.join(AG, 'app/dsagent/career_summary.py')).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: m[2] })));
 const has = (m, p) => endpoints.some((e) => e.m === m && norm(e.p) === norm(p)) || agentApi.some((e) => e.m === m && norm(p).endsWith(norm(e.p)));
 
 // 시즌 번호 없이 부르는 옛 주소(기본 시즌)는 따로 적지 않는다
