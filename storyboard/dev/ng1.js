@@ -306,7 +306,7 @@ module.exports = [
     ui: [
       '다시 만들기 단추: 만드는 중이면 "다시 만드는 중입니다", applicant.closed 나 briefInfo.locked 면 "잠김", 그 밖에는 단추를 보인다.',
       '만드는 동안 15초마다 목록과 이 지원자를 함께 읽는다. 끝나면 성공이나 실패를 한 번 알린다.',
-      '학력 · 경력 요약은 brief.careerSummary(학력은 올린 줄, 경력은 AI 가 줄인 줄)를 보인다. 없으면 brief.history 의 학력 · 경력 줄을 보인다.',
+      '학력 · 경력 요약은 맨 위에 건수 한 줄(경력 · 활동 · 수상. brief.history 의 이름표로 센다), 그 아래 brief.careerSummary 의 AI 가 줄인 줄을 "이름(기간) : 한 일"로 보인다. 학력 줄 · 한 줄 요약 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다. 없으면 brief.history 의 경력 · 대내외활동 줄을 보인다.',
       '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 실패면 reason 을 함께 적는다.',
       '둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 의 요약과 checkPoint 를 그린다.',
       '창을 읽지 못하면 알리고 창을 닫는다. 늦게 온 앞 지원자의 답은 버린다.',

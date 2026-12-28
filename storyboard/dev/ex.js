@@ -68,7 +68,7 @@ module.exports = [
   { id: 'EX-02', flow: 'ex', cur: 2, base: E, files: ['components/ApplicantDetailDialog.vue', 'features/experienced/ApplicantsTab.vue(API 를 부르는 쪽)'],
     f: [
       [null, '창 열기', '목록 화면이 읽어 넘긴다. 창은 서버를 부르지 않는다', DETAIL],
-      [7, '사전 리포트', '최종학력 · 총경력, 학력 · 경력 요약, 면접 종류별 요약, 핵심 검증 사항'],
+      [7, '사전 리포트', '최종학력 · 총경력, 학력 · 경력 요약, 핵심 검증 사항, 면접 종류별 요약'],
       [[0.49, 0.29], '질문', '메인 질문과 예상 꼬리 질문을 읽기만 한다'],
       [4, '면접 종류 탭', '요약과 질문을 함께 바꾼다. 기술면접이 먼저다'],
       [3, '첨부파일 n', 'EX-02b 창을 연다'],
@@ -76,7 +76,7 @@ module.exports = [
       [6, '질문 탭에서 보기', '질문 상세(EX-05)를 연다'],
       [1, '이전 · 다음', '목록의 차례대로 옮긴다', DETAIL],
     ],
-    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 brief.careerSummary(학력은 받은 줄, 경력은 AI 가 줄인 줄)를 보인다. 없으면 받은 학력 · 경력 줄(brief.history)을 보인다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
+    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 맨 위에 건수 한 줄(근무경력 · 연구경력. brief.history 의 이름표로 센다), 그 아래 brief.careerSummary 의 AI 가 줄인 줄을 "이름(기간) : 한 일"로 보인다. 학력 줄 · 한 줄 요약 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다. 없으면 받은 근무경력 · 연구경력 줄(brief.history)을 보인다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
     apis: [
       { api: DETAIL, what: '지원자 한 명. EX-02 · EX-02b · EX-05 가 같이 쓴다', req: [['personaId', '', '질문을 볼 질문 스타일. 없으면 기본 질문']], res: [
         ['applicant · brief', '지원자 줄, 최종학력 · 총경력 · 학력 · 경력'],
