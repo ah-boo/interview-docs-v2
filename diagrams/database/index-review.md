@@ -93,7 +93,7 @@
 | `ITV_NEW_APLCNT_MST` | `IX_ITV_NEW_APLCNT_MST_01` | `RECRT_ID, REG_DT` | schema | JPA `NewGradRowRepository.findFirstByRecruitmentId…OrderByCreatedAtDesc`(시즌에서 가장 늦게 넣은 줄) |
 | `ITV_NEW_APLCNT_SCHD` | `IX_ITV_NEW_APLCNT_SCHD_01` | `RECRT_ID, INTV_TYPE_CD, GRP_CD, INTV_SEQ` | schema | 매퍼 `findSeats`(조 + 순서 정렬). 옛 유니크 자리(시즌 + 종류 + 조 + 순서) |
 | `ITV_NEW_INTVR_SCHD` | `IX_ITV_NEW_INTVR_SCHD_01` | `USR_ID` | schema | 매퍼 "내 조"(`mine.USR_ID = ?`) |
-| `ITV_NEW_JD_MST` (12/23) | `IX_ITV_NEW_JD_MST_01` | `APLY_DIV, JOB_CTGR` | schema | JPA `NewGradJobDescriptionRepository.findByApplyDivisionAndJobCategoryAndDeletedFalseOrderByUpdatedAtDescIdDesc`(지원자의 지원부문 · 지원직군으로 JD 찾기. 아직 부르는 코드는 없다) |
+| `ITV_NEW_JD_MST` (12/23) | `IX_ITV_NEW_JD_MST_01` | `APLY_DIV, JOB_CTGR` | schema | JPA `NewGradJobDescriptionRepository.findByApplyDivisionAndJobCategoryAndDeletedFalseOrderByUpdatedAtDescIdDesc`(지원자의 지원부문 · 지원직군으로 JD 찾기. `NewGradAgentLookup` 이 부른다) |
 | `ITV_NEW_PRE_RPT` | `IX_ITV_NEW_PRE_RPT_01` | `RECRT_ID, APLCNT_NO` | schema | 매퍼 `findReportStatesOfSeason`(앞 칸 `RECRT_ID`) |
 | `ITV_NEW_PRE_RPT` | `IX_ITV_NEW_PRE_RPT_02` | `GEN_STAT, NEXT_ATMPT_DT` | schema | 다시 시도 |
 | `ITV_NEW_QST_ASK` | `IX_ITV_NEW_QST_ASK_01` | `USR_ID` | schema | 사용자로 찾기(근거 쿼리는 찾지 않았다) |

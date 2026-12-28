@@ -38,4 +38,4 @@
 - docs `03-api-contract.md` 5줄, `06-collaboration.md` 36 · 59 ~ 64줄
 - backend `AGENTS.md` 6장, agent `AGENTS.md` 6장, frontend `AGENTS.md` "규칙" 1 · "협업"
 - 네 파일의 SHA-256 비교(2026-12-21): 모두 같음
-- 회의록(13 · 14 · 16 · 26 · 30 · 31): 이 결정에 대한 내용 없음
+- 회의록(minutes/01 ~ 07): 이 결정에 대한 내용 없음

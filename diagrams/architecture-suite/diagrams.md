@@ -101,7 +101,7 @@ flowchart LR
 
 ## 2. 백엔드 패키지 의존 (지금 상태)
 
-- 종류: 구성 요소 의존 그림. `src/main/java/com/interview/<패키지>` 안의 `import com.interview.<다른 패키지>` 를 모아 그렸다(2026-12-21, HEAD `3937ae8`. 2026-12-23 에 다시 뽑아 `scheduler` 를 더했다. 업무 폴더 안의 계층 폴더는 그리지 않는다).
+- 종류: 구성 요소 의존 그림. `src/main/java/com/interview/<패키지>` 안의 `import com.interview.<다른 패키지>` 를 모아 그렸다(2026-12-21, HEAD `3937ae8`. 2026-12-28 에 다시 뽑아 Agent 가 읽는 조회(`internal`)를 더했다. 업무 폴더 안의 계층 폴더는 그리지 않는다).
 - 화살표 `A --> B` 는 "A 가 B 의 클래스를 가져다 쓴다"는 뜻이다.
 - 읽기 쉽게 **`common`(공통 도구)과 `auth`(로그인 · 보안)로 가는 화살표는 뺐다.** 빠진 것은 그림 아래 표에 있다.
 
@@ -119,7 +119,7 @@ flowchart TB
     subgraph EDGE["바깥과 닿는 곳"]
         agent["agent<br/>Agent 호출 창구"]
         mail["mail<br/>메일 보내기"]
-        internal["internal<br/>Agent 콜백 인증"]
+        internal["internal<br/>Agent 콜백 인증 · Agent 가 읽는 조회"]
     end
 
     subgraph BASE["바탕"]
@@ -139,7 +139,6 @@ flowchart TB
 
     experienced --> agent
     experienced --> agentconfig
-    experienced --> briefing
     experienced --> mail
     experienced --> persona
     experienced --> user
@@ -157,6 +156,11 @@ flowchart TB
     auth --> user
     auth --> internal
     internal --> auth
+    internal --> agent
+    internal --> agentconfig
+    internal --> experienced
+    internal --> newgrad
+    internal --> persona
     seed --> agentconfig
     scheduler --> briefing
     scheduler --> experienced
@@ -169,13 +173,13 @@ flowchart TB
 
 | 가는 곳 | 가져다 쓰는 패키지 |
 | --- | --- |
-| `common` | `agent`, `agentconfig`, `auth`, `briefing`, `experienced`, `newgrad`, `persona`, `seed`, `systemstatus`, `user` |
+| `common` | `agent`, `agentconfig`, `auth`, `briefing`, `experienced`, `internal`, `newgrad`, `persona`, `seed`, `systemstatus`, `user` |
 | `auth` | `agent`, `agentconfig`, `experienced`, `newgrad`, `persona`, `user` |
 
 읽는 법
 
 - `newgrad` 와 `experienced` 는 서로를 가져다 쓰지 않는다.
-- 서로 마주 보는 화살표가 있다: `agent` ↔ `agentconfig`, `agentconfig` ↔ `user`, `auth` ↔ `internal`, `auth` ↔ `user`(`user` → `auth` 는 위 표).
+- 서로 마주 보는 화살표가 있다: `agent` ↔ `agentconfig`, `agent` ↔ `internal`, `agentconfig` ↔ `user`, `auth` ↔ `internal`, `auth` ↔ `user`(`user` → `auth` 는 위 표).
 - `common --> agent` 는 `common/web/HealthController` 가 `agent.AgentClient` 를 쓰는 한 곳이다.
 - `mail` 과 `apidocs` 는 다른 패키지를 가져다 쓰지 않는다.
 - 이 그림은 `import` 만 본 것이다. 설정으로 이어지는 실행 시점의 연결(예: `GrantSource` 구현을 `user` 가 모아 읽는 것)은 화살표 방향과 다를 수 있다.
@@ -244,7 +248,7 @@ sequenceDiagram
 | 1 ~ 3 | backend `docs/architecture.md` 4장 "면접 후"(`POST /rooms/{ERM}/end`, `ITV_EXP_INTV_RPT`) |
 | 4 ~ 5, 7 ~ 11 | backend `experienced/report/service/ExpReportWork`(`afterCommit`, `scheduler/Schedules` 가 `app.experienced.report.poll-millis` 마다 부름, `agentClient.finalizeRoom`, `agentClient.createReport`, `ReportBasis.LIVE` · `REFINED`) |
 | 6 | agent `app/api/internal.py` `POST /rooms/{room_id}/finalize`(202), agent `docs/architecture.md` 5장 |
-| 8 ~ 9 | agent `app/graphs/report.py`(`prepare` → `brief` 또는 `overview → competencies → career → checks → next_round` → `finalize`) |
+| 8 ~ 9 | agent `app/graphs/report.py`(`brief` 또는 `overview → body` → `finalize`) |
 | 12 ~ 15 | agent `app/live/post_stt.py`, `app/backend/client.py`(`PUT /rooms/{room_id}/refined-transcript`), backend `experienced/room/controller/ExpInternalRoomController` · `experienced/room/service/ExpRoomCallbacks.replaceRefined` |
 | 16 ~ 21 | backend `experienced/report/service/ExpReportWork`(`refined` 일 때 `mailWork.request`) |
 | 22 ~ 23 | backend `experienced/report/service/ExpMailWork`(표 `ITV_EXP_MAIL_SEND`), `application.yml` `MAIL_MODE:off` |
