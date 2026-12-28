@@ -14,7 +14,7 @@
 - **도구의 한계:** 이 분석기는 Oracle DDL(`varchar2(20 char)`, 이름 붙은 기본 키, `ALTER TABLE … ADD CONSTRAINT` 외래 키)을 읽지 못했다. SQL 을 그대로 넣으면 "칸 53개 · 기본 키 0개 · 외래 키 0개"로 잘못 읽는다. 그래서 두 SQL 파일을 분석기의 JSON 입력 모양으로 옮긴 뒤(레포 밖 임시 폴더에서) 다시 돌렸다. 옮긴 결과는 표 53 · 칸 853 · 기본 키 53 · 외래 키 66 · CHECK 209 · 기본값 80 · 인덱스 83 으로 두 SQL 파일의 수와 맞는다.
 - 분석기의 판정은 칸 이름의 앞머리가 같은지로 추측하는 규칙이라 잘못 짚은 것이 많다. 아래에서 도구가 낸 것과 사람이 다시 본 것을 나눠 적었다.
 - 이름 규칙 · 제약 범위의 수는 같은 JSON 을 짧은 스크립트로 세었다.
-- 하지 못한 것: 실제 Oracle 에 만들어진 스키마와의 대조, `OracleSchemaTest` 등 backend 테스트 실행, 서버 코드의 잠금 확인(문서 33 의 판정을 그대로 옮겼다).
+- 하지 못한 것: 실제 Oracle 에 만들어진 스키마와의 대조, `OracleSchemaTest` 등 backend 테스트 실행, 서버 코드의 잠금 확인(문서 21 의 판정을 그대로 옮겼다).
 
 ## 1. 한눈에
 
@@ -61,7 +61,7 @@
 | `ITV_EXP_INTV_SCHD` · `ITV_EXP_PRE_RPT` · `ITV_EXP_TYPE_RPT` · `ITV_EXP_QST_MST` · `ITV_EXP_APLCNT_IMP_RSLT` | `ITV_EXP_APLCNT_MST` | `APLCNT_NO` | 칸 이름 · 매퍼의 조인 |
 | 신입 지원자의 하위 표 여덟, 신입 리포트 · 질문 묶음, 신입 지원자 일정 | `ITV_NEW_APLCNT_MST` | `RECRT_ID` + `APLCNT_NO` | backend `docs/erd.md` |
 | `ITV_NEW_APLCNT_SCHD` · `ITV_NEW_INTVR_SCHD` | `ITV_NEW_INTVR_GRP` | `RECRT_ID` + `INTV_TYPE_CD` + `GRP_CD` | 매퍼의 조인. 조 줄이 꼭 있는지는 확인 필요 |
-| `ITV_EXP_APLCNT_MST` | `ITV_EXP_JD_MST` | 코드 넷(`DEPT_CD` · `LRG_JOB_CD` · `MID_JOB_CD` · `SML_JOB_CD`)이 모두 같은 줄 | 문서 33 8장 |
+| `ITV_EXP_APLCNT_MST` | `ITV_EXP_JD_MST` | 코드 넷(`DEPT_CD` · `LRG_JOB_CD` · `MID_JOB_CD` · `SML_JOB_CD`)이 모두 같은 줄 | 문서 21 8장 |
 | `ITV_NEW_APLCNT_MST` (12/23) | `ITV_NEW_JD_MST` | 지원부문 `APLY_DIV` · 지원직군 `JOB_CTGR` 의 글자가 모두 같은 줄. 실제 지원자 파일의 글자와 같은지는 **확인 필요** | backend `docs/erd.md` 5장 |
 | 모든 사람 칸(`USR_ID` · `REG_ID` · `UPD_ID` · `MAIN_INTVR_ID` · `STRT_ID` · `END_ID` · `RECRTR_ID` · `REGEN_REQ_ID`) | 사내 `USERS.KNOX_ID` | 녹스아이디 | 칸 설명 |
 | `ITV_PERM_ASGN.DEPT_CD` | 사내 `DEPARTMENT.DEPT_CODE` | 부서 코드 | 칸 설명 |
@@ -75,7 +75,7 @@
 
 2026-12-17 에 유니크 제약 4개와 함수 유니크 인덱스 21개, 모두 25개의 규칙을 DB 에서 뺐다. 지금 두 SQL 파일에 `UNIQUE` 는 한 군데도 없다(스크립트로 확인). 이것은 빠뜨린 것이 아니라 **정한 것**이다(backend `docs/db-naming-rule.md` 2.5절 · `AGENTS.md`). 겹치면 안 되는 값은 서버가 지킨다.
 
-문서 33 이 2026-12-18 에 나누고 2026-12-20 에 다시 확인한 판정을 그대로 옮긴다.
+문서 21 이 2026-12-18 에 나누고 2026-12-20 에 다시 확인한 판정을 그대로 옮긴다.
 
 | 등급 | 수 | 뜻 | 해당하는 것 |
 | --- | --- | --- | --- |
@@ -85,13 +85,13 @@
 
 검토하는 쪽에서 덧붙이는 사실:
 
-- A 5개는 문서 33 이 같은 요청 6개를 함께 보내 **실제로 겹치는 것을 재현했다**(8장). B · C 는 코드를 읽은 판정이다.
+- A 5개는 문서 21 이 같은 요청 6개를 함께 보내 **실제로 겹치는 것을 재현했다**(8장). B · C 는 코드를 읽은 판정이다.
 - 영향이 가장 큰 것은 **경력의 면접 종류 코드**다. 면접 일정이 "지원자 유형 + 면접 종류 코드"로 에이전트를 찾으므로, 겹치면 어느 설정으로 질문을 만들지 정해지지 않는다.
-- B 는 운영에서 backend 를 한 대만 띄우면 생기지 않는다. 몇 대를 띄울지는 문서 33 6장의 "정할 것"에 남아 있다.
+- B 는 운영에서 backend 를 한 대만 띄우면 생기지 않는다. 몇 대를 띄울지는 문서 21 6장의 "정할 것"에 남아 있다.
 - 유니크를 뺀 자리에는 대부분 **같은 칸의 일반 인덱스**가 남아 있어 서버의 확인 조회는 느리지 않다(예: `IX_ITV_EXP_INTV_SCHD_01 (SCHD_NO)`, `IX_ITV_EXP_INTV_UTTR_01 (INTV_SESS_ID, TRNSCR_SRC, SEQ)`, `IX_ITV_EXP_FLW_RCMD_01 (INTV_SESS_ID, AGENT_RCMD_KEY)`, `IX_ITV_NEW_APLCNT_SCHD_01`). 이름 다섯 가지(A) 쪽은 그런 인덱스가 없거나 앞 칸만 있다 — 표가 작아 문제 될 크기는 아닐 것으로 보이지만 줄 수는 확인하지 않았다.
 - "지금 쓰는 줄"(`CUR_YN = 'Y'`)은 CHECK 가 "성공한 줄만 Y 가 될 수 있다"까지는 건다(`CK_…_PRE_RPT_05` 등). "지원자마다 하나"는 걸지 않는다.
-- 문서 33 5장이 고칠 방법(줄 잠금으로 바꾸기, 조건부 유니크 인덱스 되살리기)을 적어 두었다. 이 문서는 어느 쪽도 권하지 않는다. 결정은 문서 33 6장의 세 물음(서버 대수, 사내 규칙인지 우리 결정인지, 무엇부터)에 달려 있다.
-- 겹친 줄을 찾는 쿼리는 문서 33 7장에 예시 하나만 있고 13개 모두는 아직 없다.
+- 문서 21 5장이 고칠 방법(줄 잠금으로 바꾸기, 조건부 유니크 인덱스 되살리기)을 적어 두었다. 이 문서는 어느 쪽도 권하지 않는다. 결정은 문서 21 6장의 세 물음(서버 대수, 사내 규칙인지 우리 결정인지, 무엇부터)에 달려 있다.
+- 겹친 줄을 찾는 쿼리는 문서 21 7장에 예시 하나만 있고 13개 모두는 아직 없다.
 
 ## 4. 정규화 수준
 
@@ -150,7 +150,7 @@
 | 값 목록이 서버에만 있는 칸 | `ITV_AGENT_MST.APLCNT_TYPE`, `ITV_NEW_RECRT_MST.APLCNT_TYPE`, `ITV_EXP_APLCNT_MST.APLCNT_TYPE` | 첫 번째는 칸 설명이 "일부러 두지 않았다"고 적었다. 나머지 둘은 **확인 필요** |
 | 밖에서 온 코드 · 구분 칸 | CHECK 없음: 지원자 표의 `GRDT_STAT` · `MIL_SVC_STAT` · `ACT_TYPE` · `DOC_TYPE` · `PASS_STAT` 등, `ITV_EXP_INTV_SCHD.INTV_TYPE_CD` | 올린 파일 · 채용 시스템의 값을 그대로 받는 칸이라 목록을 걸 수 없다 |
 | ID 모양 CHECK 가 없는 한 칸 기본 키 | `ITV_EXP_APLCNT_MST.APLCNT_NO`(밖에서 온 번호), `ITV_EXP_JD_MST.JD_ID`, `ITV_PERM_MST.PERM_CD`(코드), 설정 셋과 `ITV_EXP_INTV_RPT`(다른 표의 ID 를 그대로 쓴다) | `ITV_EXP_JD_MST.JD_ID` 만 까닭이 문서에 없다 → **확인 필요**(이 표의 CHECK 는 `DEL_YN` 하나뿐이다) |
-| "면접 하나에 방 하나" | DB 제약 없음. 인덱스 `IX_ITV_EXP_INTV_SESS_01 (INTV_ID)` 만 | 서버가 일정 줄을 잠가 지킨다(문서 33, C 등급) |
+| "면접 하나에 방 하나" | DB 제약 없음. 인덱스 `IX_ITV_EXP_INTV_SESS_01 (INTV_ID)` 만 | 서버가 일정 줄을 잠가 지킨다(문서 21, C 등급) |
 | 시퀀스 | `MAXVALUE 99999999 CYCLE` | ID 가 날짜 + 번호 8자리라 하루에 1억 개를 넘지 않으면 돌아도 겹치지 않는다 |
 
 ### 5.3 확인하지 못한 것
@@ -191,12 +191,12 @@ backend `docs/db-naming-rule.md`(2026-12-17 확정)의 규칙을 두 SQL 파일�
 | --- | --- |
 | 관계 | 외래 키 66개로 주요 흐름은 DB 가 지킨다. 지원자 번호 · 조 · 사람으로 잇는 관계는 값으로만 이어진다(경력 지원자 쪽이 가장 넓다) |
 | 정규화 | 대체로 3정규형. 벗어난 곳은 파일 · 뷰를 그대로 옮긴 표와 "만든 때의 값"을 남기는 칸이다 |
-| 제약 | 상태 흐름 · 여부 · ID 모양까지 CHECK 로 촘촘하다. 유니크는 0개이고 문서 33 기준 13개 규칙이 겹칠 수 있다(A 5 · B 8) |
+| 제약 | 상태 흐름 · 여부 · ID 모양까지 CHECK 로 촘촘하다. 유니크는 0개이고 문서 21 기준 13개 규칙이 겹칠 수 있다(A 5 · B 8) |
 | 이름 | 규칙 위반 없음. 번호 이름의 짝 · 문서의 수 차이 정도만 눈에 띈다 |
 
 확인이 필요한 것(누구에게 물을지):
 
 1. 운영 DB 에 `design-constraints.sql` 이 적용돼 있는가 — DB 를 만든 사람.
-2. backend 를 몇 대 띄우는가(문서 33 6장) — 운영 담당.
+2. backend 를 몇 대 띄우는가(문서 21 6장) — 운영 담당.
 3. `QST_TYPE_NM` · `QST_TYPE_PRIO` 를 질문 줄에 남기는 것이 의도인가 — backend 담당.
 4. `ITV_EXP_JD_MST` 의 ID 모양과 넣는 길 — 표 설명이 "아직 정하지 않았다"고 적었다.

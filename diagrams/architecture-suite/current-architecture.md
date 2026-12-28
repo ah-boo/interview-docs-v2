@@ -92,8 +92,9 @@
 | --- | --- |
 | `app/api/` | 백엔드가 부르는 내부 REST |
 | `app/live/` | 면접 방의 WebSocket, 방 파이프라인, 꼬리 질문 시점, 면접 뒤 다시 받아 적기 |
-| `app/graphs/` · `app/prompts/` | LangGraph 그래프(사전 리포트, 꼬리 질문, 말투 바꾸기, 다듬기, 리포트 등)와 지시문 |
-| `app/providers/` | 모델 창구(LLM · STT), 동시 호출 제한 · 차단기 · 대신 쓸 모델 · LLM 을 한 번에 하나만 부르는 문(`LLM_SERIAL`) |
+| `app/dsagent/` | 새 Agent 에서 들여온 사전 리포트 · 질문과, 우리가 더한 학력 · 경력 요약 |
+| `app/graphs/` · `app/prompts/` | LangGraph 그래프(다듬기, 꼬리 질문, 평가, 면접 뒤 리포트)와 지시문 |
+| `app/providers/` | 모델 창구(LLM · STT), 동시 호출 제한 · 차단기 · 대신 쓸 모델 · LLM 을 한 번에 하나만, 정한 간격을 두고 부르는 문(`LLM_SERIAL` · `LLM_MIN_INTERVAL_S`) |
 | `app/blind/` | 금지 항목 규칙과 필터 |
 | `app/audio/` · `app/speaker/` · `app/matching/` | 말소리 구간 자르기 · 음성 보관 / 화자 판정 / 질문 유사도 |
 | `app/state/` | 방 상태와 이벤트 중계(메모리 또는 Redis) |
@@ -125,7 +126,7 @@
 | 화면 → Agent | WebSocket(음성은 올리고 이벤트는 받는다) | 백엔드가 준 방 입장권(JWT, 5분, 방 고정) | `/ws/v1/rooms/{roomId}` | **[코드]** agent `app/live/ws.py`, front `room-socket.js`. **[문서]** API 명세 3장 |
 | 백엔드 → Agent | REST | `X-Internal-Key` | `/internal/v1/reports`, `/follow-ups/test`, `/rooms/{roomId}/finalize`, `/stats`, `/health`. 사전 리포트 · 질문은 `/new_grad/…` · `/experienced/…` 다섯 경로씩(헤더 `X-API-Key`. 2026-12-24. 옛 `/briefings` 아래 셋은 지웠다)과 학력 · 경력 요약 `career_summary` 하나씩(2026-12-27) | **[코드]** backend `agent/HttpAgentClient`, agent `app/api/internal.py` · `app/dsagent/routes/` |
 | Agent → 백엔드 | REST(콜백) | `X-Internal-Key` | `/internal/v1/rooms/{roomId}/context`, `/utterances`, `/follow-ups`, `/refined-transcript`, `/events` | **[코드]** agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter` |
-| Agent → 백엔드 | REST(조회. 2026-12-24) | `X-API-Key` | `/internal/v1/applicants/{id}`, `/question-type-rules`, `/jobs/{jobId}/jd`, `/generation-settings`, `/personas` | **[코드]** agent `app/dsagent/backend.py`, backend `internal/AgentLookupController` |
+| Agent → 백엔드 | REST(조회. 2026-12-24) | `X-API-Key` | `/internal/v1/prompts/{task}`, `/applicants/{id}`, `/question-type-rules`, `/jobs/{jobId}/jd`, `/generation-settings`, `/personas` | **[코드]** agent `app/dsagent/backend.py`, backend `internal/AgentLookupController` |
 
 - Agent 주소는 화면이 설정으로 갖지 않는다. 백엔드의 `POST /rooms/{id}/ticket` 이 입장권과 함께 준다. **[문서]** frontend `AGENTS.md`
 - `/internal/v1/evaluations` 경로와 그래프는 Agent 와 `HttpAgentClient` 에 남아 있지만, 백엔드의 다른 패키지에서 부르는 곳을 찾지 못했다. **[코드]** (문서: 2026-12-06 부터 부르지 않는다)
@@ -178,9 +179,9 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 5. 다시 받아 적은 말 기준(`REFINED`)으로 리포트를 다시 만든다. 저장되면 `ExpMailWork` 가 면접위원마다 메일 줄을 넣는다.
 6. Agent 는 음성을 지운다(다시 받아 적기에 실패하면 기본 30분 붙잡고 다시 시도한 뒤 지운다).
 
-**[코드]** backend `experienced/report/service/ExpReportWork`(`finalizeRoom` · `createReport` · `ReportBasis` · `mailWork.request`), agent `app/graphs/report.py`(`prepare → brief` 또는 `overview → competencies → career → checks → next_round` → `finalize`). **[문서]** 상태 이름과 실패 규칙은 backend `docs/architecture.md` 4장, agent `docs/architecture.md` 5장. 그림은 [diagrams.md](diagrams.md) 3번.
+**[코드]** backend `experienced/report/service/ExpReportWork`(`finalizeRoom` · `createReport` · `ReportBasis` · `mailWork.request`), agent `app/graphs/report.py`(`brief`(짧은 것) 또는 `overview → body` → `finalize`). **[문서]** 상태 이름과 실패 규칙은 backend `docs/architecture.md` 4장, agent `docs/architecture.md` 5장. 그림은 [diagrams.md](diagrams.md) 3번.
 
-리포트 내용에는 지원자 점수나 합격 여부 칸이 없다(`ReportContent`: 총평, 강점, 우려, 문답 요약, 역량, 이력 확인, 확인할 점의 결과). `checkResults.status` 는 지원자를 평가하는 값이 아니라고 명세에 적혀 있다. **[문서]** API 명세 4.3 → [결정 0003](decisions/0003-evaluation-stays-in-recruiting-system.md)
+리포트 내용에는 지원자 점수나 합격 여부 칸이 없다(`ReportContent`: 총평, 강점, 우려, 다음에 확인할 점, 리포트 항목별 정리, 확인할 점의 결과. 문답 요약 · 이력 확인 · 위험 칸은 2026-12-25 부터 비어 있다). `checkResults.status` 는 지원자를 평가하는 값이 아니라고 명세에 적혀 있다. **[문서]** API 명세 4.3 → [결정 0003](decisions/0003-evaluation-stays-in-recruiting-system.md)
 
 ## 8. 두루 걸친 것
 
@@ -194,7 +195,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 | 개인정보 암호화 | 아직 적용하지 않았다. 암호문 · 해시 칸(`_ENC` · `_HASH`)만 비워 둔 채 있다 | **[문서]** docs `02-architecture.md` 5장 |
 | 오류 모양 | 백엔드 응답은 `{ code, message, details }`. 화면은 `ApiError` 로 통일하고 401 은 refresh 를 한 번 시도한다 | **[문서]** backend `AGENTS.md` 3장, frontend `docs/architecture.md` |
 | 오래 걸리는 AI 호출 | 요청 스레드에서 하지 않는다. 그 기능의 표에 상태를 두고 스레드풀에서 트랜잭션 밖으로 부르고, 저장만 트랜잭션으로 묶는다 | **[문서]** backend `AGENTS.md` 5장 |
-| 모델 장애 | 연속 실패한 모델을 잠시 부르지 않는 차단기, 대신 쓸 모델, 프로세스 전역 동시 호출 제한. 사내 LLM 은 동시에 부르면 잠겨, 켜면 서버를 통틀어 한 번에 하나만 부른다(`LLM_SERIAL`, agent `docs/concurrency.md` 2장) | **[문서]** agent `AGENTS.md` 9장, `docs/architecture.md` 4 · 7장 |
+| 모델 장애 | 연속 실패한 모델을 잠시 부르지 않는 차단기, 대신 쓸 모델, 프로세스 전역 동시 호출 제한. 사내 LLM 은 동시에 부르면 잠겨, 켜면 서버를 통틀어 한 번에 하나만, 간격을 두고 부른다(`LLM_SERIAL` · `LLM_MIN_INTERVAL_S`). LLM 의 429 는 실패로 세지 않고 쉬었다가 다시 부른다(agent `docs/concurrency.md` 2장) | **[문서]** agent `AGENTS.md` 9장, `docs/architecture.md` 4 · 7장 |
 | 환경 나누기 | 프로파일 `local`(H2 · 견본) · `dev` · `prod`. 개발 · 로컬은 표 이름 앞에 `DEV_`(`app.db.table-prefix`) | **[코드]** `application-*.yml`. **[문서]** backend `AGENTS.md` 2장 |
 | 바꿔 끼우는 곳 | 인터페이스 + 설정값(Agent 호출, 토큰 저장, 로그인, 사람 정보, 경력 원천, 메일, 첨부파일 추출, 모델) | **[문서]** docs `02-architecture.md` 3장 |
 | 시각 | 업무 시간대 `Asia/Seoul`(`app.time-zone`) | **[코드]** `application.yml` |

@@ -133,7 +133,7 @@ C4Container
 | 화면 → 백엔드 | access 토큰(JWT) | 모든 조회 · 저장 | 2장, 7 ~ 17장 |
 | 화면 → Agent | 백엔드가 발급한 방 입장권(JWT, 5분, 방 고정) | 음성 올리기, 실시간 이벤트 받기 | 3장 |
 | 백엔드 → Agent | `X-Internal-Key`(18장 경로는 `X-API-Key`. 값은 같다) | 사전 리포트 · 질문 · 고른 것만 다시 만들기 · 질문 스타일별 글(`/new_grad/…` · `/experienced/…`), 리포트, 방 마무리, 상태 | 4장 · 18장 |
-| Agent → 백엔드 | `X-Internal-Key`(18.3 조회는 `X-API-Key`) | 방 정보 읽기, 확정 전사 · 꼬리 질문 추천 · 다시 받아 적은 말 저장, 방에서 생긴 일, 사전 리포트 · 질문에 쓸 자료 조회(지원자 · 질문 유형 · JD · 생성 설정 · 질문 스타일) | 5장 · 18.3 |
+| Agent → 백엔드 | `X-Internal-Key`(18.3 조회는 `X-API-Key`) | 방 정보 읽기, 확정 전사 · 꼬리 질문 추천 · 다시 받아 적은 말 저장, 방에서 생긴 일, 사전 리포트 · 질문에 쓸 자료 조회(프롬프트 · 지원자 · 질문 유형 · JD · 생성 설정 · 질문 스타일) | 5장 · 18.3 |
 
 - 음성만 화면에서 Agent 로 바로 간다(백엔드를 거치지 않는다). 이유는 `02-architecture.md` 1장.
 - 신입 면접은 면접 방이 없어 "화면 → Agent" 와 "Agent → 백엔드" 갈래를 쓰지 않는다. 사전 리포트 · 질문 요청만 간다.
@@ -219,9 +219,9 @@ C4Component
 | `briefing` | 신입의 저녁 자동 생성(기본 21:00 ~ 06:00): 아직 만들지 않은 것을 면접일이 가까운 순서로, 정해진 동시 수만큼 접수 | `BriefingNightBatch`, `BriefingNightController`, `NightBatchSource` |
 | `systemstatus` | 서비스 연결 상태, AI 리포트 작업 대기, 일별 면접 방 수, AI 모델 목록. 읽기 전용 | `SystemStatusController`, `SystemStatusService`, `AiModelController`, `AiModelService` |
 | `agent` | Agent 를 부르는 한 곳. 요청 · 응답 모양(API 명세 4 · 18장)과 제한 시간. Agent 없이 개발할 때의 가짜 구현 | `AgentClient`, `HttpAgentClient`, `FakeAgentClient`, `dto/AgentDtos`, `dto/NewGradAgentDtos`, `dto/AgentLookupDtos` |
-| `internal` | `/internal/v1/**` 의 서버 사이 키 검사(`X-Internal-Key` 또는 `X-API-Key`)와 새 Agent 가 사전 리포트 · 질문을 만들 때 읽는 조회 다섯. 방 콜백 컨트롤러는 `experienced` 에 있다 | `InternalKeyFilter`, `AgentLookupController` |
+| `internal` | `/internal/v1/**` 의 서버 사이 키 검사(`X-Internal-Key` 또는 `X-API-Key`)와 새 Agent 가 사전 리포트 · 질문을 만들 때 읽는 조회 여섯(프롬프트 · 지원자 · 질문 유형 · JD · 생성 설정 · 질문 스타일). 방 콜백 컨트롤러는 `experienced` 에 있다 | `InternalKeyFilter`, `AgentLookupController` |
 | `mail` | 메일을 보내는 창구. 무엇을 누구에게 보낼지와 발송 기록은 부르는 기능(`experienced.report.service.ExpMailWork`)이 정한다 | `MailSender`, `LogMailSender`, `KnoxMailSender`(자리), `MailMessage` |
-| `common` | 모든 기능이 쓰는 바탕: 오류 응답, 목록 · 쪽 응답, 시각, 글자 ID 생성, JSON 변환기, 표 접두사(`DEV_`), AI 호출 스레드풀 `aiJobExecutor`, 접속 중 판정, 상태 확인(`/api/v1/health`). 기능 코드는 넣지 않는다 | `ApiException`, `web/GlobalExceptionHandler`, `web/PageResponse`, `Times`, `DatedIdGenerator`, `TablePrefixConfig`, `JobConfig`, `Presence`, `web/HealthController` |
+| `common` | 모든 기능이 쓰는 바탕: 오류 응답, 목록 · 쪽 응답, 시각, 글자 ID 생성, JSON 변환기, 표 접두사(`DEV_`), AI 호출 스레드풀 `aiJobExecutor` · `aiGenerationExecutor`(사전 리포트 · 질문을 차례로 만든다), 접속 중 판정, 상태 확인(`/api/v1/health`). 기능 코드는 넣지 않는다 | `ApiException`, `web/GlobalExceptionHandler`, `web/PageResponse`, `Times`, `DatedIdGenerator`, `TablePrefixConfig`, `JobConfig`, `Presence`, `web/HealthController` |
 
 그림에 넣지 않은 패키지:
 
@@ -372,8 +372,8 @@ C4Component
 | `api` | 백엔드가 부르는 내부 REST: `POST /internal/v1/reports`, `/evaluations`(백엔드는 2026-12-06 부터 부르지 않음), `/follow-ups/test`, `/rooms/{roomId}/finalize`, `/blind/check`, `GET /internal/v1/stats`, `GET /health`. 상태가 없다 | `api/internal.py`(`router`, `health_router`), `api/errors.py`(`ApiError`) |
 | `live` | 면접 방 하나의 실시간 처리: WebSocket 받기와 입장권 검증, 음성 → 임시 글자 → 다듬기 + 화자 판정 → 확정 전사 → 질문 맞추기 → 저장 → 꼬리 질문. 방 마무리와 면접 뒤 다시 받아 적기(사후 STT) | `live/ws.py`, `ticket.py`, `manager.py`(`RoomManager`), `session.py`(`RoomSession`), `hub.py`(`LocalHub`), `followups.py`(`FollowUpScheduler`), `post_stt.py` |
 | `graphs` | LangGraph 그래프 4종(사전 리포트 · 질문은 2026-12-24 부터 `dsagent` 가 만든다. `/new_grad/…` · `/experienced/…`): 문장 다듬기(refine), 면접 중 꼬리 질문(followup), 평가(evaluation), 리포트(report). `api` 와 `live` 는 `GraphRunner` 만 부른다 | `graphs/runner.py`(`GraphRunner`), `refine.py`, `followup.py`, `evaluation.py`, `report.py`, `structured.py`(`call_structured`) |
-| `prompts` | 작업별 지시문(작업 이름 · 판). 입력은 `tag()` 로 감싼다 | `prompts/live.py`, `report.py`, `evaluation.py`, `common.py`(사전 리포트 · 질문의 지시문은 레포 맨 위 `prompts/` 폴더) |
-| `providers` | 모델을 부르는 유일한 길. 역할별 모델(빠른 LLM · 품질 LLM · 실시간 STT · 사후 STT · 임베딩)을 설정 파일로 고른다. 프로세스 전역 동시 호출 제한, 제한 시간, 재시도, 연속 실패 차단기, 대신 쓸 모델, 키 여러 개 돌려 쓰기, LLM 을 한 번에 하나만 부르는 문(`LLM_SERIAL`. 서버가 여럿이면 Redis 잠금). 기본은 가짜 구현 | `providers/base.py`(`LLMProvider`, `STTProvider`, `EmbeddingProvider`), `registry.py`(`ProviderSet`), `openai_compatible.py`, `openai_http.py`, `whisper_http.py`, `failover.py`, `keypool.py`, `serial.py`, `stt_filter.py`, `fake_llm.py`, `fake_stt.py` |
+| `prompts` | 작업별 지시문(작업 이름 · 판). 입력은 `tag()` 로 감싼다 | `prompts/live.py`, `report.py`, `evaluation.py`, `common.py`(사전 리포트 · 질문 · 면접 뒤 리포트의 지시문은 백엔드의 프롬프트 표가 먼저이고, 없으면 레포 맨 위 `prompts/` 폴더) |
+| `providers` | 모델을 부르는 유일한 길. 역할별 모델(빠른 LLM · 품질 LLM · 실시간 STT · 사후 STT · 임베딩)을 설정 파일로 고른다. 프로세스 전역 동시 호출 제한, 제한 시간, 재시도, 연속 실패 차단기, 대신 쓸 모델, 키 여러 개 돌려 쓰기, LLM 을 한 번에 하나만 부르는 문(`LLM_SERIAL`. 서버가 여럿이면 Redis 잠금)과 호출 간 최소 간격(`LLM_MIN_INTERVAL_S`). 기본은 가짜 구현 | `providers/base.py`(`LLMProvider`, `STTProvider`, `EmbeddingProvider`), `registry.py`(`ProviderSet`), `openai_compatible.py`, `openai_http.py`, `whisper_http.py`, `failover.py`, `keypool.py`, `serial.py`, `stt_filter.py`, `fake_llm.py`, `fake_stt.py` |
 | `blind` | 금지 항목(성별, 가족 등) 규칙. 지원자 자료를 모델에 넣기 전에 걸러 내고, 모델이 낸 글을 내보내기 전에 검사한다 | `blind/filter.py`(`BlindFilter`), `rules.py`(`BlindRules`), 규칙 `config/blind_rules.yaml` |
 | `audio` | 말소리 구간 찾기(VAD), 청크로 자르기, 방 전체 음성 보관(기본은 메모리. 파일 저장 구현은 꺼져 있다) | `audio/chunker.py`(`SpeechChunker`), `vad.py`(`EnergyVad`), `store.py`(`AudioStore`, `MemoryAudioStore`, `FileAudioStore`) |
 | `speaker` | 화자 판정 체인: 사람이 지정한 값 → 채널 → 질문과 맞는가 → 규칙 → 모델 순으로 묻는다(순서는 설정) | `speaker/chain.py`(`SpeakerChain`, `ManualJudge`, `ChannelJudge`, `QuestionMatchJudge`, `LlmJudge`), `rules.py`(`RuleJudge`) |
@@ -386,7 +386,7 @@ C4Component
 | 폴더 · 파일 | 맡은 일 | 코드에서의 위치 |
 | --- | --- | --- |
 | `container.py` | 위의 객체를 한 곳에서 조립한다 | `app/container.py`(`Container`) |
-| `main.py` | FastAPI 앱을 만들고 라우터 셋(상태 확인, 내부 REST, WebSocket)을 붙인다 | `app/main.py` |
+| `main.py` | FastAPI 앱을 만들고 라우터 여섯(상태 확인, 내부 REST, WebSocket, 신입 · 경력의 새 Agent, 학력 · 경력 요약)을 붙인다 | `app/main.py` |
 | `schemas` | API 명세의 타입(JSON 은 camelCase) | `app/schemas/internal.py`, `backend.py`, `ws.py`, `common.py`, `report.py` |
 | `settings` | 섹션별 설정(환경변수) | `app/settings/sections.py` |
 | `demo` | 가짜 구현이 쓰는 대본 · 견본 · 합성 음성 | `app/demo/` |

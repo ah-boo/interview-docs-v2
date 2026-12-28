@@ -40,4 +40,4 @@
 - backend `AGENTS.md` 1장(결정과 까닭), 2장(금지 사항), 2.1절(나누는 기준 · 규칙 · 예외)
 - backend `build.gradle`(`mybatis-spring-boot-starter:2.3.2`), `src/main/resources/mapper/`, `src/main/resources/recruit-view/`
 - docs `02-architecture.md` 1장, `01-scope.md` 79줄, `11-team-guide.md` 141줄
-- 회의록(13 · 14 · 16 · 26 · 30 · 31): 이 결정에 대한 내용 없음
+- 회의록(minutes/01 · 02 · 03 · 05 · 06 · 07): 이 결정에 대한 내용 없음

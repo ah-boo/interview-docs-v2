@@ -292,7 +292,7 @@ module.exports = [
       ['app/dsagent · prompts', '신입 · 경력 사전 리포트 · 질문을 만드는 새 Agent 코드와 그 프롬프트 파일(면접 뒤 리포트의 것도 여기). DB 의 프롬프트 표(ITV_PROMPT_MST)를 먼저 읽고 없으면 파일을 쓴다. 모델은 app/dsagent/llm.py 한 곳에서 부르고 거기서 블라인드 검사를 한다'],
       ['app/graphs', '일마다의 차례. 만들기 → 모양 검사 → 규칙 검사'],
       ['app/schemas', '백엔드와 주고받는 값의 모양'],
-      ['app/providers', '모델을 부르는 구현. 고르는 것은 config/providers.yaml 이다. LLM 을 한 번에 하나만 부르는 설정(LLM_SERIAL)도 여기 있다'],
+      ['app/providers', '모델을 부르는 구현. 고르는 것은 config/providers.yaml 이다. LLM 을 한 번에 하나만 · 간격을 두고 부르는 설정(LLM_SERIAL · LLM_MIN_INTERVAL_S)도 여기 있다'],
     ] },
     { h: '다른 것으로 바꿔 끼우는 자리', cols: [{ t: '설정', w: 2.45, b: 1 }, { t: '값', w: 3.2 }], rows: [
       ['app.agent.mode', 'http 실제 Agent · fake 가짜 답(시험용)'],
