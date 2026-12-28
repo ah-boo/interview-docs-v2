@@ -41,7 +41,7 @@
 
 ```
 신입: 지원자 파일 8종 + 일정 파일 2종 ─▶ backend newgrad ─▶ 행 검증 · 블라인드 열 제거 ─▶ 조 계산
-      ─▶ 저녁 자동 생성(또는 다시 만들기) ─▶ agent /new_grad/career_summary · /new_grad/pre_report · /new_grad/pre_questions
+      ─▶ 저녁 자동 생성(또는 다시 만들기) ─▶ agent /new_grad/pre_report · /new_grad/career_summary · /new_grad/pre_questions
          (agent 가 backend 의 /internal/v1 조회로 지원자 정보 · 질문 유형 · JD · 설정을 읽어 간다) ─▶ 사전 리포트 · 질문 저장
 경력: 채용 시스템(뷰. 기본은 견본) ─▶ backend experienced 지원자 정보 받기 ─▶ 첨부 글자 추출
       ─▶ agent /experienced/career_summary · /experienced/pre_report · /experienced/pre_questions

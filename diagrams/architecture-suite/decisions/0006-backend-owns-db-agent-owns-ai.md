@@ -43,4 +43,4 @@ docs `02-architecture.md` 1장 "경계의 이유"에 적힌 것:
 - agent `AGENTS.md` 2장 "DB에 직접 닿지 않는다", `docs/architecture.md` 1 · 6장
 - frontend `AGENTS.md` "다른 레포와의 관계"
 - 코드: backend `agent/HttpAgentClient` · `experienced/room/controller/ExpInternalRoomController` · `internal/InternalKeyFilter`, agent `app/backend/client.py` · `app/live/ws.py`
-- 회의록(minutes/01 ~ 07): 이 결정에 대한 내용 없음
+- 회의록(minutes/01 · 02 · 03 · 05 · 06 · 07): 이 결정에 대한 내용 없음

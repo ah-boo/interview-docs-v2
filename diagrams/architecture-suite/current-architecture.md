@@ -92,7 +92,8 @@
 | --- | --- |
 | `app/api/` | 백엔드가 부르는 내부 REST |
 | `app/live/` | 면접 방의 WebSocket, 방 파이프라인, 꼬리 질문 시점, 면접 뒤 다시 받아 적기 |
-| `app/graphs/` · `app/prompts/` | LangGraph 그래프(사전 리포트, 꼬리 질문, 말투 바꾸기, 다듬기, 리포트 등)와 지시문 |
+| `app/dsagent/` | 새 Agent 에서 들여온 사전 리포트 · 질문과, 우리가 더한 학력 · 경력 요약 |
+| `app/graphs/` · `app/prompts/` | LangGraph 그래프(다듬기, 꼬리 질문, 평가, 면접 뒤 리포트)와 지시문 |
 | `app/providers/` | 모델 창구(LLM · STT), 동시 호출 제한 · 차단기 · 대신 쓸 모델 · LLM 을 한 번에 하나만, 정한 간격을 두고 부르는 문(`LLM_SERIAL` · `LLM_MIN_INTERVAL_S`) |
 | `app/blind/` | 금지 항목 규칙과 필터 |
 | `app/audio/` · `app/speaker/` · `app/matching/` | 말소리 구간 자르기 · 음성 보관 / 화자 판정 / 질문 유사도 |
