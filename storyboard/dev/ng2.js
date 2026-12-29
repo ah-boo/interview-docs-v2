@@ -135,7 +135,7 @@ module.exports = [
         ['더 접수할 것이 없으면 예약 줄을 지운다', 'NewGradApplicantService.clearRegenPlan'],
       ], note: ['예약한 뒤에 한 번이라도 접수한 것은 실패해도 다시 접수하지 않는다(REGEN_REQ_DT 와 묶음의 REG_DT 를 견준다).'] },
       { t: '질문 엑셀 줄 만들기(읽기만)', rows: [
-        ['상태가 정상 · 개수 부족 · 대체 질문인 묶음을 고르고 "질문 상태" 열에 적는다. 빠진 지원자는 까닭별로 센다', 'NewGradApplicantService.questionExport'], ['질문마다 한 줄. 면접일 → 조 → 순번 → 면접 종류 → 질문 순서이고, 일정이 없으면 맨 뒤다', 'NewGradApplicantService.questionExport'],
+        ['정상 · 개수 부족 · 대체 질문이고 다시 만드는 중이 아닌 묶음을 고르고 "질문 상태" 열에 적는다. 빠진 지원자는 까닭별로 센다', 'NewGradApplicantService.questionExport'], ['질문마다 한 줄. 면접일 → 조 → 순번 → 면접 종류 → 질문 순서이고, 일정이 없으면 맨 뒤다', 'NewGradApplicantService.questionExport'],
       ] },
     ],
     tables: [['ITV_NEW_REGEN_SCHD', '예약 · 취소 · 다 접수함', '시즌 × 면접 종류마다 한 줄. 넣기 · 고치기 · 줄을 실제로 지우기'], ['ITV_NEW_TYPE_RPT\nITV_NEW_QST_MST', '하나 접수할 때', '새 줄 넣기. 만든 사람은 예약한 사람이다']],
