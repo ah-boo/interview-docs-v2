@@ -8840,7 +8840,7 @@
    "type": "file",
    "name": "QuestionExportDialog.vue",
    "filePath": "frontend/src/features/newgrad/QuestionExportDialog.vue",
-   "summary": "신입 면접 질문 엑셀 내려받기 팝업. 범위(전체 또는 면접일 하루)를 고르면 받을 양을 서버에서 다시 세고, 정상으로 만들어진 질문만 내려받는다.",
+   "summary": "신입 면접 질문 엑셀 내려받기 팝업. 범위(전체 또는 면접일 하루)를 고르면 받을 양을 서버에서 다시 세고, 질문 상태가 정상 · 개수 부족 · 대체 질문인 질문을 질문 상태 열과 함께 내려받는다.",
    "tags": [
     "component",
     "dialog",
