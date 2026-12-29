@@ -195,6 +195,7 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 - [ ] backend의 개발용 로그인(`/auth/dev-login`)이 운영 프로파일에서 닫혀 있는지
 - [ ] agent의 내부 API(`/internal/v1`, `/new_grad/…`, `/experienced/…`)가 사내망 안에서 backend만 부를 수 있는지
 - [ ] 개인정보 암호화(KMS) 적용. `_ENC` · `_HASH` 칸은 있고 비어 있다. 채우는 순서와 고칠 곳은 backend `docs/database.md` "개인정보 암호화를 붙일 때". 8주 차에 붙인다([10-roadmap.md](10-roadmap.md) 3장). 붙이기 전에 넣은 데이터는 지우고 다시 넣는다
+- [ ] 사전 리포트 · 질문 경로의 블라인드 · 규칙을 다시 넣었는지(2026-12-29 에 Agent 의 모델 호출부에서 모두 뺐다). 넣기 전에는 지원자 번호와 글 속의 금지 항목이 AI 로 가고 결과를 다시 검사하지 않으므로 **실제 지원자 자료로 돌리지 않는다**([05-open-questions.md](05-open-questions.md) 92번)
 - [ ] 사후 STT 실패 시 음성을 메모리에 30분 들고 있는 것이 괜찮은지 확인([05-open-questions.md](05-open-questions.md) 12번)
 - [ ] 녹음 보관 정책 확정(기본: 보관 안 함)과 지원자 동의 문구
 

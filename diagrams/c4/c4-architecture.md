@@ -329,7 +329,7 @@ C4Component
     Component(dsagent, "dsagent", "FastAPI router, LangGraph", "사전 리포트 · 질문(/new_grad · /experienced). 자료는 백엔드에서 읽는다")
     Component(prompts, "prompts", "Python", "작업별 지시문")
     Component(providers, "providers", "httpx", "모델 창구. 동시 수 제한, 제한 시간, 재시도, 차단기, 대신 쓸 모델")
-    Component(blind, "blind", "규칙 필터", "금지 항목. 입력에서 걸러 내고 출력을 검사한다")
+    Component(blind, "blind", "규칙 필터", "금지 항목. 면접 중 · 면접 뒤 리포트의 출력을 검사한다")
     Component(audio, "audio", "numpy", "말소리 구간 자르기와 방 음성 보관")
     Component(speaker, "speaker", "판정 체인", "면접관과 지원자 가운데 누가 말했는지 판정")
     Component(matching, "matching", "TF-IDF, 임베딩", "준비된 질문과 한 말의 유사도")
@@ -353,7 +353,7 @@ C4Component
   Rel(live, backendClient, "방 정보를 읽고 저장을 맡긴다", "BackendClient, BackendOutbox")
   Rel(graphs, prompts, "지시문을 만든다", "build 함수")
   Rel(graphs, providers, "모델을 부른다", "LLMProvider")
-  Rel(graphs, blind, "입력을 거르고 출력을 검사한다", "BlindFilter")
+  Rel(graphs, blind, "출력을 검사한다", "BlindFilter")
   Rel(graphs, matching, "겹치는 질문을 뺀다", "유사도")
   Rel(speaker, providers, "규칙으로 못 정하면 모델에 묻는다", "LlmJudge")
   Rel(speaker, matching, "질문과 맞는 말이면 면접관으로 본다", "QuestionMatchJudge")
@@ -374,7 +374,7 @@ C4Component
 | `graphs` | LangGraph 그래프 4종(사전 리포트 · 질문은 2026-12-24 부터 `dsagent` 가 만든다. `/new_grad/…` · `/experienced/…`): 문장 다듬기(refine), 면접 중 꼬리 질문(followup), 평가(evaluation), 리포트(report). `api` 와 `live` 는 `GraphRunner` 만 부른다 | `graphs/runner.py`(`GraphRunner`), `refine.py`, `followup.py`, `evaluation.py`, `report.py`, `structured.py`(`call_structured`) |
 | `prompts` | 작업별 지시문(작업 이름 · 판). 입력은 `tag()` 로 감싼다 | `prompts/live.py`, `report.py`, `evaluation.py`, `common.py`(사전 리포트 · 질문 · 면접 뒤 리포트의 지시문은 백엔드의 프롬프트 표가 먼저이고, 없으면 레포 맨 위 `prompts/` 폴더) |
 | `providers` | 모델을 부르는 유일한 길. 역할별 모델(빠른 LLM · 품질 LLM · 실시간 STT · 사후 STT · 임베딩)을 설정 파일로 고른다. 프로세스 전역 동시 호출 제한, 제한 시간, 재시도, 연속 실패 차단기, 대신 쓸 모델, 키 여러 개 돌려 쓰기, LLM 을 한 번에 하나만 부르는 문(`LLM_SERIAL`. 서버가 여럿이면 Redis 잠금)과 호출 간 최소 간격(`LLM_MIN_INTERVAL_S`). 기본은 가짜 구현 | `providers/base.py`(`LLMProvider`, `STTProvider`, `EmbeddingProvider`), `registry.py`(`ProviderSet`), `openai_compatible.py`, `openai_http.py`, `whisper_http.py`, `failover.py`, `keypool.py`, `serial.py`, `stt_filter.py`, `fake_llm.py`, `fake_stt.py` |
-| `blind` | 금지 항목(성별, 가족 등) 규칙. 지원자 자료를 모델에 넣기 전에 걸러 내고, 모델이 낸 글을 내보내기 전에 검사한다 | `blind/filter.py`(`BlindFilter`), `rules.py`(`BlindRules`), 규칙 `config/blind_rules.yaml` |
+| `blind` | 금지 항목(성별, 가족 등) 규칙. 모델이 낸 글을 내보내기 전에 검사한다(면접 중 꼬리 질문, 면접 뒤 리포트). 사전 리포트 · 질문(`dsagent`)은 2026-12-29 부터 거치지 않는다: 모델 호출부는 호출만 하고, 입력 거르기 · 출력 검사를 다시 넣을 자리는 미정이다 | `blind/filter.py`(`BlindFilter`), `rules.py`(`BlindRules`), 규칙 `config/blind_rules.yaml` |
 | `audio` | 말소리 구간 찾기(VAD), 청크로 자르기, 방 전체 음성 보관(기본은 메모리. 파일 저장 구현은 꺼져 있다) | `audio/chunker.py`(`SpeechChunker`), `vad.py`(`EnergyVad`), `store.py`(`AudioStore`, `MemoryAudioStore`, `FileAudioStore`) |
 | `speaker` | 화자 판정 체인: 사람이 지정한 값 → 채널 → 질문과 맞는가 → 규칙 → 모델 순으로 묻는다(순서는 설정) | `speaker/chain.py`(`SpeakerChain`, `ManualJudge`, `ChannelJudge`, `QuestionMatchJudge`, `LlmJudge`), `rules.py`(`RuleJudge`) |
 | `matching` | 면접관이 한 말과 준비된 질문 · 제안한 꼬리 질문의 유사도, 겹치는 질문 찾기 | `matching/matcher.py`(`QuestionMatcher`), `tfidf.py`(`NgramTfidfIndex`) |
