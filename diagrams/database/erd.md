@@ -84,7 +84,7 @@ erDiagram
     }
     ITV_QST_GEN_SET {
         string AGENT_ID PK, FK "에이전트 ID"
-        number MAX_QST_CNT "최대 질문 수(1~10)"
+        number MAX_QST_CNT "최대 질문 수(신입 1~10 · 경력 1~20)"
         number EXPT_FLW_CNT "예상 꼬리 질문 수(0~4)"
         string BAN_QST "공통 금지 질문"
     }
