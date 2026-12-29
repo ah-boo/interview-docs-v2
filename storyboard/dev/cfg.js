@@ -188,7 +188,7 @@ module.exports = [
 
   { id: 'AG-05', flow: 'cfg', cur: 2, base: A, files: ['features/agent/AgentQuestionTab.vue'],
     f: [
-      [3, '최대 질문 수', '1 ~ 10 에서 고른다. 범위는 limits 로 받는다. 신입은 질문 유형마다 만드는 수다'],
+      [3, '최대 질문 수', '신입 1 ~ 10, 경력 1 ~ 20 에서 고른다. 범위는 limits 로 받는다. 신입은 질문 유형마다 만드는 수다'],
       [4, '예상 꼬리 질문 수', '0 ~ 4 에서 고른다. 0이면 만들지 않는다'],
       [5, '공통 금지 질문', '모든 질문 유형에 함께 쓴다. 비워도 된다'],
       [2, '지금 설정 보기', '저장된 값과 저장한 때 · 사람을 보인다', `GET ${A}/question-types`],
@@ -196,7 +196,7 @@ module.exports = [
     ],
     apis: [
       { api: `PUT ${A}/question-setting`, what: '두 수를 저장한다. GET question-types 와 같은 응답을 준다(AG-01 참고)', req: [
-        ['maxQuestions', 'Y', '1 ~ 10 의 정수. 처음 값 5'], ['maxFollowUps', 'Y', '0 ~ 4 의 정수. 처음 값 2'],
+        ['maxQuestions', 'Y', '신입 1 ~ 10, 경력 1 ~ 20 의 정수. 처음 값 5'], ['maxFollowUps', 'Y', '0 ~ 4 의 정수. 처음 값 2'],
       ] },
       { api: `PUT ${A}/question-ban`, what: '공통 금지 질문을 저장한다. 응답은 위와 같다', req: [['ban', '', '1,000자까지. 비우면 지워진다']] },
     ],
