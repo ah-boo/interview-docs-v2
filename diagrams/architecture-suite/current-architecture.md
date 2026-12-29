@@ -191,7 +191,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 둘(받아 적기
 | 권한 | 관리자 전용은 컨트롤러의 `@PreAuthorize`. 경력 면접 방은 그 면접의 면접위원만(`ExpRoomAccess`). 관리자도 면접위원이 아니면 403 | **[문서]** 같은 곳 |
 | 서비스 사이 인증 | `X-Internal-Key` 또는 `X-API-Key`(양쪽 방향. 값은 같다), 방 입장권 비밀키 공유 | **[코드]** `InternalKeyFilter`, `application.yml` `INTERNAL_API_KEY` |
 | 비밀값 | 환경변수로만 넣는다. 백엔드는 local 이 아닌 프로파일에서 개발용 기본 키를 거부한다(`SecretsGuard`). Agent 에는 그 검사가 아직 없다 | **[문서]** docs `02-architecture.md` 5장 |
-| 블라인드 | 백엔드가 저장 단계에서 버린다(`BlindFieldTest` 가 검사한다). Agent 는 면접 중 꼬리 질문과 면접 뒤 리포트의 출력을 한 번 더 검사한다. 사전 리포트 · 질문 경로(`app/dsagent/`)는 2026-12-29 부터 Agent 에서 입력을 거르지도 출력을 검사하지도 않는다(다시 넣을 자리 미정) | **[문서]** backend `docs/architecture.md` 7장, agent `AGENTS.md` 2장 |
+| 블라인드 | 백엔드가 저장 단계에서 버린다(`BlindFieldTest` 가 검사한다). Agent 는 면접 중 꼬리 질문과 면접 뒤 리포트의 출력을 한 번 더 검사한다. 사전 리포트 · 질문 경로(`app/dsagent/`)는 지원자 자료를 받을 때 거르고(2026-12-29) 출력은 검사하지 않는다 | **[문서]** backend `docs/architecture.md` 7장, agent `AGENTS.md` 2장 |
 | 개인정보 암호화 | 아직 적용하지 않았다. 암호문 · 해시 칸(`_ENC` · `_HASH`)만 비워 둔 채 있다 | **[문서]** docs `02-architecture.md` 5장 |
 | 오류 모양 | 백엔드 응답은 `{ code, message, details }`. 화면은 `ApiError` 로 통일하고 401 은 refresh 를 한 번 시도한다 | **[문서]** backend `AGENTS.md` 3장, frontend `docs/architecture.md` |
 | 오래 걸리는 AI 호출 | 요청 스레드에서 하지 않는다. 그 기능의 표에 상태를 두고 스레드풀에서 트랜잭션 밖으로 부르고, 저장만 트랜잭션으로 묶는다 | **[문서]** backend `AGENTS.md` 5장 |
