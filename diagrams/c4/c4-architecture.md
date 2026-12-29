@@ -353,7 +353,7 @@ C4Component
   Rel(live, backendClient, "방 정보를 읽고 저장을 맡긴다", "BackendClient, BackendOutbox")
   Rel(graphs, prompts, "지시문을 만든다", "build 함수")
   Rel(graphs, providers, "모델을 부른다", "LLMProvider")
-  Rel(graphs, blind, "입력을 거르고 출력을 검사한다", "BlindFilter")
+  Rel(graphs, blind, "출력을 검사한다", "BlindFilter")
   Rel(graphs, matching, "겹치는 질문을 뺀다", "유사도")
   Rel(speaker, providers, "규칙으로 못 정하면 모델에 묻는다", "LlmJudge")
   Rel(speaker, matching, "질문과 맞는 말이면 면접관으로 본다", "QuestionMatchJudge")
