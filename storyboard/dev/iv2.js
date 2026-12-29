@@ -36,7 +36,7 @@ module.exports = [
         ['지우지 않은 일정에서 내가 면접위원인 것만 방 · 리포트와 함께 읽는다', 'ExpMyInterviewList.list\nExperiencedMyQueryMapper.findMyInterviews'],
         ['면접위원 이름을 붙이고 방의 상태로 status 를 정한다', 'ExpScheduleItems.build\nExpSchedule.statusOf'],
         ['끝난 면접에 리포트 작업의 상태를 붙인다', 'ExperiencedScheduleService.reportView'],
-      ], note: '유형이 있는 지원자의 마지막 면접이 정한 날수(기본 30일)보다 오래됐으면 목록에서 뺀다.' },
+      ], note: '지원자의 마지막 면접이 정한 날수(기본 30일)보다 오래됐으면 목록에서 뺀다(유형이 없어도 같다).' },
       { t: '주소에서 면접 키 찾기', rows: [
         ['지원자 번호와 면접 종류 코드가 같은 일정을 찾는다. 없으면 멈춘다', 'ExperiencedMyService.interviewKey'],
         ['MATCHED 인 일정이 있으면 그것만 남긴다. 그래도 둘 이상이면 고르지 않는다', ''],
