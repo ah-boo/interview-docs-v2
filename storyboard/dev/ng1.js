@@ -272,7 +272,7 @@ module.exports = [
       ['서버가 멈춤', '만드는 중인 채 stale-minutes(30분)가 지나면 오류로 보고 다시 시도한다(NewGradGeneration.sweep, 30초마다)'],
     ] }],
     tables: [
-      ['ITV_NEW_PRE_RPT', '①', '넣기 → GEN_STAT · CUR_YN 고치기. CONT 는 비운다(공통 요약이 없다)'],
+      ['ITV_NEW_PRE_RPT', '①', '넣기 → GEN_STAT · CUR_YN 고치기. CONT 에 학력 · 경력 요약을 적는다(못 만들면 비운다)'],
       ['ITV_NEW_TYPE_RPT', '②', '넣기 → CARR_SUMM(핵심 이력) · CHK_PNT(검증해야 할 내용) 채우기. SUMM_ITM 은 비운다. 쓴 공통 리포트는 PRE_RPT_ID'],
       ['ITV_NEW_QST_MST', '③', '넣기 → GEN_RSLT · CUR_YN 고치기. 쓴 리포트는 PRE_RPT_ID · TYPE_RPT_ID. 질문 스타일 묶음은 DFLT_QST_SET_ID 로 기본 묶음을 가리킨다'],
       ['ITV_NEW_QST_DTL', '③', '질문과 예상 꼬리 질문 넣기(꼬리 질문은 PRNT_QST_ID). 선정 근거는 RATNL, 평가 가이드는 한 문단'],
