@@ -48,7 +48,7 @@ module.exports = [
         ['첨부파일 목록을 받기 전(WAITING)으로 넣는다', 'ExpAttachments.add'],
         ['지원자마다의 결과와 건수를 적는다', 'ExpImportResult'],
         ['만들 수 있는 지원자의 리포트 · 질문을 시작한다', 'ExpAutoGeneration.ensure'],
-      ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 두고 리포트와 질문을 만들지 않는다.'] },
+      ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 둔다. 에이전트는 PHD · 빈 값이 신입박사(석사), 나머지 셋이 기업체를 쓴다(ExpTypes.agentType).'] },
     ],
     tables: [
       ['ITV_EXP_APLCNT_IMP', '받을 때마다', '지원자 · 일정 받기마다 한 줄. 상태와 건수, 실패 까닭'],
