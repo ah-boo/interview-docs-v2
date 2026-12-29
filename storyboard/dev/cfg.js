@@ -145,7 +145,7 @@ module.exports = [
     ],
     apis: [
       { api: 'POST /agents', what: '면접 종류를 더한다. 만든 한 줄을 준다(AG-01 의 GET /agents 와 같은 모양)', req: [
-        ['track · applicantType', 'Y', '구분 · 유형. 유형이 그 구분의 것이어야 한다'],
+        ['track · applicantType', 'Y', '구분 · 에이전트 유형. 경력은 PHD · CAREER 둘만 받는다'],
         ['name', 'Y', '20자까지. 같은 유형 안에서 겹치지 않는다'],
         ['code', '', '경력은 꼭. 영문 대문자 · 숫자 · _ · - 30자. 신입은 서버가 붙인다'],
         ['liveEnabled', '', '없으면 복사한 곳의 값, 빈 설정이면 false'],
@@ -171,7 +171,7 @@ module.exports = [
       ['ITV_QST_GEN_SET\nITV_QST_TYPE\nITV_FLW_SET\nITV_RPT_SET\nITV_RPT_ITM', '더하기 · 지우기', '넣기 · 지움 표시'],
       ['ITV_NEW_QST_MST\nITV_EXP_QST_MST\nITV_EXP_INTV_SCHD', '코드 바꾸기 · 지우기', '읽기(쓰인 곳 세기)'],
     ],
-    save: ['처음 14개(유형 일곱 × 면접 종류 둘)는 표가 비었을 때 서버가 뜨면서 넣는다(AgentConfigInitializer). 처음에는 서버를 한 대만 먼저 띄운다.'],
+    save: ['처음 10개(에이전트 유형 다섯 × 면접 종류 둘. 경력은 신입박사(석사) · 기업체 둘)는 표가 비었을 때 서버가 뜨면서 넣는다(AgentConfigInitializer). 처음에는 서버를 한 대만 먼저 띄운다.'],
     errors: [
       ['400', 'VALIDATION', '구분 · 유형 · 이름 · 코드가 맞지 않거나, 신입의 코드를 바꾸거나 면접 AI 를 켠다'],
       ['409', 'AGENT_NAME_DUPLICATE', '같은 유형에 같은 이름이 있다'],

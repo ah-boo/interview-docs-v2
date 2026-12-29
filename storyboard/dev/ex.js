@@ -48,7 +48,7 @@ module.exports = [
         ['첨부파일 목록을 받기 전(WAITING)으로 넣는다', 'ExpAttachments.add'],
         ['지원자마다의 결과와 건수를 적는다', 'ExpImportResult'],
         ['만들 수 있는 지원자의 리포트 · 질문을 시작한다', 'ExpAutoGeneration.ensure'],
-      ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 두고 리포트와 질문을 만들지 않는다.'] },
+      ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 둔다. 에이전트는 PHD · 빈 값이 신입박사(석사), 나머지 셋이 기업체를 쓴다(ExpTypes.agentType).'] },
     ],
     tables: [
       ['ITV_EXP_APLCNT_IMP', '받을 때마다', '지원자 · 일정 받기마다 한 줄. 상태와 건수, 실패 까닭'],
@@ -90,7 +90,7 @@ module.exports = [
     ],
     steps: [
       { t: '저절로 만들기(가져온 뒤 · 첨부파일이 끝난 뒤)', rows: [
-        ['만들 수 있는지 본다: 유형이 있고, 마지막 면접일이 안 지났고, 첨부파일이 모두 끝났다', 'ExpAutoGeneration.ensure'],
+        ['만들 수 있는지 본다: 마지막 면접일이 안 지났고, 첨부파일이 모두 끝났다(유형이 없어도 만든다)', 'ExpAutoGeneration.ensure'],
         ['공통 줄: 쓴 첨부파일을 적고, 학력 · 경력 요약을 Agent 에 시켜(POST /experienced/career_summary, 지원자마다 한 번) 내용 칸에 넣는다. 못 만들면 다시 시도하고 끝내 안 되면 요약 없이 끝낸다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
         ['공통이 끝나면 면접 종류마다 Agent 를 한 번 부른다(POST /experienced/pre_report). 지원자 번호 · 유형 · 면접 유형만 보내고, Agent 가 만드는 동안 지원자 자료 · JD · 질문 유형을 읽어 간다', 'ExpGeneration.executeKind\nExpGeneration.kindTarget\nExpAgentLookup.applicant'],
         ['받은 핵심 이력과 검증해야 할 내용을 그 면접 종류의 줄에 넣는다', 'ExpGeneration.saveKindItems'],

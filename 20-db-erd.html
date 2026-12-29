@@ -6490,7 +6490,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <text data-detail="context" x="1155" y="2933" class="er-type" font-size="10.5" text-anchor="end">varchar2(20 char)</text>
           </g>
           <g data-detail="context" data-er-row="2">
-            <title>APLCNT_TYPE · 유형 코드. 서버 enum ApplicantType 의 이름만 넣는다(DB의 CHECK · 외래 키는 두지 않고 서버가 확인한다. 구분은 그 유형의 구분과 같아야 한다). 신입 OPEN · INTERN · SCHOLARSHIP, 경력 PHD · CAREER · CAREER_PHD · CAREER_MASTER</title>
+            <title>APLCNT_TYPE · 유형 코드. 서버 enum ApplicantType 의 이름만 넣는다(DB의 CHECK · 외래 키는 두지 않고 서버가 확인한다. 구분은 그 유형의 구분과 같아야 한다). 신입 OPEN · INTERN · SCHOLARSHIP, 경력은 둘만 쓴다(2026-12-29): PHD(신입박사(석사). 지원자 유형 PHD · 유형 없음이 쓴다) · CAREER(기업체. 지원자 유형 CAREER · CAREER_PHD · CAREER_MASTER 가 쓴다)</title>
             <line x1="866" y1="2938" x2="1167" y2="2938" class="c-grid er-row-rule" stroke-width="0.5"/>
             <text data-detail="context" x="908" y="2953" class="t-primary" font-size="11">APLCNT_TYPE</text>
             <text data-detail="context" x="1155" y="2953" class="er-type" font-size="10.5" text-anchor="end">varchar2(30 char)</text>
@@ -6577,7 +6577,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
             <text data-detail="context" x="1522" y="85" class="er-type" font-size="10.5" text-anchor="end">varchar2(20 char)</text>
           </g>
           <g data-detail="context" data-er-row="1">
-            <title>APLCNT_TYPE · 유형 코드. 경력 넷(PHD · CAREER · CAREER_PHD · CAREER_MASTER. 서버 enum ApplicantType). 받을 때(새로 받을 때와 수정된 내용을 받을 때) 서버가 학력 · 근무경력으로 정한다. 어느 유형에도 맞지 않으면 NULL</title>
+            <title>APLCNT_TYPE · 유형 코드. 경력 넷(PHD · CAREER · CAREER_PHD · CAREER_MASTER. 서버 enum ApplicantType). 받을 때(새로 받을 때와 수정된 내용을 받을 때) 서버가 학력 · 근무경력으로 정한다. 어느 유형에도 맞지 않으면 NULL. 화면에 보이는 정보이고, 에이전트는 둘로 묶어 찾는다(2026-12-29): PHD · NULL 은 에이전트 유형 PHD, 나머지 셋은 CAREER</title>
             <line x1="1213" y1="90" x2="1534" y2="90" class="c-grid er-row-rule" stroke-width="0.5"/>
             <rect x="1217" y="91" width="313" height="18" rx="4" class="er-zebra"/>
             <text data-detail="context" x="1255" y="105" class="t-primary" font-size="11">APLCNT_TYPE</text>
