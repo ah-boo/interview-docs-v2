@@ -195,7 +195,7 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 - [ ] backend의 개발용 로그인(`/auth/dev-login`)이 운영 프로파일에서 닫혀 있는지
 - [ ] agent의 내부 API(`/internal/v1`, `/new_grad/…`, `/experienced/…`)가 사내망 안에서 backend만 부를 수 있는지
 - [ ] 개인정보 암호화(KMS) 적용. `_ENC` · `_HASH` 칸은 있고 비어 있다. 채우는 순서와 고칠 곳은 backend `docs/database.md` "개인정보 암호화를 붙일 때". 8주 차에 붙인다([10-roadmap.md](10-roadmap.md) 3장). 붙이기 전에 넣은 데이터는 지우고 다시 넣는다
-- [ ] 사전 리포트 · 질문 경로에서 지원자 번호가 AI 로 가지 않게 했는지(2026-12-29 에 Agent 의 모델 호출부에서 pk 빼기를 뺐다. 들어오는 자료의 금지 항목은 Agent 가 가린다). 막기 전에는 **실제 지원자 자료로 돌리지 않는다**. 처음 돌릴 때 만든 질문을 금지 항목 검사(`/internal/v1/blind/check`)에 넣어 걸리는 것이 있는지 센다([05-open-questions.md](05-open-questions.md) 92번)
+- [ ] 사전 리포트 · 질문을 처음 실제 자료로 돌릴 때, 만든 질문을 금지 항목 검사(`/internal/v1/blind/check`)에 넣어 걸리는 것이 있는지 센다(들어오는 자료의 금지 항목은 Agent 가 가리고, 결과는 검사하지 않는다). 지원자 번호는 조회 키로 AI 지시문에 들어가며 그대로 두기로 했다(2026-12-29 사용자 결정). 사내 보안 기준에 걸리면 알린다([05-open-questions.md](05-open-questions.md) 92번)
 - [ ] 사후 STT 실패 시 음성을 메모리에 30분 들고 있는 것이 괜찮은지 확인([05-open-questions.md](05-open-questions.md) 12번)
 - [ ] 녹음 보관 정책 확정(기본: 보관 안 함)과 지원자 동의 문구
 

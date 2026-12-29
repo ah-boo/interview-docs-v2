@@ -106,9 +106,10 @@ module.exports = [
       ], note: ['기다리는 것은 확인 필요로 세지 않는다. hr-after-job 을 끄면 한꺼번에 만든다.'] },
       { t: 'AI 에 보내는 지원자 정보', rows: [
         ['목록에 있는 항목만 싣는다. 이름 · 지원자ID · 학교명 · 병역 · 블라인드 항목은 목록에 없다', 'ApplicantSources.profile'],
-        ['총 경력 · 최대 공백 · 졸업 후 경과는 서버가 계산해 넣는다', 'ExpCandidates.profile\nExpBrief.careerMonths'],
+        ['총 경력 · 최대 공백 · 졸업 후 경과는 서버가 계산해 넣는다. 12개월 이상은 "11년 8개월"로 넣고 0 은 넣지 않는다', 'ExpCandidates.profile\nExpBrief.careerMonths\nApplicantSources.profile'],
         ['상태가 OK 인 첨부파일의 글만 「첨부파일.내용」에 싣는다', 'ExpStore.snapshot'],
-        ['모든 글에서 이름 · 학교명 · 연락처를 [지원자] · [학교] · [연락처]로 바꾼다', 'ProfileMask.mask'],
+        ['Y · N 값은 예 · 아니오(재직여부는 재직 중 · 퇴사)로 바꿔 넣는다', 'ApplicantSources.words'],
+        ['모든 글에서 이름 · 학교명 · 연락처를 지원자 · 학교 · 연락처라는 말로 바꾼다(괄호 없음). 그 말만 남은 항목은 넣지 않는다', 'ProfileMask.mask'],
         ['지원자와 사업부 · 대 · 중 · 소직무 코드가 모두 같은 JD 를 쓴다. 여럿이면 가장 늦게 고친 것이다. 사전 리포트도 질문도 Agent 가 읽어 간다', 'ExpAgentLookup.jobDescription\nExpJobDescriptions.find'],
       ], note: ['JD 는 면접 종류별 리포트(Agent 가 기술면접에만 쓴다)와 질문에 쓴다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말이 든 문장은 Agent 가 지원자 자료를 받을 때 가린다(2026-12-29 부터 지원자 조회에서).'] },
     ],
