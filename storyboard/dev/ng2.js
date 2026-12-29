@@ -8,7 +8,7 @@ module.exports = [
       [3, '면접 종류 바꾸기', '기술면접(JOB)이 먼저다. 주소의 kind 에 남기고 첫 쪽으로 돌아간다'],
       [4, '상태 요약', '고른 면접 종류의 interviewKinds 한 줄로 그린다. 따로 읽지 않는다'],
       [1, '질문 n명 다시 만들기', 'n 은 regenTargets 다. 0이거나 마감한 시즌이면 단추가 없다. 누르면 NG-09 창', `POST ${S}/questions/regenerate-check`],
-      [2, '엑셀 내려받기', '지원자가 있으면 보이고, 정상인 질문이 하나도 없으면 꺼진다. 누르면 NG-10 창', `GET ${S}/questions/export`],
+      [2, '엑셀 내려받기', '지원자가 있으면 보이고, 받을 질문(정상 · 개수 부족 · 대체 질문)이 하나도 없으면 꺼진다. 누르면 NG-10 창', `GET ${S}/questions/export`],
       [5, '거르기 · 찾기', '질문 상태는 고른 면접 종류로 거른다', `GET ${S}/applicants`],
       [7, '줄 누르기', '고른 면접 종류로 질문 상세(NG-08)를 연다', `GET ${A}`],
       [null, '예약 줄', '예약마다 한 줄. 시작 전이면 "예약 취소", 시작했으면 "남은 것 취소"', `DELETE ${PLAN}`],
@@ -135,11 +135,11 @@ module.exports = [
         ['더 접수할 것이 없으면 예약 줄을 지운다', 'NewGradApplicantService.clearRegenPlan'],
       ], note: ['예약한 뒤에 한 번이라도 접수한 것은 실패해도 다시 접수하지 않는다(REGEN_REQ_DT 와 묶음의 REG_DT 를 견준다).'] },
       { t: '질문 엑셀 줄 만들기(읽기만)', rows: [
-        ['상태가 정상(OK)인 묶음만 고른다. 빠진 지원자는 까닭별로 센다', 'NewGradApplicantService.questionExport'], ['질문마다 한 줄. 면접일 → 조 → 순번 → 면접 종류 → 질문 순서이고, 일정이 없으면 맨 뒤다', 'NewGradApplicantService.questionExport'],
+        ['상태가 정상 · 개수 부족 · 대체 질문인 묶음을 고르고 "질문 상태" 열에 적는다. 빠진 지원자는 까닭별로 센다', 'NewGradApplicantService.questionExport'], ['질문마다 한 줄. 면접일 → 조 → 순번 → 면접 종류 → 질문 순서이고, 일정이 없으면 맨 뒤다', 'NewGradApplicantService.questionExport'],
       ] },
     ],
     tables: [['ITV_NEW_REGEN_SCHD', '예약 · 취소 · 다 접수함', '시즌 × 면접 종류마다 한 줄. 넣기 · 고치기 · 줄을 실제로 지우기'], ['ITV_NEW_TYPE_RPT\nITV_NEW_QST_MST', '하나 접수할 때', '새 줄 넣기. 만든 사람은 예약한 사람이다']],
-    errors: [['400', 'VALIDATION', '시각 꼴이 틀렸거나 없는 면접 종류다'], ['404', 'SCHEDULE_DAY_NOT_FOUND', '그날 면접 보는 지원자가 없다(엑셀)'], ['409', 'QUESTION_NOTHING', '다시 만들 것이 없다. 예약도 하지 않는다'], ['409', 'QUESTION_EXPORT_EMPTY', '정상인 질문이 없다'], ['409', 'SEASON_CLOSED', '마감한 시즌이다(다시 만들기 · 취소)']],
+    errors: [['400', 'VALIDATION', '시각 꼴이 틀렸거나 없는 면접 종류다'], ['404', 'SCHEDULE_DAY_NOT_FOUND', '그날 면접 보는 지원자가 없다(엑셀)'], ['409', 'QUESTION_NOTHING', '다시 만들 것이 없다. 예약도 하지 않는다'], ['409', 'QUESTION_EXPORT_EMPTY', '받을 질문(정상 · 개수 부족 · 대체 질문)이 없다'], ['409', 'SEASON_CLOSED', '마감한 시즌이다(다시 만들기 · 취소)']],
     check: [
       '테스트: NewGradKindRegenerateTest · NewGradNightBatchTest · NewGradApiTest',
       '남은 문제: 질문 엑셀은 지원자마다 일정을 하나만 담는다. 기술면접과 임원면접의 날이 다르면 한쪽 날만 남아, 하루를 고를 때 빠지거나 다른 종류의 날 · 조가 적힌다(questionExport 의 where).',
