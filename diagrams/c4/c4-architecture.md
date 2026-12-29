@@ -301,7 +301,7 @@ C4Component
 | 채용 시스템 통로 | 지원자 · 일정을 읽는 교체 지점. `app.experienced.source=fake\|view` | `ExperiencedSource`, `FakeExperiencedSource`, `ViewExperiencedSource`, `ExperiencedViewDb`, `ExperiencedViewQueryMapper`, `ExperiencedFileApiClient`, `ExperiencedSourceGuard` |
 | 첨부파일 | 원본을 받아 저장소에 두고 글자를 뽑는다. 실제 추출기는 이 레포에 없고 견본 구현만 있다 | `ExpAttachments`, `AttachmentStore`(`LocalAttachmentStore`), `AttachmentExtractor`(`FakeAttachmentExtractor`), `ExpExtractRecovery` |
 | 면접 일정 | 일정 한 줄이 면접 하나(면접 키 `EIV…`). 가져올 때마다 일정 · 면접위원을 갱신하고 유형 + 면접 종류 코드로 에이전트를 맞춘다 | `ExpInterviewSchedules`, `ExpSchedule`, `ExpInterviewSchedule`, `ExpInterviewScheduleInterviewer` |
-| 사전 리포트와 질문 만들기 | 공통 사전 리포트 → 면접 종류별 리포트(확인할 점) → 기본 질문 묶음 → 질문 스타일마다 말투만 바꾼 묶음. 상태 · 다시 시도를 자기 표에 둔다 | `ExpGeneration`, `ExpGenerationRunner`, `ExpAutoGeneration`, `ExpBrief`, `ExpQuestions`, `ExpJobDescriptions` |
+| 사전 리포트와 질문 만들기 | 학력 · 경력 요약(지원자마다 한 번) → 면접 종류마다 사전 리포트(핵심 이력 · 확인할 점) → 질문(질문 스타일마다 말투만 바꾼 글 포함). 2026-12-24 부터 새 Agent 경로다. 상태 · 다시 시도를 자기 표에 둔다 | `ExpGeneration`, `ExpGenerationRunner`, `ExpAutoGeneration`, `ExpBrief`, `ExpQuestions`, `ExpJobDescriptions` |
 | 면접 뒤 AI 리포트 | 방을 끝내면 생기는 리포트 줄을 가져가 방 마무리 → 리포트(실시간 전사 기준) → 다시 받아 적은 말이 오면 보정본 리포트. 실패하면 다시 시도 | `ExpReportWork`, `ExpInterviewReport` |
 | 리포트 메일 | 보정본 리포트가 저장되면 면접위원마다 발송 줄을 넣고 보낸다(메일이 켜져 있을 때) | `ExpMailWork`, `ExpMailDelivery` |
 | 방 권한 | 그 면접(일정)의 면접위원만 통과. 관리자도 면접위원이 아니면 403 | `ExpRoomAccess` |
