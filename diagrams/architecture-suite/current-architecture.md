@@ -135,17 +135,16 @@
 
 ## 6. 뒤에서 도는 일
 
-백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 와 사전 리포트 · 질문 전용 줄 `aiGenerationExecutor`(한 번에 하나. 2026-12-25)를 켠다. 뒤에서 도는 일은 아래 11개다. `@Scheduled` 는 `scheduler/Schedules` 한 파일에만 있고(메서드 9개. 15초마다 도는 신입 접수 셋을 한 메서드가 부른다), 하는 일은 표의 클래스에 있다. **[코드]**
+백엔드는 `common/JobConfig` 가 스케줄링(`@EnableScheduling`)과 AI 작업 스레드풀 `aiJobExecutor` 와 사전 리포트 · 질문 전용 줄 `aiGenerationExecutor`(한 번에 하나. 2026-12-25)를 켠다. 뒤에서 도는 일은 아래 10개다(2026-12-29: 사전 리포트 · 질문 만들기는 생성 요청 표 `ITV_GEN_REQ` 에 줄을 서고 `aiGenerationExecutor` 는 그 줄을 꺼내 돌린다). `@Scheduled` 는 `scheduler/Schedules` 한 파일에만 있고(메서드 10개), 하는 일은 표의 클래스에 있다. **[코드]**
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |
-| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
+| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`). 도는 때는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문이 있는 지원자를 생성 요청 줄에 한 명씩 세운다(2026-12-29. 지원자 파일을 올릴 때도 세운다). 줄을 꺼내는 곳이 면접일이 가까운 지원자부터 돌린다. 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
 | 신입 사전 리포트 · 질문 만들기 | `newgrad/generation/service/NewGradGenerationRunner` | 30초마다 | 자기 표의 상태(만드는 중 · 다시 시도 · 실패)로 돈다. Agent 호출은 트랜잭션 밖 |
-| 신입 예약한 "모두 다시 만들기" | `newgrad/generation/service/NewGradRegenPlanRunner` | 15초마다 | 표 `ITV_NEW_REGEN_SCHD` 의 예약(시즌 × 면접 종류)을 차례로 접수 |
-| 신입 "사전 리포트가 없는 지원자 모두 만들기" | `newgrad/generation/service/NewGradBriefFill` | 15초마다 | 한 명씩 차례로 접수. 접수할 목록은 서버 메모리에만 있다(서버 한 대 기준) **[문서]** |
+| **생성 요청 줄**(2026-12-29) | `briefing/GenRequestDispatcher`(줄을 세우는 곳은 `briefing/GenRequests`) | 줄을 넣으면 바로, 그 뒤 15초마다(`app.jobs.request-poll-millis`) | 표 `ITV_GEN_REQ` 에서 시작 일시가 된 줄을 하나씩 꺼내 돌린다(이미 시작한 지원자의 남은 것을 먼저 끝내고, 그다음은 우선순위대로: 한 명을 누른 것 → 여러 명 · 예약 → 서버가 스스로. 신입 · 경력을 번갈아). 신입의 예약한 "모두 다시 만들기" · "사전 리포트가 없는 지원자 모두 만들기"와 경력의 자동 생성이 모두 이 줄에 선다(앞의 `NewGradRegenPlanRunner` · 표 `ITV_NEW_REGEN_SCHD` · 서버 메모리의 목록은 없앴다) |
 | **신입 시즌 상태 바꾸기** | `newgrad/season/service/NewGradSeasonCloser` | 매일 00:10(`app.new-grad.auto-close-cron`), 서버가 뜬 직후에도 한 번 | 면접 날짜에 맞춰 시즌 상태를 바꾸고(`autoClose`), 면접 종료일 + 30일이 지난 시즌을 지운 것으로 표시한다(`autoDelete`) **[코드]** |
 | **경력 지원자 불러오기** | `experienced/sync/service/ExpAutoSync` | 매일 19:30(`app.experienced.auto-sync-cron`) | 관리자가 "지원자 정보 가져오기"를 누른 것과 같다. 지원자 정보 받기와 면접 일정 받기가 차례로 돌고 따로 성공 · 실패한다 **[코드]** cron, **[문서]** 나머지 |
-| 경력 사전 리포트 · 질문 만들기 | `experienced/generation/service/ExpGenerationRunner` | 30초마다 | 첨부파일이 끝나면 저녁을 기다리지 않고 만든다(`app.experienced.generate-on-sync`) **[문서]** |
+| 경력 사전 리포트 · 질문 만들기 | `experienced/generation/service/ExpGenerationRunner` | 30초마다 | 다시 시도할 때가 된 줄 · 멈춘 줄을 본다. 서버가 스스로 가져온 것은 자동 생성 시간대(21:00 ~ 06:00)에 생성 요청 줄에서 한 명씩 만든다(2026-12-29. 앞에는 저녁을 기다리지 않고 바로 만들었다). 사람이 누른 것은 바로 줄에 선다(`app.experienced.generate-on-sync`) **[문서]** |
 | 경력 멈춘 첨부파일 되돌리기 | `experienced/attachment/service/ExpExtractRecovery` | 5분마다 | 받기 · 글자 추출이 멈춘 첨부파일을 되돌린다 |
 | **경력 면접 뒤 AI 리포트** | `experienced/report/service/ExpReportWork` | 방을 끝낸 커밋 직후, 그리고 30초마다 | 7장 참고 |
 | 경력 리포트 메일 | `experienced/report/service/ExpMailWork` | 30초마다 | 메일 줄(`ITV_EXP_MAIL_SEND`)을 보낸다(메일이 켜져 있을 때) |

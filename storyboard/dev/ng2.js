@@ -48,7 +48,7 @@ module.exports = [
       '잠금은 그 면접 종류의 면접일로 본다. 그 일정이 없으면 다른 면접 종류의 면접일을 쓰고, 일정이 아예 없으면 잠그지 않는다. 당일은 잠그지 않는다.',
       '목록 · 요약에는 질문 스타일별 묶음을 세지 않는다.',
     ],
-    tables: [['ITV_NEW_QST_MST', '목록', '읽기. 질문 수는 ITV_NEW_QST_DTL 과 묶어 한 번에 센다'], ['ITV_NEW_REGEN_SCHD', '예약 줄', '읽기 · 취소하면 줄을 지운다'], ['ITV_NEW_INTVR_GRP\nITV_NEW_APLCNT_SCHD', '잠금 · 면접일', '읽기']],
+    tables: [['ITV_NEW_QST_MST', '목록', '읽기. 질문 수는 ITV_NEW_QST_DTL 과 묶어 한 번에 센다'], ['ITV_GEN_REQ', '예약(기다리는 생성 요청 줄)', '읽기 · 취소하면 건너뜀(SKIPPED)으로 돌린다'], ['ITV_NEW_INTVR_GRP\nITV_NEW_APLCNT_SCHD', '잠금 · 면접일', '읽기']],
     check: ['테스트: NewGradApplicantListMixedDataTest · NewGradApiTest · NewGradGenerationTest', '질문을 만드는 전체 차례는 NG-05, 목록을 거르는 값은 NG-03 참고'] },
 
   // 자리: 1 면접 종류, 2 이전 · 다음, 3 상태 줄, 4 질문 스타일, 5 질문 고르기, 6 다시 만들기(정렬 칸은 첫 질문 지수가 없는 신입에서는 보이지 않는다)
@@ -125,20 +125,20 @@ module.exports = [
     ],
     steps: [
       { t: '예약하기(한 트랜잭션)', rows: [
-        ['마감 · 시각 꼴을 보고, 시즌 전체에서 대상을 센다. 없으면 409', 'NewGradApplicantService.regenerateCheck'], ['면접 종류마다 예약 한 줄을 넣거나 바꾼다', 'NewGradRegenPlan'], ['지금 바로면 첫 하나를 접수한다', 'NewGradApplicantService.submitNextOfPlan'],
+        ['마감 · 시각 꼴을 보고, 시즌 전체에서 대상을 센다. 없으면 409', 'NewGradApplicantService.regenerateCheck'], ['그 면접 종류의 기다리던 줄을 그만두고, 대상마다(지원자 × 면접 종류) 생성 요청 줄을 넣는다. 시작 일시는 지금 또는 정한 시각', 'GenRequests.cancelApplicants\nGenRequests.applicant'],
       ] },
-      { t: '차례로 접수하기(15초마다)', rows: [
-        ['시작 시각이 된 예약을 모은다. 방금 만든 것이 실패였으면 10분 쉰다', 'Schedules.newGradSubmit\nNewGradRegenPlanRunner.runOnce'],
-        ['만드는 중인 수가 동시 수(기본 1)보다 적을 때만 접수한다', 'NewGradGeneration.activeCount'],
-        ['예약이 여럿이면 번갈아 하나씩, 면접일이 가까운 것부터 접수한다', 'NewGradApplicantService.submitNextOfPlan'],
+      { t: '차례로 접수하기(줄을 넣으면 바로, 그 뒤 15초마다 본다)', rows: [
+        ['시작 일시가 된 줄을 우선순위대로 하나 가져간다. 방금 끝난 것이 실패였으면 다음 지원자는 10분 쉰다', 'Schedules.generationRequests\nGenRequestDispatcher.poll'],
+        ['한 번에 generation-parallel(기본 1)개만 돈다. 신입 · 경력과 다른 만들기가 같은 줄에 선다(한 명을 누른 것이 먼저)', 'GenRequestDispatcher.claimNext'],
+        ['면접일이 가까운 지원자부터, 차례가 오면 아직 확인이 필요한지 다시 보고 접수한다', 'NewGradApplicantService.nearest\nNewGradApplicantService.submitRegenOf'],
         ['그 면접 종류의 리포트를 먼저 다시 만들고 그것으로 질문을 만든다', 'NewGradGeneration'],
-        ['더 접수할 것이 없으면 예약 줄을 지운다', 'NewGradApplicantService.clearRegenPlan'],
-      ], note: ['예약한 뒤에 한 번이라도 접수한 것은 실패해도 다시 접수하지 않는다(REGEN_REQ_DT 와 묶음의 REG_DT 를 견준다).'] },
+        ['기다리는 줄이 없으면 예약 보기에서 사라진다(줄은 끝난 기록으로 남는다)', 'NewGradApplicantService.regenPlanView'],
+      ], note: ['예약한 뒤에 한 번이라도 접수한 것은 실패해도 다시 접수하지 않는다(줄의 REG_DT 와 묶음의 REG_DT 를 견준다).'] },
       { t: '질문 엑셀 줄 만들기(읽기만)', rows: [
         ['상태가 정상(OK)인 묶음만 고른다. 빠진 지원자는 까닭별로 센다', 'NewGradApplicantService.questionExport'], ['질문마다 한 줄. 면접일 → 조 → 순번 → 면접 종류 → 질문 순서이고, 일정이 없으면 맨 뒤다', 'NewGradApplicantService.questionExport'],
       ] },
     ],
-    tables: [['ITV_NEW_REGEN_SCHD', '예약 · 취소 · 다 접수함', '시즌 × 면접 종류마다 한 줄. 넣기 · 고치기 · 줄을 실제로 지우기'], ['ITV_NEW_TYPE_RPT\nITV_NEW_QST_MST', '하나 접수할 때', '새 줄 넣기. 만든 사람은 예약한 사람이다']],
+    tables: [['ITV_GEN_REQ', '예약 · 취소 · 접수', '지원자 × 면접 종류마다 한 줄. 넣기 · 상태 고치기(줄을 지우지 않는다)'], ['ITV_NEW_TYPE_RPT\nITV_NEW_QST_MST', '하나 접수할 때', '새 줄 넣기. 만든 사람은 예약한 사람이다']],
     errors: [['400', 'VALIDATION', '시각 꼴이 틀렸거나 없는 면접 종류다'], ['404', 'SCHEDULE_DAY_NOT_FOUND', '그날 면접 보는 지원자가 없다(엑셀)'], ['409', 'QUESTION_NOTHING', '다시 만들 것이 없다. 예약도 하지 않는다'], ['409', 'QUESTION_EXPORT_EMPTY', '정상인 질문이 없다'], ['409', 'SEASON_CLOSED', '마감한 시즌이다(다시 만들기 · 취소)']],
     check: [
       '테스트: NewGradKindRegenerateTest · NewGradNightBatchTest · NewGradApiTest',

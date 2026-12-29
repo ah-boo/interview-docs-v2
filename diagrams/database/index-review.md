@@ -124,7 +124,7 @@
 
 기본 키 53개도 인덱스다. 복합 기본 키의 앞 칸이 조인 · 조회에 그대로 쓰인다(예: 신입 표의 `RECRT_ID` + `APLCNT_NO`, 경력 지원자 하위 표의 `APLCNT_NO` + `SEQ`, `ITV_EXP_INTV_SCHD_INTVR` 의 `INTV_ID` + `USR_ID`).
 
-기본 키 말고 인덱스가 없는 표는 14개다: 경력 지원자와 그 하위 표 여섯(`ITV_EXP_APLCNT_MST` · `…_EDU` · `…_WORK_CARR` · `…_RSCH_CARR` · `…_LANG_CERT` · `…_ACT` · `…_MOTV`), `ITV_NEW_INTVR_GRP`, `ITV_NEW_REGEN_SCHD`, `ITV_PERM_MST`, `ITV_PERSONA_MST`, 설정 셋(`ITV_QST_GEN_SET` · `ITV_FLW_SET` · `ITV_RPT_SET`). 모두 기본 키로 찾는 표라 매퍼에서 모자란 곳은 보이지 않았다.
+기본 키 말고 인덱스가 없는 표는 13개다(2026-12-29: 없앤 `ITV_NEW_REGEN_SCHD` 를 뺐다. 새 표 `ITV_GEN_REQ` 는 인덱스 셋: 상태 + 시작 일시, 대상 ID, 구분 + 지원자 번호): 경력 지원자와 그 하위 표 여섯(`ITV_EXP_APLCNT_MST` · `…_EDU` · `…_WORK_CARR` · `…_RSCH_CARR` · `…_LANG_CERT` · `…_ACT` · `…_MOTV`), `ITV_NEW_INTVR_GRP`, `ITV_PERM_MST`, `ITV_PERSONA_MST`, 설정 셋(`ITV_QST_GEN_SET` · `ITV_FLW_SET` · `ITV_RPT_SET`). 모두 기본 키로 찾는 표라 매퍼에서 모자란 곳은 보이지 않았다.
 
 ## 3. 없어 보이는 인덱스 (제안)
 

@@ -47,7 +47,7 @@ module.exports = [
         ['없던 지원자는 넣는다. 달라진 지원자는 첨부파일 · 리포트 · 질문에 지움 표시를 하고 정보를 바꾼다', 'ExpStore.add\nExpStore.update'],
         ['첨부파일 목록을 받기 전(WAITING)으로 넣는다', 'ExpAttachments.add'],
         ['지원자마다의 결과와 건수를 적는다', 'ExpImportResult'],
-        ['만들 수 있는 지원자의 리포트 · 질문을 시작한다', 'ExpAutoGeneration.ensure'],
+        ['만들 수 있는 지원자의 리포트 · 질문을 본다. 사람이 누른 가져오기면 바로 시작하고, 작업이 스스로 가져온 것이면 생성 요청 줄만 세운다(21시부터 한 명씩)', 'ExpAutoGeneration.ensure\nGenRequests.applicant'],
       ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 두고 리포트와 질문을 만들지 않는다.'] },
     ],
     tables: [
@@ -91,6 +91,7 @@ module.exports = [
     steps: [
       { t: '저절로 만들기(가져온 뒤 · 첨부파일이 끝난 뒤)', rows: [
         ['만들 수 있는지 본다: 유형이 있고, 마지막 면접일이 안 지났고, 첨부파일이 모두 끝났다', 'ExpAutoGeneration.ensure'],
+        ['작업이 스스로 가져온 것은 지원자마다 생성 요청 줄을 세우고(ITV_GEN_REQ. 우선순위 3), 자동 생성 시간대(21:00 ~ 06:00)에 차례가 오면 다시 보고 시작한다. 신입과 번갈아 한 명씩 돈다(2026-12-29)', 'GenRequestDispatcher.poll\nExpAutoGeneration.expand'],
         ['공통 줄: 쓴 첨부파일을 적고, 학력 · 경력 요약을 Agent 에 시켜(POST /experienced/career_summary, 지원자마다 한 번) 내용 칸에 넣는다. 못 만들면 다시 시도하고 끝내 안 되면 요약 없이 끝낸다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
         ['공통이 끝나면 면접 종류마다 Agent 를 한 번 부른다(POST /experienced/pre_report). 지원자 번호 · 유형 · 면접 유형만 보내고, Agent 가 만드는 동안 지원자 자료 · JD · 질문 유형을 읽어 간다', 'ExpGeneration.executeKind\nExpGeneration.kindTarget\nExpAgentLookup.applicant'],
         ['받은 핵심 이력과 검증해야 할 내용을 그 면접 종류의 줄에 넣는다', 'ExpGeneration.saveKindItems'],
@@ -186,7 +187,7 @@ module.exports = [
       ['대상을 고른다: 확인 필요이고, 만들 수 있고, 만드는 중이 아니다. 목록의 regenTargets 와 같은 규칙이다', 'ExperiencedApplicantService.regenTarget'],
       ['질문 묶음을 만드는 중(RUNNING)으로 넣는다', 'ExpGeneration.startDefault'],
       ['그 면접 종류의 리포트를 새로 만든다. 공통 리포트는 쓸 것이 없을 때만 만든다', 'ExpGeneration.ensureKind'],
-      ['커밋한 뒤 리포트, 질문 차례로 돈다(EX-02 의 처리 순서)', 'ExpGenerationRunner.runKind\nExpGenerationRunner.runSet'],
+      ['커밋한 뒤 생성 요청 줄(ITV_GEN_REQ)에 서서 리포트, 질문 차례로 돈다(EX-02 의 처리 순서)', 'GenRequests.piece\nExpGenerationRunner.run'],
       ['결과를 정한다: 대체 질문이 섞이면 FALLBACK, 모자라면 SHORT 다', 'ExpGeneration.finish'],
     ] }],
     tables: [['ITV_EXP_QST_MST', '접수 · 끝', '새 묶음 넣기. 다 만들면 앞 묶음 대신 지금 쓰는 묶음이 된다'], ['ITV_EXP_QST_DTL', '저장', '질문 · 예상 꼬리 질문 넣기'], ['ITV_EXP_TYPE_RPT', '접수', '면접 종류별 리포트 한 줄 넣기']],

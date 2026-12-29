@@ -319,7 +319,7 @@ module.exports = [
         ['받은 글을 저장한다. 글이 모자란 스타일의 묶음은 만드는 중으로 두고 다시 만든다', 'NewGradGeneration.savePersona\nExpGeneration.savePersona'],
       ] },
       { t: '새로 켜거나 더한 스타일의 빠진 묶음 채우기', rows: [
-        ['신입: 저녁 자동 생성이 기본 질문을 다 만든 뒤, 면접일이 가까운 것부터', 'NewGradApplicantService.nearestMissingPersonas'],
+        ['신입: 저녁 자동 생성이 그 지원자에게 만들 기본 질문이 없을 때, 면접일이 가까운 지원자부터', 'NewGradApplicantService.submitNightOf'],
         ['경력: 지원자 정보를 가져올 때', 'ExpAutoGeneration.fillPersonas'],
       ], note: ['잠긴 면접과 기본 질문을 만드는 중인 면접은 건너뛴다. 이미 실패한 묶음도 있는 것으로 보아 다시 만들지 않는다.'] },
     ],
@@ -530,11 +530,11 @@ module.exports = [
       { t: '모델 · 저녁 자동 생성', rows: [
         ['Agent 의 GET /health 가 준 모델을 옮긴다. 저장하지 않는다', 'AiModelService.models'],
         ['남은 수와 그 시간의 결과를 센다', 'BriefingNightBatch.status\nNewGradNightBatch'],
-      ], note: ['도는 시간은 21:00 ~ 06:00, 한 번에 하나, 실패하면 10분 쉰다(app.briefing.night). 실패한 질문은 밤에 다시 만들지 않는다.'] },
+      ], note: ['도는 시간은 21:00 ~ 06:00, 한 번에 하나, 실패하면 10분 쉰다(app.briefing.night). 실패한 질문은 밤에 다시 만들지 않는다.', '2026-12-29: 만들 지원자를 생성 요청 표(ITV_GEN_REQ)에 한 명씩 세워 돌린다. 경력의 자동 생성도 같은 줄에서 신입과 번갈아 돈다.'] },
     ],
     tables: [
       ['ITV_EXP_INTV_RPT\nITV_EXP_INTV_SESS', '시스템 상태', '읽기'],
-      ['ITV_NEW_QST_MST\nITV_NEW_REGEN_SCHD', '저녁 자동 생성', '읽기'],
+      ['ITV_NEW_QST_MST\nITV_GEN_REQ', '저녁 자동 생성', '읽기'],
     ],
     save: ['모델을 바꾸는 API 는 없다. Agent 의 설정 파일로 바꾼다.', '모델의 주소와 키는 응답에 넣지 않는다.'],
     check: [

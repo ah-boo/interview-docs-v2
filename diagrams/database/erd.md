@@ -4,6 +4,8 @@
 > 근거: backend `db/oracle/schema.sql`(표 55개 · 기본 키 · 인덱스), `db/oracle/design-constraints.sql`(참조 주석 66개 · CHECK 212개 · 표 설명), `docs/erd.md`, `docs/database.md`, `docs/db-naming-rule.md`.
 > 만든 방법: skill `database-schema-designer` 의 순서(엔티티 → 관계 → 공통 관심사 → Mermaid `erDiagram`)를 지금 스키마에 거꾸로 적용했다.
 
+> **2026-12-29: 생성 요청 표 `ITV_GEN_REQ` 를 더하고 신입의 다시 만들기 예약 표 `ITV_NEW_REGEN_SCHD` 를 없앴다**(표 55개 그대로. 1장 · 5장). 사전 리포트 · 질문 만들기의 요청이 모두 이 표에 줄을 서고, 예약은 그 표의 기다리는 줄이다.
+
 > **2026-12-23: 신입 JD 표 `ITV_NEW_JD_MST` 를 더했다**(표 54개. 3.1절 · 5장). **같은 날 프롬프트 표 `ITV_PROMPT_MST` 도 더했다**(표 55개. 2장 · 5장). 머리말의 수도 이 날 기준으로 고쳤다(만든 날에는 표 53개 · CHECK 209개).
 
 > **2026-12-22: 외래 키 제약은 걸지 않기로 했다.** 관계는 그대로이고, 어느 칸이 어느 표를 가리키는지는 `design-constraints.sql` 의 `-- 참조(제약 없음)` 주석에 있다. 맞추는 것은 서버가 하고, 부모 없는 줄은 `check-references.sql` 로 찾는다(backend `docs/database.md` 3장).
@@ -60,6 +62,34 @@ erDiagram
 
 - `USERS` · `DEPARTMENT` 는 사내에 이미 있는 표라 `schema.sql` 에 없다(backend `docs/inhouse-hr-tables.md`). 그림에는 가리키는 칸만 적었다.
 - ID 를 만드는 시퀀스는 네 개다: `ITV_CMN_SEQ`(공통) · `ITV_NEW_SEQ`(신입) · `ITV_EXP_SEQ`(경력) · `ITV_QST_SEQ`(질문). ID 는 `머리글자 3 + 날짜 8 + 번호 8` 꼴의 글자다(예 `PMA2026120500000001`).
+
+### 생성 요청 (2026-12-29)
+
+```mermaid
+erDiagram
+    ITV_NEW_RECRT_MST ||..o{ ITV_GEN_REQ : "신입 요청의 채용 시즌"
+    ITV_GEN_REQ {
+        string GEN_REQ_ID PK "생성 요청 ID(GRQ...)"
+        string RECRT_ID FK "채용 시즌 ID(신입만)"
+        string APLCNT_NO "지원자 번호"
+        string TRACK "구분(NEW_GRAD, EXPERIENCED)"
+        string REQ_TYPE "요청 구분(APPLICANT, REPORT, KIND, SET, SELECTED)"
+        string INTV_TYPE_CD "면접 종류 코드"
+        string TRGT_ID "대상 ID(만들 결과 줄)"
+        number PRIO "우선순위(1 한 명, 2 여러 명 · 예약, 3 자동)"
+        string REQ_CAUSE "요청 원인"
+        string REQ_GRP_ID "요청 그룹 ID"
+        timestamp STRT_DT "시작 일시"
+        string REQ_STAT "요청 상태"
+        number ATMPT_CNT "시도 횟수"
+        timestamp LAST_ATMPT_DT "마지막 시도 일시"
+        string FAIL_RSN "실패 사유"
+        timestamp END_DT "종료 일시"
+    }
+```
+
+- `ITV_GEN_REQ` 는 신입 · 경력이 같이 쓴다. `APLCNT_NO` 는 구분에 따라 신입 지원자 또는 경력 지원자를, `TRGT_ID` 는 요청 구분에 따라 사전 리포트 · 면접 종류별 리포트 · 질문 묶음 표의 줄을 가리킨다(참조 주석은 채용 시즌 하나뿐이다).
+- 전체 ERD(`20-db-erd.html`)에서는 채용 시즌을 가리키는 선 때문에 신입 구역(옛 예약 표의 자리)에 그렸다.
 
 ## 2. 에이전트 · 질문 설정
 
@@ -149,7 +179,6 @@ erDiagram
 ```mermaid
 erDiagram
     ITV_NEW_RECRT_MST ||--o{ ITV_NEW_APLCNT_MST : "시즌의 지원자"
-    ITV_NEW_RECRT_MST ||--o{ ITV_NEW_REGEN_SCHD : "다시 만들기 예약"
     ITV_NEW_RECRT_MST ||--o{ ITV_NEW_INTVR_GRP : "평가위원조"
     ITV_NEW_APLCNT_MST ||..o| ITV_NEW_APLCNT_INFO : "기본사항(지원자당 한 줄)"
     ITV_NEW_JD_MST |o..o{ ITV_NEW_APLCNT_MST : "지원부문 · 지원직군이 같은 JD"
@@ -180,12 +209,6 @@ erDiagram
         clob RCMD_CRS_TXT "추천 과목"
         clob NEED_CMPTNC_TXT "필요역량"
         clob PREF_CMPTNC_TXT "우대역량"
-    }
-    ITV_NEW_REGEN_SCHD {
-        string RECRT_ID PK, FK "채용 시즌 ID"
-        string INTV_TYPE_CD PK "면접 종류 코드"
-        timestamp REGEN_SCHD_DT "예약 일시"
-        string REGEN_REQ_ID "요청자 ID"
     }
     ITV_NEW_APLCNT_MST {
         string RECRT_ID PK, FK "채용 시즌 ID"
@@ -638,12 +661,13 @@ erDiagram
 
 ## 5. 표 목록 (55개)
 
-### 공통 · 계정 (2)
+### 공통 · 계정 (3)
 
 | 표 | 무엇을 담는가 |
 | --- | --- |
 | `ITV_PERM_MST` | 권한. 관리자 · 면접위원 두 줄 |
 | `ITV_PERM_ASGN` | 사람 또는 부서에 권한을 준 기록. 거두거나 만료되면 줄을 지운다 |
+| `ITV_GEN_REQ` | 생성 요청(2026-12-29). 사전 리포트 · 질문 만들기의 요청 하나가 한 줄. 신입 · 경력이 같이 쓴다. 우선순위 · 시작 일시 · 상태 · 실패 사유를 담고, 서버가 차례대로 꺼내 Agent 를 부른다. 신입의 예약한 다시 만들기도 이 표의 기다리는 줄이다 |
 
 ### 에이전트 · 질문 설정 (8)
 
@@ -658,12 +682,11 @@ erDiagram
 | `ITV_PERSONA_MST` | 면접 페르소나(말투 · 질문 길이 · 지침) |
 | `ITV_PROMPT_MST` | 프롬프트. AI 작업에 보내는 시스템 · 사용자 프롬프트 한 벌. Agent 가 작업 이름으로 읽어 간다(없으면 Agent 의 파일 프롬프트). 쓰는 화면은 없다 |
 
-### 신입 (20)
+### 신입 (19)
 
 | 표 | 무엇을 담는가 |
 | --- | --- |
 | `ITV_NEW_RECRT_MST` | 채용 시즌. 신입 채용 한 번 |
-| `ITV_NEW_REGEN_SCHD` | 다시 만들기 예약. 시즌 · 면접 종류마다 하나 |
 | `ITV_NEW_JD_MST` | 신입 JD. 사업부 × 직무마다 최신 한 줄(직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량). 시즌에 매이지 않는다 |
 | `ITV_NEW_APLCNT_MST` | 신입 지원자. 시즌마다 지원자 한 명 |
 | `ITV_NEW_APLCNT_INFO` | 기본사항(지원자당 한 줄) |

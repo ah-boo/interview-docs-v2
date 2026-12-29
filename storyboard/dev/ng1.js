@@ -52,7 +52,7 @@ module.exports = [
       ['ITV_NEW_RECRT_MST', '목록 · 자동 작업', '읽기. 자동 작업은 STAT · DEL_YN · 수정자 · 수정일을 바꾼다'],
       ['ITV_NEW_APLCNT_MST\nITV_NEW_APLCNT_INFO', '목록', '읽기(지원자 수 · 유형)'],
       ['ITV_NEW_APLCNT_SCHD\nITV_NEW_INTVR_GRP\nITV_NEW_INTVR_SCHD', '목록', '읽기(조 · 면접위원 · 면접일)'],
-      ['ITV_NEW_REGEN_SCHD', '자동 마감 · 삭제', '그 시즌의 예약 줄을 실제로 지운다'],
+      ['ITV_GEN_REQ', '자동 마감 · 삭제', '그 시즌의 기다리는 생성 요청 줄을 건너뜀(SKIPPED)으로 돌린다'],
     ],
     save: ['마감한 시즌의 상태는 자동 작업도 다시 바꾸지 않는다. 다시 여는 기능이 없다.', '시즌 API 는 모두 관리자만 쓴다(hasRole ADMIN).'],
     check: ['테스트: NewGradSeasonTest · NewGradSeasonScheduleTest · NewGradSeasonCloserLockTest'] },
@@ -109,7 +109,7 @@ module.exports = [
       ['ITV_NEW_RECRT_MST', '등록', '넣기(STAT = READY)'],
       ['ITV_NEW_RECRT_MST', '마감', 'STAT · 수정자 · 수정일만 바꾼다'],
       ['ITV_NEW_RECRT_MST', '지우기', '지움 표시(DEL_YN = Y)'],
-      ['ITV_NEW_REGEN_SCHD', '마감 · 지우기', '그 시즌의 예약 줄을 실제로 지운다'],
+      ['ITV_GEN_REQ', '마감 · 지우기', '그 시즌의 기다리는 생성 요청 줄을 건너뜀(SKIPPED)으로 돌린다'],
     ],
     save: [
       '시즌 안의 내용을 바꾸는 API 는 NewGradSeasons.writable 로 시즌을 찾는다. 마감이면 409 SEASON_CLOSED 로 막힌다.',
@@ -242,15 +242,15 @@ module.exports = [
       ['interviewType', '', 'JOB · PERSONALITY. 화면은 늘 보낸다. 없으면 공통 리포트가 없는 지원자의 모든 면접 종류'],
     ], res: [['applicants', '대상 지원자 수'], ['sets', '만들 질문 묶음 수(지원자 × 면접 종류)'], ['skippedLocked', '면접일이 지나 건너뛴 지원자 수'], ['interviewType', '고른 면접 종류. 없으면 null']] }],
     steps: [
-      { t: '접수(첫 지원자만 바로, 나머지는 차례로)', rows: [
+      { t: '접수(지원자마다 생성 요청 줄을 세우고 차례로)', rows: [
         ['시즌이 마감이 아닌지, 면접 종류가 맞는지 본다', 'NewGradSeasons.writable\nNewGradApplicantService.kindOf'],
         ['대상을 센다. 공통 리포트나 그 면접 종류의 리포트가 없거나 실패이고, 잠기지 않았고, 만드는 중이 아닌 지원자다', 'NewGradBriefFill.request\nNewGradBriefFill.targets'],
-        ['누른 것을 서버 메모리에 적는다(시즌 × 면접 종류마다 하나)', 'NewGradBriefFill.requests'],
-        ['면접일이 가장 가까운 지원자 한 명을 접수하고 답을 준다', 'NewGradBriefFill.submitNext'],
-        ['15초마다 만드는 중인 질문 묶음이 parallel(기본 1)보다 적으면 다음 지원자를 접수한다', 'Schedules.newGradSubmit\nNewGradBriefFill.runOnce'],
-        ['남은 지원자가 없거나 시즌을 마감 · 삭제했으면 끝낸다', 'NewGradBriefFill.submitNext'],
+        ['대상 지원자마다 생성 요청 줄을 넣고 답을 준다(ITV_GEN_REQ. 지원자 줄 FILL, 우선순위 2). 같은 것을 다시 누르면 기다리던 줄을 새 줄로 바꾼다', 'NewGradBriefFill.request\nGenRequests.applicant'],
+        ['줄을 꺼내는 곳이 면접일이 가까운 지원자부터 한 명씩 가져간다. 한 번에 generation-parallel(기본 1)개만 돈다', 'GenRequestDispatcher.poll\nNewGradApplicantService.nearest'],
+        ['차례가 오면 그 지원자가 아직 대상인지 다시 보고 접수한다. 그 사이 다른 길로 접수됐으면 건너뛴다', 'NewGradGenerationRunner.run\nNewGradBriefFill.submitOf'],
+        ['시즌을 마감 · 삭제하면 기다리는 줄을 그만둔다', 'NewGradSeasonService.clearPlan\nGenRequests.cancelApplicants'],
       ], note: [
-        '방금 끝난 질문 묶음이 실패였으면 failure-pause-minutes(10분) 동안 새로 접수하지 않는다. 접수가 잇달아 5번 오류 나면 그만둔다.',
+        '방금 끝난 것이 실패였으면 failure-pause-minutes(10분) 동안 다음 지원자를 시작하지 않는다. 한 명을 누른 다시 만들기는 이 줄보다 먼저 돈다(우선순위 1).',
         '한 번 누른 것에서 같은 지원자는 한 번만 접수한다. 실패한 지원자는 단추를 다시 눌러야 잡힌다.',
       ] },
       { t: '지원자 한 명 만들기(사전 리포트 → 질문. 2026-12-24 부터 새 Agent)', rows: [
@@ -288,7 +288,7 @@ module.exports = [
     ],
     check: [
       '테스트: NewGradKindRegenerateTest · NewGradGenerationTest · NewGradRetryClaimTest · NewGradAgentLookupTest · test_dsagent_new_grad.py',
-      '남은 문제: 남은 지원자는 누른 서버의 메모리에만 있다. 서버가 멈추면 다시 눌러야 하고, 서버가 여러 대면 briefFilling 도 누른 서버만 안다.',
+      '2026-12-29: 남은 지원자를 DB 의 생성 요청 표에 적는다. 서버가 멈췄다 떠도 이어서 접수하고, 서버가 여러 대여도 briefFilling 이 같다(앞에는 누른 서버의 메모리에만 있었다).',
       '남은 문제: 리포트를 만든 AI 모델 이름과 JD 를 실제로 썼는지를 새 Agent 가 알려 주지 않아 저장하지 않는다(AI_MODEL_NM 은 비어 있다).',
       '사내에서 할 것: 새 Agent 는 사전 리포트 한 번에 AI 를 네 번 부른다. 사내 모델이 느리면 제한 시간(300초)을 늘린다.',
     ] },
