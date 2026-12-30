@@ -21,7 +21,7 @@
 </head>
 <body>
 <h1>면접 방의 음성 · 전사 · 리포트 구조</h1>
-<p class="lead">경력 면접 기준. 음성은 Agent 메모리에만 있다가 지워지고, 글은 백엔드를 거쳐 DB에 남는다.</p>
+<p class="lead">경력 면접 기준. 음성은 Agent 서버의 디스크에 쌓이고, 글은 백엔드를 거쳐 DB에 남는다. (2026-12-30 에 바뀐 Agent 기준)</p>
 
 <svg viewBox="0 0 1120 620" role="img" aria-label="브라우저, Agent 서버, 사내 AI 모델, 백엔드, Oracle DB 사이의 흐름">
   <defs>
@@ -46,17 +46,17 @@
   <text x="478" y="70" font-size="13" fill="#555">Python · 음성과 AI 담당</text>
   <text x="378" y="94" font-size="13">받아 적기 · 다듬기 · 화자 판정 · 꼬리 질문 · 리포트 작성</text>
   <rect x="378" y="112" width="364" height="160" fill="#f3f5fb" stroke="#1428A0" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <text x="394" y="138" font-size="14" font-weight="600" fill="#1428A0">메모리에만 있는 것 (저장하지 않음)</text>
-  <text x="394" y="166" font-size="13">방 전체 음성</text>
-  <text x="514" y="166" font-size="13" fill="#555">60분에 약 115MB. 사후 STT 뒤 삭제</text>
+  <text x="394" y="138" font-size="14" font-weight="600" fill="#1428A0">Agent 서버에만 있는 것</text>
+  <text x="394" y="166" font-size="13">방 녹음 파일</text>
+  <text x="514" y="166" font-size="13" fill="#555">디스크. 60분 약 115MB. 안 지움</text>
   <text x="394" y="190" font-size="13">발화 버퍼</text>
   <text x="514" y="190" font-size="13" fill="#555">말이 끝날 때까지. 최대 15초</text>
-  <text x="394" y="214" font-size="13">실시간 전사 목록</text>
-  <text x="514" y="214" font-size="13" fill="#555">같은 내용이 DB에도 있음</text>
-  <text x="394" y="238" font-size="13">방 정보 · 용어</text>
-  <text x="514" y="238" font-size="13" fill="#555">백엔드에서 받아 온 것</text>
-  <text x="394" y="260" font-size="13">질문 색인</text>
-  <text x="514" y="260" font-size="13" fill="#555">준비된 질문과 맞춰 보기</text>
+  <text x="394" y="214" font-size="13">방의 대화</text>
+  <text x="514" y="214" font-size="13" fill="#555">메모리. 같은 내용이 DB에도 있음</text>
+  <text x="394" y="238" font-size="13">방 정보 · 질문</text>
+  <text x="514" y="238" font-size="13" fill="#555">메모리. 백엔드에서 받아 온 것</text>
+  <text x="394" y="260" font-size="13">리포트 작업</text>
+  <text x="514" y="260" font-size="13" fill="#555">메모리. 다시 켜면 사라짐</text>
 
   <!-- 모델 -->
   <rect x="880" y="60" width="210" height="180" fill="#fff" stroke="#111" stroke-width="1.5"/>
@@ -64,7 +64,7 @@
   <text x="896" y="126" font-size="13" font-weight="600">Whisper</text>
   <text x="896" y="146" font-size="13" fill="#555">음성 청크를 글로</text>
   <text x="896" y="182" font-size="13" font-weight="600">LLM</text>
-  <text x="896" y="202" font-size="13" fill="#555">다듬기 · 화자 판정</text>
+  <text x="896" y="202" font-size="13" fill="#555">다듬기 · 화자 · 질문 맞추기</text>
   <text x="896" y="222" font-size="13" fill="#555">꼬리 질문 · 리포트</text>
 
   <!-- 백엔드 -->
@@ -81,8 +81,8 @@
   <text x="896" y="410" font-size="16" font-weight="600">Oracle DB</text>
   <text x="896" y="446" font-size="13" font-weight="600">받아 적은 말</text>
   <text x="896" y="466" font-size="12" fill="#555">ITV_EXP_INTV_UTTR</text>
-  <text x="896" y="488" font-size="13">LIVE 실시간판</text>
-  <text x="896" y="508" font-size="13">POST 보정판</text>
+  <text x="896" y="488" font-size="13">LIVE 면접 중</text>
+  <text x="896" y="508" font-size="13">POST 면접 뒤 다시</text>
   <text x="896" y="544" font-size="13" font-weight="600">AI 리포트</text>
   <text x="896" y="564" font-size="12" fill="#555">ITV_EXP_INTV_RPT</text>
 
@@ -99,12 +99,12 @@
   <!-- Agent → 백엔드 -->
   <line x1="500" y1="290" x2="500" y2="398" stroke="#111" stroke-width="1.4" marker-end="url(#a)"/>
   <text x="512" y="336" font-size="13" font-weight="600">③ 전사 저장 요청</text>
-  <text x="512" y="356" font-size="12" fill="#555">발화마다 · 면접 뒤 보정판</text>
+  <text x="512" y="356" font-size="12" fill="#555">발화마다</text>
 
   <!-- 백엔드 → Agent -->
   <line x1="700" y1="400" x2="700" y2="292" stroke="#111" stroke-width="1.4" marker-end="url(#a)"/>
-  <text x="712" y="336" font-size="13" font-weight="600">④ 방 마무리 · 리포트 요청</text>
-  <text x="712" y="356" font-size="12" fill="#555">DB의 전사 전체를 실어 보냄</text>
+  <text x="712" y="336" font-size="13" font-weight="600">④ 리포트 맡기기</text>
+  <text x="712" y="356" font-size="12" fill="#555">면접 키만 보내고 끝났는지 물어봄</text>
 
   <!-- 백엔드 ↔ DB -->
   <line x1="762" y1="485" x2="878" y2="485" stroke="#111" stroke-width="1.4" marker-start="url(#a)" marker-end="url(#a)"/>
@@ -123,19 +123,19 @@
 <h2>면접 중</h2>
 <table>
   <tr><th></th><th>단계</th><th>일어나는 일</th></tr>
-  <tr><td class="n">①</td><td class="w">음성 받기</td><td>브라우저가 마이크 음성을 Agent에 계속 보낸다. Agent는 같은 음성을 두 곳에 모은다: 지금 발화를 담는 짧은 버퍼, 면접 전체를 담는 긴 보관소.</td></tr>
-  <tr><td class="n"></td><td class="w">받아 적기</td><td>말이 끝나면(조용한 구간 0.7초) 그 발화를 Whisper에 보내 글로 바꾸고, LLM으로 다듬고 말한 사람을 정한다.</td></tr>
+  <tr><td class="n">①</td><td class="w">음성 받기</td><td>브라우저가 마이크 음성을 Agent에 계속 보낸다. Agent는 같은 음성을 두 곳에 모은다: 지금 발화를 담는 짧은 버퍼, 면접 전체를 담는 녹음 파일.</td></tr>
+  <tr><td class="n"></td><td class="w">받아 적기</td><td>말이 끝나면(조용한 구간 0.7초) 그 발화를 Whisper에 보내 글로 바꾸고, LLM으로 다듬고 말한 사람을 정한다. 면접위원의 말이면 LLM을 한 번 더 불러 준비된 질문과 맞춘다. 지원자 답 뒤에 2.5초 조용하고 답이 40자 이상이면 꼬리 질문을 만든다.</td></tr>
   <tr><td class="n">②</td><td class="w">화면에 보이기</td><td>받아 적은 글과 꼬리 질문 추천을 브라우저에 보낸다.</td></tr>
-  <tr><td class="n">③</td><td class="w">저장</td><td>같은 글을 백엔드에 보내고, 백엔드가 DB에 실시간판(LIVE)으로 한 줄씩 넣는다.</td></tr>
+  <tr><td class="n">③</td><td class="w">저장</td><td>같은 글을 백엔드에 보내고, 백엔드가 DB에 면접 중의 말(LIVE)로 한 줄씩 넣는다. 저장에 실패해도 면접은 계속되고, 그 말을 다시 보내지는 않는다.</td></tr>
 </table>
 
 <h2>면접 뒤</h2>
 <table>
   <tr><th></th><th>단계</th><th>일어나는 일</th></tr>
-  <tr><td class="n">④</td><td class="w">1차 리포트</td><td>백엔드가 방을 마무리하라고 Agent에 알리고, DB의 실시간판 전사 전체를 실어 리포트를 요청한다. 리포트가 바로 나온다.</td></tr>
-  <tr><td class="n"></td><td class="w">사후 STT</td><td>Agent가 메모리의 면접 전체 음성을 처음부터 다시 받아 적는다(청크 최대 28초). 다듬기와 화자 판정도 다시 한다.</td></tr>
-  <tr><td class="n">③</td><td class="w">보정판 저장</td><td>결과를 백엔드에 보내고, 백엔드가 DB에 보정판(POST)으로 넣는다. Agent는 음성을 지운다.</td></tr>
-  <tr><td class="n">④</td><td class="w">2차 리포트</td><td>백엔드가 DB의 보정판 전사 전체를 실어 리포트를 다시 요청한다. 1차 리포트를 덮어쓴다.</td></tr>
+  <tr><td class="n">④</td><td class="w">리포트 맡기기</td><td>백엔드가 면접 키만 보내 Agent에 리포트를 맡기고, 끝났는지 5초마다 물어본다. Agent는 백엔드에서 면접 기록 · 리포트 작성 설정 · 사전 리포트를 읽는다.</td></tr>
+  <tr><td class="n"></td><td class="w">다시 받아 적기</td><td>Agent가 녹음 파일을 처음부터 60초씩 다시 받아 적고, LLM으로 화자를 나눈다. 면접 중에 받아 적은 말은 쓰지 않는다. 녹음이 없으면 리포트는 바로 실패로 끝난다.</td></tr>
+  <tr><td class="n"></td><td class="w">리포트 쓰기</td><td>그 대화로 LLM이 리포트를 한 번 쓴다. 녹음 파일은 그대로 남는다(지우는 일은 서버 운영에서 정한다).</td></tr>
+  <tr><td class="n"></td><td class="w">저장</td><td>백엔드가 결과를 받아 다시 받아 적은 대화(POST)와 리포트를 DB에 함께 넣는다.</td></tr>
 </table>
 </body>
 </html>

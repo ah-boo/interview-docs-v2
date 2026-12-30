@@ -3,9 +3,9 @@
 const path = require('path'), fs = require('fs'), { execSync } = require('child_process');
 const { createDeck, C } = require('./lib.js'), { STEPS } = require('./flows.js'), src = require('./dev/source.js');
 const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'build/screens.json'), 'utf8'));
-const DAY = '2026-12-23', OUT = process.argv[2] || __dirname, only = process.argv.slice(3), rev = (r) => execSync(`git -C "${path.join(__dirname, '../..', `interview-${r}-v2`)}" rev-parse --short HEAD`).toString().trim();
+const DAY = '2026-12-24', OUT = process.argv[2] || __dirname, only = process.argv.slice(3), rev = (r) => execSync(`git -C "${path.join(__dirname, '../..', `interview-${r}-v2`)}" rev-parse --short HEAD`).toString().trim();
 const REV = `backend ${rev('backend')} · frontend ${rev('frontend')} · agent ${rev('agent')}`;
-const d = createDeck({ footer: `DSInterview 개발 명세서 · ${DAY} · ${REV}` }), { X0, XW, TOP, BOTTOM } = d;
+const d = createDeck({ footer: `DSInterview 개발 명세서 · 2026-12-30 · ${REV}` }), { X0, XW, TOP, BOTTOM } = d;
 const FLOW = { ng: '신입 흐름', ex: '경력 흐름', cfg: '기준 정하기' }, FS = 9.5, GAP = 0.35, CW = (XW - GAP) / 2, B0 = BOTTOM - 0.02;
 const png = (id) => { const f = path.join(__dirname, 'build', `${id}.png`), b = fs.readFileSync(f); return { f, r: b.readUInt32BE(20) / b.readUInt32BE(16) }; };
 const chW = (ch) => (ch.charCodeAt(0) > 0x2000 && ch !== '…' ? 0.137 : ch === ' ' ? 0.05 : /[A-Z_]/.test(ch) ? 0.092 : 0.073);
@@ -119,7 +119,7 @@ function unit(u, role) {
 // ── 조립 ──
 const units = (only.length ? only : src.DATA).flatMap((n) => src.check(n).units);
 let role = '', tocS = [], toc = [];
-if (!only.length) { d.cover('DSInterview\n개발 명세서', `화면 · API · 처리 순서 · DB · 오류 | ${DAY} 기준`); page++; tocS = [slide('목차'), slide('목차 (이어짐)')]; }
+if (!only.length) { d.cover('DSInterview\n개발 명세서', `화면 · API · 처리 순서 · DB · 오류 | 2026-12-30 원본 Agent 에 맞춘 뒤 기준`); page++; tocS = [slide('목차'), slide('목차 (이어짐)')]; }
 units.forEach((u) => { if (u.divider) { d.divider(u.no, u.divider, u.sub); page++; role = u.divider; toc.push([null, `${u.no}  ${role}`, page]); return; } const p = page + 1; unit(u, role); toc.push(u.wins ? [u.wins[0].id, u.title, p] : [u.id ?? '', u.title.replace(/^\S+-\d+\w*\s\s/, ''), p]); });
 if (!only.length) {
   // 부록: API · 표 → 화면. 소스와 글에서 저절로 뽑는다

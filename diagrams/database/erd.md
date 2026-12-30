@@ -84,7 +84,7 @@ erDiagram
     }
     ITV_QST_GEN_SET {
         string AGENT_ID PK, FK "에이전트 ID"
-        number MAX_QST_CNT "최대 질문 수(1~10)"
+        number MAX_QST_CNT "최대 질문 수(신입 1~10 · 경력 1~20)"
         number EXPT_FLW_CNT "예상 꼬리 질문 수(0~4)"
         string BAN_QST "공통 금지 질문"
     }
@@ -329,7 +329,7 @@ erDiagram
         string PRE_RPT_ID FK "사전 리포트 ID"
         string CUR_YN "지금 쓰는 줄인가"
         string GEN_STAT "생성 상태"
-        clob CHK_PNT "확인할 점"
+        clob CHK_PNT "확인할 점(새 Agent: 검증해야 할 내용)"
     }
     ITV_NEW_QST_MST {
         string QST_SET_ID PK "질문 묶음 ID(NGQ...)"
@@ -529,7 +529,7 @@ erDiagram
         string PRE_RPT_ID FK "사전 리포트 ID"
         string CUR_YN "지금 쓰는 줄인가"
         string GEN_STAT "생성 상태"
-        clob CHK_PNT "확인할 점"
+        clob CHK_PNT "확인할 점(새 Agent: 검증해야 할 내용)"
     }
     ITV_EXP_QST_MST {
         string QST_SET_ID PK "질문 묶음 ID(EQS...)"
@@ -656,7 +656,7 @@ erDiagram
 | `ITV_RPT_SET` | 리포트 작성 설정. 지금은 저장 · 조회만 한다 |
 | `ITV_RPT_ITM` | 리포트 항목. 지금은 저장 · 조회만 한다 |
 | `ITV_PERSONA_MST` | 면접 페르소나(말투 · 질문 길이 · 지침) |
-| `ITV_PROMPT_MST` | 프롬프트. AI 작업에 보내는 시스템 · 사용자 프롬프트 한 벌. 읽고 쓰는 곳은 아직 없다 |
+| `ITV_PROMPT_MST` | 프롬프트. AI 작업에 보내는 시스템 · 사용자 프롬프트 한 벌. Agent 가 작업 이름으로 읽어 간다(없으면 Agent 의 파일 프롬프트). 쓰는 화면은 없다 |
 
 ### 신입 (20)
 

@@ -2,7 +2,7 @@
 
 > 다른 문서에 그대로 붙여 쓸 수 있는 간단한 그림 다섯 개다. 그림마다 두 줄 설명이 붙어 있다.
 >
-> 근거: [03-api-contract.md](../../03-api-contract.md)(7 · 10 · 11 · 14 · 17장), [02-architecture.md](../../02-architecture.md) 2장, backend `experienced/schedule/service/ExpSchedule.java` · `experienced/room/entity/ExpInterviewSession.java` · `experienced/report/entity/ExpInterviewReport.java`. 2026-12-21 기준.
+> 근거: [03-api-contract.md](../../03-api-contract.md)(7 · 10 · 11 · 14 · 17장), [02-architecture.md](../../02-architecture.md) 2장, backend `experienced/schedule/service/ExpSchedule.java` · `experienced/room/entity/ExpInterviewSession.java` · `experienced/report/entity/ExpInterviewReport.java`. 2026-12-21 기준이고, Agent 와 닿는 곳은 2026-12-30 기준이다.
 >
 > 화면 이름 "질문 스타일"은 API · DB · 코드에서는 "페르소나"다(2026-12-18 에 화면 글자만 바꿨다).
 
@@ -35,7 +35,7 @@ flowchart LR
 ## 2. 경력 업무 흐름
 
 지원자 정보와 면접 일정은 채용 시스템에서 따로 받아 온다(관리자가 단추를 누를 때와 매일 19:30). 지원자를 받으면 첨부파일 글자 추출에 이어 사전 리포트와 질문을 바로 만든다.
-면접위원이 면접 방을 끝내면 AI 리포트를 만들고, 보정 전사로 다시 만든 리포트가 나오면 면접위원에게 메일을 보낸다(메일이 켜져 있을 때).
+면접위원이 면접 방을 끝내면 녹음 전체를 다시 받아 적어 AI 리포트를 만들고, 저장되면 면접위원에게 메일을 보낸다(메일이 켜져 있을 때).
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ flowchart LR
     extract["첨부파일 글자 추출"]
     prep["준비 상태<br/>사전 리포트 · 질문 · 첨부파일"]
     interview["면접 방<br/>받아 적기 · 꼬리 질문 추천"]
-    report["AI 리포트<br/>실시간 전사 → 보정 전사로 다시"]
+    report["AI 리포트<br/>녹음을 다시 받아 적어 만든다"]
     mail["면접위원에게 메일"]
 
     applicants --> extract --> prep
@@ -63,8 +63,8 @@ flowchart LR
 
 ## 3. 질문이 만들어지는 과정
 
-에이전트 관리에서 면접 종류마다 정한 질문 유형과 질문 생성 설정이 질문을 만들 때 Agent 로 간다. 신입은 저녁 자동 생성이, 경력은 지원자 정보를 받을 때 바로 만든다.
-결과가 개수 부족 · 대체 질문 섞임 · 실패 · 만들기 전이면 "확인 필요"이고 관리자가 면접 종류를 골라 다시 만든다. 기본 질문이 만들어지면 사용 중인 질문 스타일마다 말투만 바꾼 묶음이 따라 만들어진다.
+에이전트 관리에서 면접 종류마다 정한 질문 유형과 질문 생성 설정은 Agent 가 질문을 만들 때 백엔드에서 읽어 간다(2026-12-24). 신입은 저녁 자동 생성이, 경력은 지원자 정보를 받을 때 바로 만든다.
+결과가 개수 부족 · 대체 질문 섞임 · 실패 · 만들기 전이면 "확인 필요"이고 관리자가 면접 종류를 골라 다시 만든다. 질문 스타일별 글은 기본 질문과 함께 만들어지고, 글이 다 오지 않은 스타일만 따로 만든다(2026-12-24. Agent 는 대체 질문을 넣지 않아, 대체 질문 섞임은 앞 방식의 질문을 옮겨 적은 묶음에만 나온다).
 
 ```mermaid
 flowchart TB
@@ -75,13 +75,13 @@ flowchart TB
 
     night["저녁 자동 생성 (신입)<br/>만들기 전 · 다시 만들 것을 면접일 가까운 순으로"]
     expImport["지원자 정보 받기 (경력)<br/>받으면 바로 만든다"]
-    brief["사전 리포트 만들기<br/>실패하면 질문도 만들지 않는다"]
+    brief["사전 리포트 만들기<br/>신입은 실패하면 질문도 만들지 않는다"]
     base["기본 질문 묶음"]
     result{"질문 상태"}
     ok["정상 OK"]
     check["확인 필요<br/>SHORT · FALLBACK · FAILED · NONE"]
     regen["다시 만들기 (관리자)<br/>지원자 한 명 또는 면접 종류별 모두"]
-    styleSet["질문 스타일 묶음<br/>사용 중인 스타일마다 말투만 바꾼다"]
+    styleSet["질문 스타일 묶음<br/>질문과 함께 온 스타일별 글을 넣는다"]
 
     qtype --> brief
     qset --> brief
@@ -139,12 +139,12 @@ stateDiagram-v2
     [*] --> PENDING: 방을 끝냄
     [*] --> SKIPPED: 에이전트가 없거나 꺼짐, 실시간 기능 꺼짐
     PENDING --> RUNNING: 백엔드가 가져감
-    RUNNING --> SUCCEEDED: 리포트 저장
+    RUNNING --> SUCCEEDED: 대화와 리포트 저장
     RUNNING --> RETRY: 실패 (기본 300초 뒤 다시)
     RETRY --> RUNNING: 다시 시도
     RUNNING --> FAILED: 정해 둔 횟수(기본 3번) 모두 실패
-    SUCCEEDED --> PENDING: 보정 전사가 들어옴
-    SUCCEEDED --> [*]: 보정 전사 리포트면 메일 발송
+    RUNNING --> FAILED: 녹음이 없거나 말이 없으면 바로 실패
+    SUCCEEDED --> [*]: 메일 발송
 ```
 
 ## 5. 채용 시즌 상태 (신입)

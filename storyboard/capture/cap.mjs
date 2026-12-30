@@ -104,12 +104,19 @@ if (!only || only === 'ext') {
   await step('EX-02b', () => page.locator('button', { hasText: /첨부파일 \d/ }).first().click()); await esc(); await esc()
   await nav(page, '/agent')
   await step('AG-08', () => page.locator('button[aria-label*="고치기"]').first().click()); await esc()
-  await step('AG-09', () => tbtn('면접 종류 지우기').first().click({ timeout: 2000 })); await esc()
   await step('COM-06', async () => { await page.locator('textarea').first().fill('고친 내용'); await page.locator('a', { hasText: '질문 스타일' }).first().click() })
   await btn('버리기').click(); await page.waitForTimeout(600)
   await nav(page, '/admin'); await page.waitForTimeout(800)
   await step('SY-05', () => page.locator('tbody tr').nth(1).click()); await esc()
   await browser.close()
+  // 면접 종류 지우기: 지원자를 올린 뒤에는 그 면접 종류로 만든 질문이 있어 단추가 꺼진다. 처음 상태의 새 브라우저에서 찍는다
+  {
+    const { browser, page } = await open('E1001')
+    const { step, esc, tbtn } = mk(page)
+    await nav(page, '/agent')
+    await step('AG-09', () => tbtn('면접 종류 지우기').first().click({ timeout: 2000 })); await esc()
+    await browser.close()
+  }
 }
 
 if (!only || only === 'iv') {

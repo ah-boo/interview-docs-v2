@@ -11,7 +11,7 @@
 - 채팅 입력란에 `/스킬이름`을 입력한다. 예: `/frontend-dsinterview-ui`, `/code-review`.
 - 이름을 부르지 않아도 요청이 스킬의 설명과 맞으면 Claude가 알아서 쓴다. 예: "화면 다듬어 줘"라고 하면 `frontend-dsinterview-ui`를 쓴다.
 - 어떤 스킬을 쓸지 모르겠으면 그 레포의 `dsinterview-skills`를 부른다(예: `/frontend-dsinterview-skills`). 하려는 일을 듣고 맞는 스킬을 골라 준다.
-- 프로젝트 안의 `.claude/skills/`에는 세 레포의 작업 절차(8번)가 `frontend-` · `backend-` · `agent-` 를 앞에 붙인 이름으로 들어 있다(예: `/frontend-dsinterview-ui`, `/backend-add-query-mapper`).
+- 프로젝트 안의 `.claude/skills/`에는 frontend · backend 의 작업 절차(8번)가 `frontend-` · `backend-` 를 앞에 붙인 이름으로 들어 있다(`agent-` 로 시작하는 것은 2026-12-30 에 원본이 없어져 쓰지 않는다)(예: `/frontend-dsinterview-ui`, `/backend-add-query-mapper`).
 
 ## 2. 화면 작업 (interview-frontend, interview-frontend-v2)
 
@@ -79,7 +79,7 @@
 | 스킬 | 어디에 썼나 | 사내에서 |
 | --- | --- | --- |
 | `dsinterview-ui` (프로젝트 전용) | 화면을 다듬을 때의 기준. 로그인 화면 다듬기 등 | **쓸 수 있다.** 사내용으로 옮겨 frontend 의 `.opencode/skills/dsinterview-ui/` 에 넣었다 |
-| `dsinterview-skills` (프로젝트 전용) | 하려는 일에 맞는 스킬 고르기 | **쓸 수 있다.** 사내용(레포의 작업 절차를 고르는 표)으로 옮겨 세 레포의 `.opencode/skills/dsinterview-skills/` 에 넣었다 |
+| `dsinterview-skills` (프로젝트 전용) | 하려는 일에 맞는 스킬 고르기 | **쓸 수 있다.** 사내용(레포의 작업 절차를 고르는 표)으로 옮겨 frontend · backend 의 `.opencode/skills/dsinterview-skills/` 에 넣었다 |
 | `design-review` (이 PC 에서 만든 것) | "이전 · 방 배치" 화면 검토. 아래 디자인 스킬들을 순서대로 부르는 묶음이다 | 반입하지 않는다. 순서는 `dsinterview-ui` 에 들어 있다 |
 | `hallmark` (`audit` 로만) | "이전 · 방 배치", "이전 · 달력"에서 위계 · 정렬 · 만든 티가 나는 곳 찾기 | 반입하지 않는다(외부 스킬, 검사 스크립트 포함) |
 | `web-design-guidelines` | 같은 화면의 접근성 · 키보드 초점 · 폼 · 상태 표시 점검 | 반입하지 않는다(외부 스킬) |
@@ -96,15 +96,15 @@
 
 ## 8. 사내(OpenCode)에서 쓰는 작업 절차
 
-세 레포의 `.opencode/skills/` 에 있다. 설명은 [06-collaboration.md](06-collaboration.md).
+frontend · backend 의 `.opencode/skills/` 에 있다. 설명은 [06-collaboration.md](06-collaboration.md).
 
 | 레포 | skill |
 | --- | --- |
 | frontend | `add-screen`, `add-api-call`, `change-api-contract`, `work-on-live-room`, `port-legacy-feature`, `dsinterview-ui`, `dsinterview-skills` |
 | backend | `add-api-endpoint`, `add-entity-and-migration`, `find-db-column`, `add-query-mapper`, `add-candidate-source`, `change-api-contract`, `port-legacy-feature`, `dsinterview-skills` |
-| agent | `add-graph`, `add-provider`, `tune-audio-pipeline`, `update-blind-rules`, `change-api-contract`, `port-legacy-feature`, `dsinterview-skills` |
+| agent | 없다(2026-12-30. 다른 팀의 원본에는 skill 이 없고, 우리가 고치지 않는다) |
 
 ## 9. 이 문서를 고칠 때
 
 - 스킬을 새로 설치하거나 프로젝트 전용 스킬을 만들면 이 문서의 표에 한 줄을 더한다.
-- `.claude/skills/`의 `frontend-dsinterview-skills` · `backend-dsinterview-skills` · `agent-dsinterview-skills`(각 `SKILL.md`)에 같은 내용의 요약이 있다. 이 문서가 원본이고, 둘이 다르면 이 문서가 맞다. 이 문서를 고치면 그 파일도 같이 고친다.
+- `.claude/skills/`의 `frontend-dsinterview-skills` · `backend-dsinterview-skills`(각 `SKILL.md`)에 같은 내용의 요약이 있다. 이 문서가 원본이고, 둘이 다르면 이 문서가 맞다. 이 문서를 고치면 그 파일도 같이 고친다.

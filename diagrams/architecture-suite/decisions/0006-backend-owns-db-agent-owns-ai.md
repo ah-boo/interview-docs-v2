@@ -43,4 +43,15 @@ docs `02-architecture.md` 1장 "경계의 이유"에 적힌 것:
 - agent `AGENTS.md` 2장 "DB에 직접 닿지 않는다", `docs/architecture.md` 1 · 6장
 - frontend `AGENTS.md` "다른 레포와의 관계"
 - 코드: backend `agent/HttpAgentClient` · `experienced/room/controller/ExpInternalRoomController` · `internal/InternalKeyFilter`, agent `app/backend/client.py` · `app/live/ws.py`
-- 회의록(13 · 14 · 16 · 26 · 30 · 31): 이 결정에 대한 내용 없음
+- 회의록(minutes/01 · 02 · 03 · 05 · 06 · 07): 이 결정에 대한 내용 없음
+
+## 덧붙임 (2026-12-30)
+
+Agent 를 다른 팀이 만든 원본으로 바꾸면서 사실이 바뀐 곳이다. 경계(DB 는 백엔드만, AI 는 Agent 만, 음성만 바로)는 그대로다.
+
+- 서비스 사이 호출은 두 방향 모두 `X-API-Key` 다. 백엔드는 `X-Internal-Key` 도 받는다.
+- 방에서 저장하는 경로는 `/internal/v1/interviews/{면접 키}/…` 이고 받아 적은 말과 꼬리 질문만 보낸다. **다시 시도 큐가 없어** 저장에 실패한 말은 로그만 남고 다시 보내지 않는다(면접은 계속된다).
+- 방 입장권은 Agent 가 스스로 검증하지 않고 백엔드에 물어본다(`ticket/verify`).
+- 요약 · 질문을 만들 자료는 백엔드가 실어 보내지 않고 Agent 가 백엔드 조회로 읽어 간다. 면접 뒤 리포트는 202 로 접수하는 작업이고 그 상태는 Agent 의 메모리에 있다(사라지면 백엔드가 다시 맡긴다).
+- 지시문은 백엔드의 프롬프트 표가 먼저고 없으면 Agent 의 파일이다. 블라인드는 백엔드가 자료를 줄 때 가린다.
+- 방의 대화 문맥은 여전히 메모리에 있지만 음성은 Agent 서버의 디스크에 남아, 다시 켜도 면접 뒤 리포트를 만들 수 있다. 코드는 agent `app/backend.py` · `app/live/` 다.

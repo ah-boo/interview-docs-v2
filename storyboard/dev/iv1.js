@@ -84,8 +84,8 @@ module.exports = [
         ['applicant', '조의 지원자 한 줄 + applicantType · finalEducation'],
         ['brief', 'headline · points · checks · history · finalEducation · totalCareer · excluded. 기본사항이 없으면 null'],
         ['interviews[]', '이 조의 면접 종류 하나. 그 유형에 없는 면접 종류면 빈 배열'],
-        ['… kindSummary', '면접 종류별 리포트: status · reason · career · items[](요약과 checkPoint)'],
-        ['… questions[]', 'id · defaultQuestionId · order · text · followUps · typeName · priority · fallback · checkPoint · firstScore · answerTypes · guide'],
+        ['… kindSummary', '면접 종류별 리포트: status · reason · keyCareers[](핵심 이력) · verificationItems[](검증해야 할 내용). 앞 방식의 career · items[] 는 다시 만들기 전의 리포트에만 있다'],
+        ['… questions[]', 'id · defaultQuestionId · order · text · followUps · typeName · priority · fallback · rationale · checkPoint · firstScore · answerTypes · guide'],
         ['… note', '질문이 없을 때의 까닭. 질문이 있으면 빈 글'],
         ['… personas[]', '쓰는 질문 스타일마다 id · name · tone · state(READY · RUNNING · FAILED · NONE)'],
         ['… personaId · personaStale', '고른 스타일 · 앞의 기본 질문으로 만든 것인가'],
@@ -136,7 +136,7 @@ module.exports = [
       [[0.118, 0.375], '사전 리포트 보기', '학력 · 경력과 요약은 한 줄로 접고 핵심 검증 사항을 펼쳐 둔다'],
       [[0.79, 0.372], '질문 스타일 바꾸기', 'IV-03 과 같다. 물었음은 기본 질문의 ID 로 찾아 그대로 보인다'],
       [[0.382, 0.43], '물은 질문 표시하기', '누르면 먼저 화면을 바꾸고 보낸다. 받은 답으로 조 전체의 표시를 맞춘다', `PUT ${G}/applicants/{applicantNo}/asked`],
-      [[0.425, 0.665], '예상 꼬리 질문 표시', '켜면 위 질문도 켜진다. 위 질문을 끄면 꼬리도 꺼진다', `PUT ${G}/applicants/{applicantNo}/asked`],
+      [[0.415, 0.63], '예상 꼬리 질문 표시', '켜면 위 질문도 켜진다. 위 질문을 끄면 꼬리도 꺼진다', `PUT ${G}/applicants/{applicantNo}/asked`],
       [[0.79, 0.155], '질문 창 띄우기', '뜨면 단추가 "질문 창 닫기"로 바뀐다(IV-04f)'],
       [[0.36, 0.2], '면접위원 접속 보기', '접속 중 · 참석(자리 비움) · 미접속. 20초마다 바뀐다', `POST ${G}/presence`],
       [[0.885, 0.155], '조 면접 마치기', '창을 닫고 IV-02 로 간다. 서버에 남기는 것은 없다'],
@@ -207,7 +207,7 @@ module.exports = [
     wins: [
       { id: 'IV-04p', name: '질문 상세 팝업', img: 'IV-04p', f: [
         ['질문 상세 보기', '메인 질문에 0.3초 머물면 뜬다. 키보드 초점도 같고, 터치와 꼬리 질문 줄은 뜨지 않는다'],
-        ['보이는 내용', 'checkPoint · followUps · guide · answerTypes · firstScore. 값이 없는 칸은 그리지 않고, 모두 없으면 뜨지 않는다'],
+        ['보이는 내용', 'rationale(없으면 checkPoint) · followUps · guide · answerTypes · firstScore. 값이 없는 칸은 그리지 않고, 모두 없으면 뜨지 않는다'],
         ['닫기', '벗어나거나 스크롤하거나 Esc 를 누르면 닫힌다. 한 번에 하나만 뜬다'],
       ] },
       { id: 'IV-04f', name: '질문 창', img: 'IV-04q', f: [
