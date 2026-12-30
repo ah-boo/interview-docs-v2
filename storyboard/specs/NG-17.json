@@ -6,8 +6,8 @@
  "role": "관리자",
  "src": "features/newgrad/NewGradPage.vue, features/newgrad/NewGradHead.vue",
  "purpose": "채용 시즌을 마감할지 한 번 더 묻는다. 마감하면 그 시즌은 보기만 할 수 있다.",
- "prev": "NG-03 · NG-07 · NG-11 머리의 '시즌 마감'(마감하지 않은 시즌에서만 보인다)",
- "next": "보던 화면(NG-03 · NG-07 · NG-11)으로 돌아간다. '마감'하면 보기 전용, '취소'하면 그대로다.",
+ "prev": "NG-03 · NG-11 머리의 '시즌 마감'(마감하지 않은 시즌에서만 보인다)",
+ "next": "보던 화면(NG-03 · NG-11)으로 돌아간다. '마감'하면 보기 전용, '취소'하면 그대로다.",
  "markers": [
   {
    "at": {

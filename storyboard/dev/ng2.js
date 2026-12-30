@@ -1,112 +1,13 @@
-// 신입: 질문 목록 · 질문 상세 · 다시 만들기 · 질문 엑셀 · 면접 일정
-const S = '/new-grad/seasons/{seasonId}', G = `${S}/schedule/groups/{interviewType}/{code}`, A = `${S}/applicants/{applicantNo}`, PLAN = `${S}/questions/regenerate-plan`;
+// 신입: 다시 만들기 · 질문 엑셀 · 면접 일정
+const S = '/new-grad/seasons/{seasonId}', G = `${S}/schedule/groups/{interviewType}/{code}`, PLAN = `${S}/questions/regenerate-plan`;
 module.exports = [
-  // 자리: 1 다시 만들기, 2 엑셀, 3 면접 종류, 4 요약 줄, 5 고르기 · 검색, 6 질문 수, 7 지원자 줄
-  { id: 'NG-07', flow: 'ng', cur: 3, base: S, files: ['features/newgrad/ApplicantsTab.vue(지원자 탭과 같이 쓴다)', 'components/QuestionKindStats.vue', 'lib/question-check.js'],
-    f: [
-      [null, '목록 읽기', '지원자 목록과 같은 API 를 쓴다. 50명씩 읽고, 늦게 온 앞의 답은 버린다', `GET ${S}/applicants\nGET ${PLAN}`],
-      [3, '면접 종류 바꾸기', '기술면접(JOB)이 먼저다. 주소의 kind 에 남기고 첫 쪽으로 돌아간다'],
-      [4, '상태 요약', '고른 면접 종류의 interviewKinds 한 줄로 그린다. 따로 읽지 않는다'],
-      [1, '질문 n명 다시 만들기', 'n 은 regenTargets 다. 0이거나 마감한 시즌이면 단추가 없다. 누르면 NG-09 창', `POST ${S}/questions/regenerate-check`],
-      [2, '엑셀 내려받기', '지원자가 있으면 보이고, 받을 질문(정상 · 개수 부족 · 대체 질문)이 하나도 없으면 꺼진다. 누르면 NG-10 창', `GET ${S}/questions/export`],
-      [5, '거르기 · 찾기', '질문 상태는 고른 면접 종류로 거른다', `GET ${S}/applicants`],
-      [7, '줄 누르기', '고른 면접 종류로 질문 상세(NG-08)를 연다', `GET ${A}`],
-      [null, '예약 줄', '예약마다 한 줄. 시작 전이면 "예약 취소", 시작했으면 "남은 것 취소"', `DELETE ${PLAN}`],
-    ],
-    ui: [
-      '만드는 중이거나 다시 시도를 기다리는 것이 있으면 15초마다 다시 읽는다. 브라우저 탭이 가려지면 쉰다.',
-      '왼쪽 빨간 선과 "확인할 내용"은 그 면접 종류의 check 와 reason 이다. 그 유형에 없는 면접 종류는 "해당 없음"이다.',
-      '대상이 모두 한 번도 만들지 않은 것이면 단추 글이 "만들기"로 바뀐다.',
-      '주소에 applicant(접수번호)가 있으면 그 지원자의 상세를 열고 주소에서 뺀다.',
-    ],
-    apis: [
-      { api: `GET ${S}/applicants`, what: '질문 탭에서 쓰는 값만 적는다. 나머지는 NG-03 참고', req: [
-        ['interviewType', '', '질문 상태를 거를 면접 종류'], ['questionState', '', 'OK · CHECK. interviewType 과 함께 보낸다'], ['q · page · size', '', '이름 · 접수번호, 쪽, 한 쪽의 수'],
-      ], res: [
-        ['interviewKinds[]', '면접 종류마다 total · ok · check · running · generated · byStatus(상태마다 수)'], ['… regenTargets', '모두 다시 만들기를 누르면 접수할 지원자 수'],
-        ['items[].questions[]', '면접 종류마다 status · count(만든 수) · target(정한 수) · reason · locked · check'], ['… showingPrevious', '새로 만들기가 실패해 앞의 질문을 보이는 중'], ['… attempts · nextRetryAt', '시도한 횟수, 다음에 다시 시도할 때'], ['… needsRegeneration', '지원자 정보가 바뀌었다. 저녁 자동 생성이 다시 만든다'],
-        ['questionSummary', '두 면접 종류를 합친 수. 엑셀 단추가 byStatus.OK 를 본다'],
-      ] },
-    ],
-    steps: [
-      { t: '질문 상태 정하기(지원자 × 면접 종류)', rows: [
-        ['그 유형의 면접 종류를 모은다. 끈 것은 이미 만든 질문이 있을 때만 보인다', 'NewGradQuestions.Ctx'],
-        ['기본 묶음만 본다. 지금 쓰는 줄(CUR_YN = Y)과 가장 최근 줄을 고른다', 'NewGradQuestionSetRepository'],
-        ['줄이 없으면 NONE, 최근 줄이 만드는 중이면 RUNNING, 기다리면 RETRY 다', 'NewGradQuestions.QSet'],
-        ['최근 줄이 실패면 FAILED 다. 지금 쓰는 줄이 있으면 앞의 질문을 보인다', 'showingPrevious'],
-        ['고른 질문만 만드는 중이면 상태는 앞의 것 그대로다', 'partialRunning'],
-        ['그 밖에는 저장된 결과(OK · SHORT · FALLBACK)와 까닭을 쓴다. 새 Agent 로 만든 묶음에는 FALLBACK 이 나오지 않는다', 'GEN_RSLT · FAIL_RSN'],
-        ['면접일이 어제까지거나 시즌을 마감했으면 잠근다', 'locked'],
-      ] },
-      { t: '결과를 저장할 때', rows: [
-        ['옮겨 적은 앞 방식의 대체 질문이 하나라도 있으면 FALLBACK(새 Agent 는 대체 질문을 넣지 않는다)', 'NewGradGeneration.finish'], ['정한 수보다 적으면 SHORT, 아니면 OK', 'TRGT_QST_CNT 와 견준다'], ['하나도 없으면 다시 시도한다. 끝까지 안 되면 FAILED', 'NewGradGeneration.failSet'],
-      ] },
-    ],
-    save: [
-      '확인 필요 = SHORT · FALLBACK · FAILED · NONE 가운데 잠기지 않았고, 쓰는 면접 종류인 것이다.',
-      '다시 만들기 대상 = 확인 필요 가운데 만들 수 있고 지금 만드는 중이 아닌 것이다. 화면의 수와 접수하는 수가 같은 메서드(NewGradApplicantService.regenTarget)를 쓴다.',
-      '잠금은 그 면접 종류의 면접일로 본다. 그 일정이 없으면 다른 면접 종류의 면접일을 쓰고, 일정이 아예 없으면 잠그지 않는다. 당일은 잠그지 않는다.',
-      '목록 · 요약에는 질문 스타일별 묶음을 세지 않는다.',
-    ],
-    tables: [['ITV_NEW_QST_MST', '목록', '읽기. 질문 수는 ITV_NEW_QST_DTL 과 묶어 한 번에 센다'], ['ITV_NEW_REGEN_SCHD', '예약 줄', '읽기 · 취소하면 줄을 지운다'], ['ITV_NEW_INTVR_GRP\nITV_NEW_APLCNT_SCHD', '잠금 · 면접일', '읽기']],
-    check: ['테스트: NewGradApplicantListMixedDataTest · NewGradApiTest · NewGradGenerationTest', '질문을 만드는 전체 차례는 NG-05, 목록을 거르는 값은 NG-03 참고'] },
-
-  // 자리: 1 면접 종류, 2 이전 · 다음, 3 상태 줄, 4 질문 스타일, 5 질문 고르기, 6 다시 만들기(정렬 칸은 첫 질문 지수가 없는 신입에서는 보이지 않는다)
-  { id: 'NG-08', flow: 'ng', cur: 3, base: S, files: ['components/ApplicantQuestionDialog.vue', 'components/PreparedQuestionList.vue'],
-    f: [
-      [null, '창 열기', '지원자 상세(NG-06)와 같은 API 다', `GET ${A}`],
-      [5, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른 것이 된다. 꼬리 질문만 따로 고를 수도 있다'],
-      [[0.925, 0.27], '선정 근거', 'rationale(없으면 checkPoint) · priority · guide 를 펼친다. firstScore · answerTypes 는 값이 있을 때만 보인다(새 Agent 로 만든 질문에는 없다)'],
-      [6, '다시 만들기', '사전 리포트만, 고른 질문, 질문 전체. 모두 확인 창을 거친다', `POST ${A}/questions/regenerate\nPOST ${A}/pre-interview-report/regenerate`],
-      [4, '질문 스타일', '고른 말투의 질문을 다시 읽는다. 고르기 칸은 꺼진다', `GET ${A}`],
-      [1, '면접 종류', '탭을 바꾸면 고른 것을 비운다'],
-      [2, '이전 · 다음', '목록에 보이는 순서로 넘긴다', `GET ${A}`],
-    ],
-    ui: [
-      '고를 수 있는 때: 기본 스타일이고, 질문이 있고, 잠기지 않았고, 쓰는 면접 종류이고, 만드는 중이 아닐 때.',
-      '고른 것이 있으면 그것만 보낸다. 상태가 정상인데 전체를 누르면 모든 질문을 고른 것과 같게 questionIds 로 보낸다(사전 리포트는 그대로).',
-      '확인 필요이거나 질문이 없으면 questionIds 없이 보낸다. 질문이 없는 다른 면접 종류가 있으면 이어서 접수한다.',
-      '만드는 중이면 15초마다 다시 읽는다. QUESTION_CHANGED 를 받으면 바로 새로 읽는다.',
-      '사전 리포트를 다시 만든 뒤의 질문이 아니면(briefChanged) 안내 한 줄을 보인다.',
-    ],
-    apis: [
-      { api: `POST ${A}/questions/regenerate`, what: '질문 다시 만들기. 접수만 하고 바로 답한다', req: [
-        ['interviewType', '', '없으면 확인 필요한 면접 종류 모두. questionIds 를 보내면 꼭 있어야 한다'], ['questionIds[]', '', '질문 ID, 꼬리 질문은 "질문ID#f순번"(0부터)'],
-      ], res: [['interviews[]', '접수한 뒤의 상세. 아래와 같다']] },
-      { api: `GET ${A}`, what: '질문 부분만 적는다. 지원자 · 사전 리포트는 NG-06 참고', req: [['personaId', '', '볼 질문 스타일. 쓰지 않는 것이면 400 PERSONA_NOT_AVAILABLE']], res: [
-        ['interviews[]', 'interviewType · status · reason · locked · kindOff · target · partialRunning · showingPrevious · round(사람이 눌러 만든 횟수)'], ['… personas[]', '질문 스타일마다 state: READY · RUNNING · FAILED · NONE'],
-        ['… questions[]', 'id · order · text · followUps[] · typeName · priority · fallback · guide[]'], ['…… rationale', '이 질문을 고른 까닭(새 Agent 가 쓴 글). 앞 방식의 질문은 null'], ['…… checkPoint', '같은 질문 유형의 검증해야 할 내용(title · detail). 없으면 null'], ['…… firstScore', '첫 질문 지수 0 ~ 100. 새 Agent 로 만든 질문은 null'], ['…… regenerated', '고른 질문만 다시 만들 때 새로 만든 질문이다'],
-      ] },
-    ],
-    steps: [
-      { t: '면접 종류 전체(한 트랜잭션)', rows: [
-        ['시즌 마감 · 지원자 · 잠금 · 쓰는 종류 · 만드는 중을 본다', 'NewGradApplicantService.regenerate'], ['새 묶음을 만드는 중으로 넣는다. 앞 묶음은 다 만들 때까지 그대로 쓴다', 'NewGradGeneration.startDefault'],
-        ['사전 리포트가 없거나 다시 만들 것이면 그것도 함께 넣는다', 'NewGradGeneration.ensureReport'], ['커밋한 뒤 다른 스레드가 만든다(차례는 NG-05)', 'NewGradGenerationRunner'],
-      ] },
-      { t: '고른 질문만(요청에는 트랜잭션을 걸지 않는다)', rows: [
-        ['위와 같은 것을 보고, 고른 ID 가 지금 질문인지 본다', 'NewGradApplicantService.regeneratePicked\nNewGradQuestions.validPicks'],
-        ['범위 SELECTED, 바탕 묶음 ID 를 적은 새 묶음을 저장한다', 'NewGradGeneration.regenerateSelectedDefault'],
-        ['다른 스레드에서 고른 것마다 Agent 를 차례로 한 번씩 부른다. 질문은 POST /new_grad/regenerate_question, 꼬리 질문은 POST /new_grad/regenerate_follow_up 이다. 지금 질문 전체를 함께 보낸다', 'NewGradGeneration.executeSelected\nNewGradGeneration.redo'],
-        ['바탕 묶음을 차례로 훑어 고른 자리만 새 글로 바꾼다. 다시 만든 질문의 순서 · 질문 유형은 그대로다. 만들지 못한 것은 앞의 것을 둔다', 'NewGradGeneration.saveSelected'],
-        ['나머지는 새 묶음에 옮겨 적고 원래 질문 ID 를 남긴다', 'NewGradGeneration.copyOf'],
-        ['앞 묶음을 지난 줄로, 새 묶음을 지금 쓰는 줄로 바꾼다', 'NewGradGeneration.finish'],
-        ['질문 스타일 묶음: 새 글의 스타일별 글은 함께 와서 바로 넣고, 고르지 않은 줄은 그 스타일의 앞 묶음에서 옮겨 적는다', 'NewGradGeneration.startPersonaSets\nsavePersona'],
-      ], note: ['고른 수만큼 Agent 를 부르고, 한 번마다 AI 를 1 + 질문 스타일 수만큼 부른다. 여러 개를 고르면 그만큼 오래 걸린다.', '고른 질문 ID 는 서버 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 적고 다시 시도하지 않는다(selected-stale-minutes).', '새로 만든 것이 하나도 없으면 실패다. 이때도 앞의 질문을 그대로 보인다.'] },
-    ],
-    tables: [['ITV_NEW_QST_MST', '다시 만들기', '새 줄 넣기. 끝나면 CUR_YN 을 옮긴다. 고른 것이면 BASE_QST_SET_ID · REGEN_SCOPE'], ['ITV_NEW_QST_DTL', '다 만든 때', '질문 · 꼬리 질문을 새로 넣는다. 옮겨 적은 줄은 COPY_FROM_QST_ID'], ['ITV_NEW_PRE_RPT\nITV_NEW_TYPE_RPT', '전체를 만들 때', '없거나 다시 만들 것이면 새 줄을 넣는다']],
-    errors: [
-      ['400', 'VALIDATION', '없는 면접 종류이거나, questionIds 만 있다'], ['404', 'APPLICANT_NOT_FOUND', '지원자가 없다'], ['409', 'SEASON_CLOSED', '마감한 시즌이다'], ['409', 'QUESTION_LOCKED', '면접일이 지났다'], ['409', 'QUESTION_NO_AGENT', '쓰지 않는 면접 종류다'],
-      ['409', 'QUESTION_RUNNING', '이미 만드는 중이거나 다시 시도를 기다린다'], ['409', 'QUESTION_CHANGED', '고른 질문이 지금 질문이 아니다'], ['409', 'QUESTION_NOTHING', '면접 종류를 주지 않았는데 확인 필요한 것이 없다'],
-    ],
-    check: ['테스트: NewGradApiTest · NewGradGenerationTest · NewGradOneApplicantReadTest', '남은 문제: 개수 부족인 묶음에서 고른 질문만 다시 만들면 수가 그대로인데 정상으로 바뀐다(saveSelected 가 바탕의 질문 수를 정한 수로 넘긴다).', '사전 리포트만 다시 만들기의 규칙은 NG-06, 질문 스타일별 묶음은 NG-05 참고'] },
-
   { title: '질문 다시 만들기 · 엑셀로 내려받기', flow: 'ng', cur: 3, base: S,
     wins: [
       { id: 'NG-09', name: '질문 다시 만들기', f: [
-        ['지금 바로', '첫 하나는 요청에서 접수하고 나머지는 차례로 접수한다', `POST ${S}/questions/regenerate-check`],
+        ['지금 바로', '첫 하나는 바로, 나머지는 차례로 접수한다. "전체"는 면접 종류마다 한 번씩 보낸다', `POST ${S}/questions/regenerate-check`],
         ['시각 정하기', '한 시간 단위 24개. 이미 지난 시각이면 "내일"이라고 보인다'],
         ['앞의 예약', '같은 면접 종류의 예약이 있으면 바뀐다고 알린다', `GET ${PLAN}`],
-        ['취소', '이 창이 아니라 질문 목록의 예약 줄에서 한다', `DELETE ${PLAN}`],
+        ['취소', '이 창이 아니라 지원자 목록의 예약 줄에서 한다', `DELETE ${PLAN}`],
       ] },
       { id: 'NG-10', name: '질문 엑셀 내려받기', f: [
         ['받을 양 보기', '고를 때마다 수만 다시 읽는다(countOnly=Y). 늦게 온 답은 버린다', `GET ${S}/questions/export`],
