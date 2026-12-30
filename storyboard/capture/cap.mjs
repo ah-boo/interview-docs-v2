@@ -36,14 +36,12 @@ if (!only || only === 'adm') {
   await step('NG-04b') // 올린 결과
   await btn('닫기').last().click(); await quiet()
   await step('NG-03')
-  await step('NG-05', () => btn(/리포트 · 질문 .*만들기/).first().click())
+  // 요약 줄의 면접별 단추: 앞의 둘이 사전 리포트(NG-05), 다음 둘이 질문(NG-09)이다
+  await step('NG-05', () => btn(/명 (다시 )?만들기$/).first().click())
   await esc(); await nav(page, S)
   await step('NG-06', () => page.locator('tbody tr td').first().click()) // 지원자 상세
-  await esc(); await nav(page, S + '?tab=questions')
-  await step('NG-07')
-  await step('NG-08', () => page.locator('tbody tr').first().click()) // 질문 상세
-  await esc(); await nav(page, S + '?tab=questions')
-  await step('NG-09', () => btn(/다시 만들기/).first().click()); await esc()
+  await esc(); await nav(page, S)
+  await step('NG-09', () => btn(/명 (다시 )?만들기$/).nth(2).click()); await esc()
   await step('NG-10', () => btn(/질문 엑셀 내려받기/).click()); await esc()
   await nav(page, S + '?tab=schedule')
   await step('NG-11a')
@@ -64,8 +62,6 @@ if (!only || only === 'adm') {
   await step('EX-02', () => page.locator('tbody tr').nth(2).locator('td').first().click()); await esc()
   await nav(page, '/experienced')
   await step('EX-03', () => btn(/다시 추출/).first().click()); await esc()
-  await step('EX-04', () => nav(page, '/experienced?tab=questions'))
-  await step('EX-05', () => page.locator('tbody tr').nth(2).click()); await esc()
   await step('EX-06', () => nav(page, '/experienced?tab=schedule'))
   await step('EX-07', () => nav(page, '/experienced?tab=report'))
   await step('EX-08', () => page.locator('tbody tr').first().click()); await esc()

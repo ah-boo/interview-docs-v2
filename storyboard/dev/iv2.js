@@ -108,7 +108,6 @@ module.exports = [
     check: [
       '테스트: ExperiencedMyApiTest · ExperiencedOneInterviewReadTest · ExpHrAfterJobTest',
       '응답의 regen · regenLocked · defaultRenewed · myPersona · defaultPersona 는 화면이 쓰지 않는다. 앞에 있던 "나만 다시 만들기"의 남은 칸이다.',
-      '남은 문제: followUp.max(설정 follow-up-max)는 응답에만 실린다. 화면도 Agent 도 쓰지 않는다.',
     ] },
 
   { id: 'IV-07', flow: 'ex', cur: 6, files: ['features/room/RoomPage.vue', 'features/room/use-room.js(방 · 연결)', 'features/room/room-socket.js · use-microphone.js · use-pc-sound.js', 'lib/presence.js(접속 알림)'],

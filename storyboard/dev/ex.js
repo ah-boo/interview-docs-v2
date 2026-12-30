@@ -5,30 +5,37 @@ module.exports = [
   { divider: '채용 담당자: 경력', no: '3', sub: '가져오기 → 첨부파일 → 질문 → 일정 → AI 리포트' },
 
   // ───────── EX-01 가져오기 ─────────
-  { id: 'EX-01', flow: 'ex', cur: 0, base: E, files: ['features/experienced/ExperiencedPage.vue', 'features/experienced/ApplicantsTab.vue', 'lib/question-check.js'],
+  { id: 'EX-01', flow: 'ex', cur: 0, base: E, files: ['features/experienced/ExperiencedPage.vue', 'features/experienced/ApplicantsTab.vue', 'components/ApplicantSummary.vue(요약 줄)', 'components/ApplicantLights.vue(신호등)', 'lib/question-check.js'],
     f: [
-      [null, '화면 열기', '가져온 상태와 목록을 함께 읽는다. 탭은 주소의 tab 값으로 가른다', `GET ${E}/applicant-sync\nGET ${E}/applicants`],
-      [2, '지원자 정보 가져오기', '지원자와 면접 일정을 받는다. 가져오는 중이면 단추를 잠그고 3초마다 상태를 다시 읽는다', `POST ${E}/applicant-sync`],
-      [3, '요약 줄', '거르기 전 전체의 수다(questionSummary · briefSummary · attachmentSummary · interviewKinds)'],
+      [null, '화면 열기', '가져온 상태와 목록을 함께 읽는다. 탭(지원자 · 면접 일정 · AI 리포트)은 주소의 tab 값으로 가른다', `GET ${E}/applicant-sync\nGET ${E}/applicants`],
+      [1, '지원자 정보 가져오기', '지원자와 면접 일정을 받는다. 가져오는 중이면 단추를 잠그고 3초마다 상태를 다시 읽는다', `POST ${E}/applicant-sync`],
+      [2, '요약 줄', '거르기 전 전체의 수다(interviewKinds · attachmentSummary). 면접 종류마다 한 줄이다'],
+      [3, 'n명 · 전체 다시 만들기', '확인 창(RegenerateConfirm.vue)을 거친다. 리포트는 briefTargets, 질문은 regenTargets 가 0보다 클 때만 보인다. "전체"는 면접 종류마다 한 번씩 부른다', `POST ${E}/pre-interview-reports/regenerate-missing\nPOST ${E}/questions/regenerate-check`],
       [4, 'n명 다시 추출', '확인이 필요한 첨부파일이 있을 때만 보인다. EX-03 창을 연다'],
       [5, '마지막 결과', '받은 수 · 새로 받음 · 수정됨 · 건너뜀 · 일정 수 · 숨긴 지원자 수를 적는다. 실패했으면 까닭을 적는다'],
-      [6, '고르기 · 검색', '유형(유형 없음은 NONE) · 지원부서 · 리포트 상태, 이름 · 지원자ID. 한 쪽은 50명이다', `GET ${E}/applicants`],
-      [7, '지원자 줄', '누르면 상세(EX-02)를 연다. "상세 보기"는 질문 · 일정 탭으로 간다', DETAIL],
+      [6, '고르기 · 검색', '유형(유형 없음은 NONE) · 지원부서 · 질문 상태 · 리포트 상태, 이름 · 지원자ID. 한 쪽은 50명이다', `GET ${E}/applicants`],
+      [7, '지원자 줄 · 신호등', '줄이나 동그라미를 누르면 상세(EX-02)를 연다. 면접 동그라미는 일정 탭으로 간다', DETAIL],
     ],
-    ui: ['만드는 중 · 추출 중인 지원자가 있으면 15초마다 목록을 다시 읽는다. 브라우저 탭이 가려지면 쉰다.', '늦게 온 앞 요청의 답은 버린다(listSeq).', '글로벌인재채용이 여는 주소는 applicant · kind 값으로 상세를 바로 연다. 주소에 이름은 싣지 않는다.', 'NEW 는 처음 받은 날과 그다음 날까지, 자물쇠는 마지막 면접일이 지난 지원자(closed)에 붙는다.'],
+    ui: ['신호등은 면접 종류마다 하나다. 질문은 questions[].status, 리포트는 questions[].briefState 로 정한다: OK · READY 는 초록, FAILED · SHORT · FALLBACK 은 빨강, 나머지(만드는 중 · 만들기 전)는 회색.', '만드는 중 · 추출 중인 지원자가 있으면 15초마다 목록을 다시 읽는다. 끝나면 남은 확인 필요 수를 알린다. 브라우저 탭이 가려지면 쉰다.', '신입과 달리 예약은 없다. 누르면 바로 모두 접수한다. 만든 적이 없는 것뿐이면 "만들기"라고 쓴다.', '늦게 온 앞 요청의 답은 버린다(listSeq).', '글로벌인재채용이 여는 주소는 applicant · kind 값으로 상세를 바로 연다. 주소에 이름은 싣지 않는다.', 'NEW 는 처음 받은 날과 그다음 날까지, 자물쇠는 마지막 면접일이 지난 지원자(closed)에 붙는다.'],
     apis: [
       { api: `POST ${E}/applicant-sync`, what: '지금 가져오기. 보내는 값은 없고, 끝난 뒤 GET 과 같은 모양을 준다', res: [
         ['lastSync', '지원자를 마지막으로 성공해 받은 기록: at · by · applicants · added · updated · skipped · untyped · attachments · kept'],
         ['lastScheduleSync', '일정을 마지막으로 성공해 받은 기록: at · by · interviews · scheduleAlerts(맞추지 못한 일정 수)'],
         ['lastFailure', '마지막 받기가 실패했을 때: kind · at · by · reason'], ['running', '지금 가져오는 중인가'], ['untypedCount · hiddenCount', '유형 없음 · 숨긴 지원자 수'],
       ] },
-      { api: `GET ${E}/applicants`, what: '지원자 · 질문 목록(EX-04 와 같이 쓴다)', req: [
+      { api: `GET ${E}/applicants`, what: '지원자 목록', req: [
         ['q', '', '이름 · 지원자ID 에 든 글'], ['applicantType', '', 'PHD · CAREER · CAREER_PHD · CAREER_MASTER · NONE'], ['applyDeptName', '', '지원부서 이름이 정확히 같은 것'],
-        ['briefState', '', 'READY · RUNNING · FAILED · NONE · NOT_READY(READY 가 아닌 모두)'], ['questionState', '', 'OK · CHECK. interviewType 을 주면 그 면접 종류의 것'], ['page · size', '', '쪽'],
+        ['briefState', '', 'READY · RUNNING · FAILED · NONE · NOT_READY(READY 가 아닌 모두)'], ['questionState', '', 'OK · CHECK(한 면접 종류라도 확인 필요)'], ['page · size', '', '쪽'],
       ], res: [
         ['items[]', '지원자 한 줄. closed · isNew · briefState · scheduleState(ALL · PARTIAL · NONE) · attachments · questions[] · questionState'],
-        ['interviewKinds[]', '면접 종류마다의 수: ok · check · running · scheduled · regenTargets'], ['briefSummary · questionSummary · attachmentSummary', '요약 줄의 수'], ['applyDepts[]', '고를 지원부서 이름'],
+        ['… questions[].status', 'OK · SHORT(개수 부족) · FALLBACK(대체 질문) · FAILED · NONE(만들기 전) · RUNNING · RETRY · SKIPPED(쓰지 않는 면접 종류)'],
+        ['… questions[].check', '확인 필요. SHORT · FALLBACK · FAILED · NONE 이고, 잠기지 않았고, 쓰는 면접 종류이고, 기다리지 않는다'],
+        ['… questions[].briefState', '그 면접 종류의 사전 리포트. READY · RUNNING · FAILED · NONE'],
+        ['… questions[].waitingFor · locked', 'TECH 이면 기술면접을 기다린다 · 면접일 다음 날부터, 또는 면접을 시작했다'],
+        ['interviewKinds[]', '면접 종류마다의 수: ok · check · running · scheduled · briefs(ready · running · failed · none · waiting) · briefTargets · regenTargets'], ['briefSummary · questionSummary · attachmentSummary', '요약 줄의 수'], ['applyDepts[]', '고를 지원부서 이름'],
       ] },
+      { api: `POST ${E}/questions/regenerate-check`, what: '확인이 필요한 질문 모두 다시 만들기', req: [['interviewType', '', 'TECH · HR. 화면은 늘 보낸다. 없으면 모든 면접 종류']], res: [['applicants · sets', '접수한 지원자 수 · 묶음 수'], ['interviewType', '받은 면접 종류']] },
+      { api: `POST ${E}/pre-interview-reports/regenerate-missing`, what: '사전 리포트가 없거나 실패한 지원자 모두 만들기(리포트, 이어서 질문)', req: [['interviewType', '꼭', 'TECH · HR']], res: [['applicants · sets', '접수한 지원자 수. 둘은 같다'], ['interviewType', '받은 면접 종류']] },
     ],
     steps: [
       { t: '가져오기(지원자와 일정은 기록 · 트랜잭션이 따로)', rows: [
@@ -49,44 +56,59 @@ module.exports = [
         ['지원자마다의 결과와 건수를 적는다', 'ExpImportResult'],
         ['만들 수 있는 지원자의 리포트 · 질문을 시작한다', 'ExpAutoGeneration.ensure'],
       ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 둔다. 에이전트는 PHD · 빈 값이 신입박사(석사), 나머지 셋이 기업체를 쓴다(ExpTypes.agentType).'] },
+      { t: '한꺼번에 다시 만들기(접수는 한 트랜잭션)', rows: [
+        ['질문: 확인 필요이고, 만들 수 있고, 만드는 중이 아닌 지원자. 목록의 regenTargets 와 같은 규칙이다', 'ExperiencedApplicantService.regenTarget'],
+        ['사전 리포트: 공통이나 그 면접 종류의 리포트가 없거나 실패이고, 잠기지 않았고, 만드는 중이 아니고, 기술면접을 기다리지 않고, 첨부파일을 추출하는 중이 아닌 지원자. briefTargets 와 같은 메서드다', 'ExperiencedApplicantService.regenerateMissingBriefs\nExpApplicantList.briefTarget'],
+        ['질문 묶음을 만드는 중(RUNNING)으로 넣고, 그 면접 종류의 리포트를 새로 넣는다. 공통 리포트는 쓸 것이 없을 때만 만든다', 'ExpGeneration.startDefault\nExpGeneration.ensureKind'],
+        ['커밋한 뒤 리포트, 질문 차례로 돈다(EX-02 의 처리 순서)', 'ExpGenerationRunner.runKind\nExpGenerationRunner.runSet'],
+        ['결과를 정한다: 대체 질문이 섞이면 FALLBACK, 모자라면 SHORT 다', 'ExpGeneration.finish'],
+      ], note: ['실패해도 앞에 만든 질문이 있으면 그 질문을 보인다(showingPrevious).'] },
     ],
     tables: [
       ['ITV_EXP_APLCNT_IMP', '받을 때마다', '지원자 · 일정 받기마다 한 줄. 상태와 건수, 실패 까닭'],
       ['ITV_EXP_APLCNT_IMP_RSLT', '지원자 받기', '지원자마다 NEW · UPDATED · EXISTS'],
       ['ITV_EXP_APLCNT_MST', '새로 · 수정', '넣기 · 고치기. 처음 받은 때(등록일)는 그대로 둔다'],
       ['ITV_EXP_APLCNT_EDU\nITV_EXP_APLCNT_WORK_CARR\nITV_EXP_APLCNT_RSCH_CARR\nITV_EXP_APLCNT_LANG_CERT\nITV_EXP_APLCNT_ACT\nITV_EXP_APLCNT_MOTV', '새로 · 수정', '그 지원자의 줄을 지우고 새로 넣는다'],
+      ['ITV_EXP_TYPE_RPT\nITV_EXP_QST_MST\nITV_EXP_QST_DTL', '다시 만들기', '새 줄 넣기. 다 만들면 앞 묶음 대신 지금 쓰는 묶음이 된다'],
       ['ITV_EXP_APLCNT_ATCH\nITV_EXP_PRE_RPT\nITV_EXP_TYPE_RPT\nITV_EXP_QST_MST', '수정', '지움 표시. 만드는 중이던 줄은 실패로 닫아 늦은 결과를 버린다'],
     ],
     save: ['받은 값은 자르지 않는다. 우리 칸보다 길면 저장하지 않고 멈춘다(ExpRows.fit).', '이번에 오지 않은 지원자는 지우지 않는다.', '성별 · 국적은 저장하지 않는다(blind-columns). 병역은 저장만 하고 화면 · AI 에 주지 않는다.', '마지막 면접일에서 30일이 지난 지원자는 읽을 때 숨긴다(hide-days). 지우지 않는다.'],
     errors: [
       ['409', 'IMPORT_RUNNING', '이미 가져오는 중이다'], ['409', 'EXP_VALUE_TOO_LONG', '받은 값이 우리 칸보다 길다'], ['409', 'EXP_RECRUITER_NOT_FOUND', '채용담당자가 USERS(재직 · 휴직)에 없다'],
       ['409', 'EXP_VALUE_MISSING', '면접위원의 Knox ID 가 비었다'], ['409', 'EXP_INTERVIEWER_NOT_FOUND', '면접위원이 USERS(재직 · 휴직)에 없다'], ['502', 'EXP_SOURCE_FAILED', '채용 시스템에서 읽지 못했다'],
+      ['400', 'VALIDATION', '다시 만들기: 경력에 없는 면접 종류다'], ['409', 'QUESTION_NOTHING\nBRIEF_NOTHING', '다시 만들 질문 · 사전 리포트가 없다'],
     ],
-    check: ['테스트: ExperiencedImportTest · ExperiencedApiTest · ExpTypesTest · ExpAutoSyncLockTest · ExpApplicantListMixedDataTest', '사내에서 할 것: 채용 시스템을 연결한다. 뷰와 칸 이름을 맞추고 칸 크기를 비교한다(백엔드 docs/experienced-view.md). 운영에서 견본(fake)이면 서버가 뜨지 않는다.'] },
+    check: ['테스트: ExperiencedImportTest · ExperiencedApiTest · ExpTypesTest · ExpAutoSyncLockTest · ExpApplicantListMixedDataTest · ExpGenerationTest · ExpQuestionCountParityTest', '사내에서 할 것: 채용 시스템을 연결한다. 뷰와 칸 이름을 맞추고 칸 크기를 비교한다(백엔드 docs/experienced-view.md). 운영에서 견본(fake)이면 서버가 뜨지 않는다.'] },
 
-  // ───────── EX-02 상세 · 사전 리포트 ─────────
-  { id: 'EX-02', flow: 'ex', cur: 2, base: E, files: ['components/ApplicantDetailDialog.vue', 'features/experienced/ApplicantsTab.vue(API 를 부르는 쪽)'],
+  // ───────── EX-02 상세 · 사전 리포트 · 질문 ─────────
+  { id: 'EX-02', flow: 'ex', cur: 3, base: E, files: ['components/ApplicantDetailDialog.vue(신입 · 경력 공통)', 'components/PreReport.vue', 'components/PreparedQuestionList.vue', 'features/experienced/ApplicantsTab.vue(API 를 부르는 쪽)'],
     f: [
-      [null, '창 열기', '목록 화면이 읽어 넘긴다. 창은 서버를 부르지 않는다', DETAIL],
-      [7, '사전 리포트', '최종학력 · 총경력, 학력 · 경력 요약, 핵심 검증 사항, 면접 종류별 요약'],
-      [[0.49, 0.29], '질문', '메인 질문과 예상 꼬리 질문을 읽기만 한다'],
-      [4, '면접 종류 탭', '요약과 질문을 함께 바꾼다. 기술면접이 먼저다'],
-      [3, '첨부파일 n', 'EX-02b 창을 연다'],
-      [5, '다시 만들기', '확인을 받고 사전 리포트만 만든다. 질문은 그대로 둔다', `POST ${A}/pre-interview-report/regenerate`],
-      [6, '질문 탭에서 보기', '질문 상세(EX-05)를 연다'],
+      [null, '창 열기', '목록 화면이 읽어 넘긴다. 창은 서버를 부르지 않는다. 누른 동그라미의 면접 종류로 연다', DETAIL],
       [1, '이전 · 다음', '목록의 차례대로 옮긴다', DETAIL],
+      [2, '첨부파일 n', 'EX-02b 창을 연다'],
+      [3, '면접 종류 탭', '리포트와 질문을 함께 바꾸고 고른 것을 비운다. 기술면접이 먼저다. 잠김은 면접 종류마다 다르다'],
+      [4, '모두 다시 만들기', '질문이 있으면 한 번 더 묻고 withReport 로 보낸다. 그 면접 종류의 리포트부터 새로 만든다', `POST ${A}/questions/regenerate`],
+      [5, '사전 리포트', '최종학력 · 총경력, 학력 · 경력 요약, 핵심 검증 사항, 면접 종류별 요약'],
+      [6, '질문 스타일 · 정렬', '스타일은 그 묶음을 읽어 보인다(고르기는 꺼진다). 정렬은 우선순위 · 첫 질문 지수(firstScore)이고 화면에서만 바꾼다', DETAIL],
+      [7, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른다. 꼬리 질문만 고를 수도 있다. 고른 것만 questionIds 로 보낸다', `POST ${A}/questions/regenerate`],
+      [[0.945, 0.412], '선정 근거', '선정 근거(없는 질문은 확인할 점) · 우선순위 · 첫 질문 지수 · 평가 가이드. 예상 답변 유형은 값이 있을 때만'],
     ],
-    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 맨 위에 건수 한 줄(근무경력 · 연구경력. brief.history 의 이름표로 센다), 그 아래 받은 근무경력 · 연구경력 줄(brief.history)을 그대로 "이름(기간) : 한 일"로 보인다. AI 가 줄이지 않는다(2026-12-30). 학력 줄 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
+    ui: ['질문이 없으면 "리포트와 질문 만들기"다. 비어 있는 다른 면접 종류도 이어서 만든다. 기술면접을 기다리는 것은 뺀다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '그 면접 종류가 locked 면 단추 대신 "잠김"을 보인다. briefChanged 면 사전 리포트가 바뀌었다고 알린다.', '409 QUESTION_CHANGED 를 받으면 상세를 새로 읽는다.', '학력 · 경력 요약은 맨 위에 건수 한 줄(근무경력 · 연구경력. brief.history 의 이름표로 센다), 그 아래 받은 근무경력 · 연구경력 줄(brief.history)을 그대로 "이름(기간) : 한 일"로 보인다. AI 가 줄이지 않는다(2026-12-30). 학력 줄 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
     apis: [
-      { api: DETAIL, what: '지원자 한 명. EX-02 · EX-02b · EX-05 가 같이 쓴다', req: [['personaId', '', '질문을 볼 질문 스타일. 없으면 기본 질문']], res: [
+      { api: DETAIL, what: '지원자 한 명. EX-02 · EX-02b 가 같이 쓴다', req: [['personaId', '', '질문을 볼 질문 스타일. 없으면 기본 질문']], res: [
         ['applicant · brief', '지원자 줄, 최종학력 · 총경력 · 학력 · 경력'],
         ['briefInfo', 'status · generatedAt · regeneratedBy · attempts · nextRetryAt · showingPrevious · reason · changedAttachments · locked'],
         ['interviews[]', '면접 종류마다 하나: status · locked · reason · partialRunning · waitingFor · briefChanged'],
         ['interviews[].kindSummary', 'status · keyCareers[](핵심 이력: title · summary · evidence) · verificationItems[](검증해야 할 내용: issue · reason · priority · evidence) · items[](검증해야 할 내용을 옮겨 둔 것)'],
         ['… previousInterview', '끝난 기술면접 리포트의 요약: headline · strengths · concerns · nextRoundChecks'],
-        ['interviews[].questions[]', '질문과 꼬리 질문(EX-05)'], ['attachments[]', '첨부파일(EX-02b)'],
+        ['interviews[].questions[]', 'id · text · typeName · priority · firstScore · fallback · rationale(선정 근거)'], ['… followUps[] · checkPoint', '예상 꼬리 질문 · 같은 질문 유형의 검증해야 할 내용(title · detail)'],
+        ['… answerTypes[] · guide[]', '예상 답변 유형(지금의 Agent 가 만든 질문은 빈 목록) · 평가 가이드'], ['… regenerated · followRegenerated[]', '고른 것만 다시 만든 묶음에서 새로 만든 것'], ['interviews[].personas[] · note', '질문 스타일의 state(READY · RUNNING · FAILED · NONE), 질문이 없는 까닭'],
+        ['attachments[]', '첨부파일(EX-02b)'],
       ] },
-      { api: `POST ${A}/pre-interview-report/regenerate`, what: '사전 리포트만 다시 만들기를 접수한다. 응답은 위와 같다' },
+      { api: `POST ${A}/questions/regenerate`, what: '질문 다시 만들기를 접수한다. 응답은 위와 같다', req: [
+        ['interviewType', '', '면접 종류. 없으면 확인이 필요한 면접 종류 모두'], ['withReport', '', 'true 면 그 면접 종류의 리포트부터 새로 만든다. 화면의 "리포트와 질문 다시 만들기"는 늘 보낸다'], ['questionIds[]', '', '고른 것. 질문은 질문 id, 꼬리 질문은 "질문 id#f순번"(0부터). 있으면 interviewType 도 꼭 보내고 withReport 는 쓰지 않는다'],
+      ] },
+      { api: `POST ${A}/pre-interview-report/regenerate`, what: '사전 리포트만 다시 만들기를 접수한다. 2026-12-30 부터 이 API 를 부르는 화면이 없다(위의 withReport 가 대신한다)' },
     ],
     steps: [
       { t: '저절로 만들기(가져온 뒤 · 첨부파일이 끝난 뒤)', rows: [
@@ -104,6 +126,19 @@ module.exports = [
         ['질문이 없으면 새로 만든다. 이미 있으면 리포트가 있을 때만 면접 종류별 리포트부터 다시 만든다', 'ExpQuestions.submit'],
         ['기술면접 리포트의 요약만 싣는다. 대화와 사람 이름은 싣지 않는다. 사전 리포트도 질문도 Agent 가 읽어 가는 지원자 자료의 「앞선 기술면접 결과」 항목으로 간다(요청에는 싣지 않는다)', 'ExpAgentLookup.applicant\nExpPreviousInterviews.partsFor'],
       ], note: ['기다리는 것은 확인 필요로 세지 않는다. hr-after-job 을 끄면 한꺼번에 만든다.'] },
+      { t: '고른 질문만 다시 만들기', rows: [
+        ['지금 쓰는 묶음에 고른 질문이 모두 있는지 본다', 'ExperiencedApplicantService.regeneratePicked\nExpQuestions.validPicks'],
+        ['범위가 SELECTED 인 새 묶음을 만드는 중으로 넣고 바로 답한다. 앞 질문은 그대로 보인다(partialRunning)', 'ExpGeneration.regenerateSelectedDefault'],
+        ['고른 것마다 Agent 를 하나씩 부른다(질문 · 예상 꼬리 질문). 지금 질문 전체를 함께 보내 겹치지 않게 한다', 'ExpGeneration.executeSelected\nExpGeneration.redo'],
+        ['새 묶음에 넣는다. 고르지 않은 질문 · 만들지 못한 것은 앞 묶음에서 옮겨 적는다. 질문 유형 · 순서는 그대로다', 'ExpGeneration.saveSelected'],
+        ['하나도 만들지 못하면 실패로 적고 앞 질문을 그대로 쓴다. 다시 시도하지 않는다', 'ExpGeneration.failSelected'],
+      ], note: ['고른 질문 id 는 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 돌린다(selected-stale-minutes).'] },
+      { t: '질문 만들기의 내용', rows: [
+        ['질문 전체: Agent 가 지원자 정보 · 질문 유형 · JD 를 읽어 만든다. 선정 근거 · 평가 가이드 · 첫 질문 지수(점수만 저장)가 함께 온다', 'ExpGeneration.prepare\nExpGeneration.addNew'],
+        ['고른 질문만: Agent 가 그 질문 하나를 다시 만든다. 선정 근거 · 예상 꼬리 질문 · 평가 가이드 · 첫 질문 지수가 새로 온다', 'ExpGeneration.redo\nExpGeneration.addNew'],
+        ['예상 꼬리 질문은 면접 AI 사용 여부와 상관없이 함께 만든다(에이전트의 예상 꼬리 질문 수까지)', 'ExpGeneration.addNew'],
+        ['기본 질문을 저장하며 함께 온 글로 질문 스타일 묶음을 넣는다. 글이 오지 않은 질문 스타일과 나중에 켠 것은 스타일별 글만 만드는 호출 한 번으로 채운다', 'ExpGeneration.startPersonaSets\nExpGeneration.runPersona'],
+      ] },
       { t: 'AI 에 보내는 지원자 정보', rows: [
         ['목록에 있는 항목만 싣는다. 이름 · 지원자ID · 학교명 · 병역 · 블라인드 항목은 목록에 없다', 'ApplicantSources.profile'],
         ['총 경력 · 최대 공백 · 졸업 후 경과는 서버가 계산해 넣는다. 12개월 이상은 "11년 8개월"로, 0 은 "없음"으로 넣는다', 'ExpCandidates.profile\nExpBrief.careerMonths\nApplicantSources.profile'],
@@ -117,9 +152,11 @@ module.exports = [
       ['ITV_EXP_PRE_RPT', '만들 때마다', '공통 줄 한 줄 넣기(상태만 적는다). 끝나면 지금 쓰는 줄이 된다'],
       ['ITV_EXP_PRE_RPT_ATCH', '공통 리포트', '리포트가 쓴 첨부파일과 글의 회차'],
       ['ITV_EXP_TYPE_RPT', '면접 종류마다', 'CARR_SUMM(핵심 이력) · CHK_PNT(검증해야 할 내용) 채우기. SUMM_ITM 은 비운다'], ['ITV_EXP_JD_MST', '만들 때', '읽기'],
+      ['ITV_EXP_QST_MST', '접수 · 끝', '새 묶음 넣기. 까닭 MANUAL, 고른 것이면 범위 SELECTED'], ['ITV_EXP_QST_DTL', '저장', '새 질문과 옮겨 적은 질문 넣기'],
     ],
-    errors: [['404', 'APPLICANT_NOT_FOUND', '지원자가 없거나 숨긴 지원자다'], ['409', 'BRIEF_LOCKED', '면접일이 지났거나 면접을 시작한 면접 종류가 있다'], ['409', 'BRIEF_RUNNING', '이미 만드는 중이다'], ['400', 'PERSONA_NOT_AVAILABLE', '쓰지 않는 질문 스타일이다']],
-    check: ['테스트: ExpGenerationTest · ExpHrAfterJobTest · ExpBriefTest · ExpJobDescriptionsTest · ProfileMaskTest · BlindFilterTest · ApplicantSourcesTest', '남은 문제: 학교의 별칭 · 영문 줄임말, 집 주소, 다른 글자에 바로 붙은 두 글자 이름은 가리지 못한다(ProfileMask).', '사내에서 할 것: 먼저 만든 개인정보 정규식을 ProfileMask 에 더하기'] },
+    save: ['잠김은 면접일 다음 날부터다. 면접을 시작했으면 당일에도 잠긴다.', '다시 만들어도 앞 묶음은 지우지 않는다.', '사람이 누른 만들기는 HR면접이라도 기술면접을 기다리지 않는다.'],
+    errors: [['404', 'APPLICANT_NOT_FOUND', '지원자가 없거나 숨긴 지원자다'], ['400', 'VALIDATION', '면접 종류가 없거나 틀렸다'], ['409', 'QUESTION_LOCKED', '면접일이 지났거나 면접을 시작했다'], ['409', 'QUESTION_NO_AGENT', '쓰지 않는 면접 종류다'], ['409', 'QUESTION_RUNNING', '이미 만드는 중이다'], ['409', 'QUESTION_CHANGED', '고른 질문이 지금 질문에 없다'], ['409', 'QUESTION_NOTHING', '면접 종류를 안 줬고 다시 만들 것이 없다'], ['409', 'BRIEF_LOCKED\nBRIEF_RUNNING', '리포트만 다시 만들기 API: 면접일이 지났거나 시작했다 · 이미 만드는 중이다'], ['400', 'PERSONA_NOT_AVAILABLE', '쓰지 않는 질문 스타일이다']],
+    check: ['테스트: ExpGenerationTest · ExpRetryClaimTest · ExpLateResultTest · ExpHrAfterJobTest · ExpBriefTest · ExpJobDescriptionsTest · ProfileMaskTest · BlindFilterTest · ApplicantSourcesTest', '남은 문제: 학교의 별칭 · 영문 줄임말, 집 주소, 다른 글자에 바로 붙은 두 글자 이름은 가리지 못한다(ProfileMask).', '사내에서 할 것: 먼저 만든 개인정보 정규식을 ProfileMask 에 더하기'] },
 
   // ───────── EX-02b · EX-03 첨부파일 ─────────
   { title: '첨부파일 확인하기', flow: 'ex', cur: 1, base: E,
@@ -162,77 +199,6 @@ module.exports = [
     tables: [['ITV_EXP_APLCNT_ATCH', '가져올 때 · 추출할 때', '목록 넣기, 상태 · 글 · 회차 · 저장 위치 고치기'], ['ITV_EXP_PRE_RPT_ATCH', '다시 추출한 뒤', '읽기. 리포트가 쓴 글과 견준다']],
     errors: [['404', 'ATTACHMENT_NOT_FOUND', '그 순번의 파일이 없다'], ['409', 'APPLICANT_CLOSED', '마지막 면접일이 지났다'], ['409', 'EXTRACT_RUNNING', '이미 추출 중이다'], ['409', 'EXTRACT_NOTHING', '다시 추출할 파일이 없다']],
     check: ['테스트: ExperiencedApiTest · ExpExtractStuckTest · ExpGenerationTest', '사내에서 할 것: 실제 추출기(AttachmentExtractor)를 옮겨 온다. 레포에는 견본(FakeAttachmentExtractor)만 있다. 서버가 둘이면 attachment-dir 을 공유 폴더로 둔다.'] },
-
-  // ───────── EX-04 질문 목록 ─────────
-  { id: 'EX-04', flow: 'ex', cur: 3, base: E, files: ['features/experienced/ApplicantsTab.vue', 'lib/question-check.js'],
-    f: [
-      [2, '면접 종류 탭', '주소의 kind 값으로 둔다. 확인할 것이 있으면 빨간 점을 붙인다'],
-      [3, '요약 카드', '고른 면접 종류의 interviewKinds 값이다'],
-      [1, 'n명 다시 만들기', 'regenTargets 가 0보다 클 때만 보인다. 만든 적이 없는 것뿐이면 "만들기"라고 쓴다', `POST ${E}/questions/regenerate-check`],
-      [4, '고르기 · 검색', '유형 · 지원부서 · 질문 상태(OK · CHECK), 이름 · 지원자ID', `GET ${E}/applicants`],
-      [5, '질문 상태 · 질문 수', '질문 수는 count / target 이다. 기다리는 HR면접은 "기술면접 뒤"로 보인다'],
-      [6, '확인할 내용', 'questions[].reason 을 그대로 보인다. 확인 필요 줄은 왼쪽에 빨간 선을 긋는다'],
-      [7, '지원자 줄', '질문 상세(EX-05)를 연다', DETAIL],
-    ],
-    ui: ['그 유형에 없는 면접 종류는 "해당 없음"으로 보인다.', '만드는 중이면 15초마다 다시 읽고, 끝나면 남은 확인 필요 수를 알린다.', '신입과 달리 예약은 없다. 누르면 바로 접수한다.'],
-    apis: [
-      { api: `POST ${E}/questions/regenerate-check`, what: '확인이 필요한 질문 모두 다시 만들기', req: [['interviewType', '', 'TECH · HR. 화면은 늘 보낸다. 없으면 모든 면접 종류']], res: [['applicants · sets', '접수한 지원자 수 · 묶음 수'], ['interviewType', '받은 면접 종류']] },
-      { api: `GET ${E}/applicants`, what: '목록 응답 가운데 질문에 쓰는 값(나머지는 EX-01)', res: [
-        ['questions[].status', 'OK · SHORT(개수 부족) · FALLBACK(대체 질문) · FAILED · NONE(만들기 전) · RUNNING · RETRY · SKIPPED(쓰지 않는 면접 종류)'],
-        ['questions[].check', '확인 필요. SHORT · FALLBACK · FAILED · NONE 이고, 잠기지 않았고, 쓰는 면접 종류이고, 기다리지 않는다'],
-        ['questions[].waitingFor', 'TECH 이면 기술면접을 기다린다'], ['questions[].locked', '면접일 다음 날부터, 또는 면접을 시작했다'],
-      ] },
-    ],
-    steps: [{ t: '확인 필요 다시 만들기(접수는 한 트랜잭션)', rows: [
-      ['대상을 고른다: 확인 필요이고, 만들 수 있고, 만드는 중이 아니다. 목록의 regenTargets 와 같은 규칙이다', 'ExperiencedApplicantService.regenTarget'],
-      ['질문 묶음을 만드는 중(RUNNING)으로 넣는다', 'ExpGeneration.startDefault'],
-      ['그 면접 종류의 리포트를 새로 만든다. 공통 리포트는 쓸 것이 없을 때만 만든다', 'ExpGeneration.ensureKind'],
-      ['커밋한 뒤 리포트, 질문 차례로 돈다(EX-02 의 처리 순서)', 'ExpGenerationRunner.runKind\nExpGenerationRunner.runSet'],
-      ['결과를 정한다: 대체 질문이 섞이면 FALLBACK, 모자라면 SHORT 다', 'ExpGeneration.finish'],
-    ] }],
-    tables: [['ITV_EXP_QST_MST', '접수 · 끝', '새 묶음 넣기. 다 만들면 앞 묶음 대신 지금 쓰는 묶음이 된다'], ['ITV_EXP_QST_DTL', '저장', '질문 · 예상 꼬리 질문 넣기'], ['ITV_EXP_TYPE_RPT', '접수', '면접 종류별 리포트 한 줄 넣기']],
-    errors: [['400', 'VALIDATION', '경력에 없는 면접 종류다'], ['409', 'QUESTION_NOTHING', '다시 만들 질문이 없다']],
-    check: ['테스트: ExpGenerationTest · ExpQuestionCountParityTest · ExpApplicantListMixedDataTest', '실패해도 앞에 만든 질문이 있으면 그 질문을 보인다(showingPrevious).'] },
-
-  // ───────── EX-05 질문 상세 ─────────
-  { id: 'EX-05', flow: 'ex', cur: 3, base: E, files: ['components/ApplicantQuestionDialog.vue', 'features/experienced/ApplicantsTab.vue(API 를 부르는 쪽)'],
-    f: [
-      [6, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른다. 꼬리 질문만 고를 수도 있다'],
-      [[0.952, 0.36], '선정 근거', '펼치면 선정 근거(없는 질문은 확인할 점) · 우선순위 · 첫 질문 지수 · 평가 가이드를 보인다. 예상 답변 유형은 값이 있을 때만'],
-      [7, '다시 만들기', '왼쪽은 사전 리포트, 오른쪽은 질문이다. 고른 것이 있으면 "고른 질문 n개 다시 만들기"가 된다', `POST ${A}/pre-interview-report/regenerate\nPOST ${A}/questions/regenerate`],
-      [4, '질문 스타일', '그 스타일의 묶음을 읽어 보인다. 만드는 중 · 실패도 표시한다', DETAIL],
-      [5, '정렬', '우선순위 · 첫 질문 지수(firstScore). 화면에서만 바꾼다'],
-      [1, '면접 종류 탭', '기술면접 · HR면접. 잠김은 면접 종류마다 다르다'],
-      [2, '이전 · 다음', '목록의 차례대로 옮긴다', DETAIL],
-    ],
-    ui: ['아무것도 고르지 않았을 때: 확인 필요이거나 질문이 없으면 통째로 다시 만들고, 정상이면 모든 질문을 고른 것으로 보낸다.', '질문이 없으면 "질문 만들기"다. 비어 있는 다른 면접 종류도 이어서 만든다. 기술면접을 기다리는 것은 뺀다.', '409 QUESTION_CHANGED 를 받으면 상세를 새로 읽는다.', 'briefChanged 면 사전 리포트가 바뀌었다고 알린다.'],
-    apis: [
-      { api: `POST ${A}/questions/regenerate`, what: '질문 다시 만들기를 접수한다. 응답은 지원자 상세(EX-02)와 같다', req: [
-        ['interviewType', '', '면접 종류. 없으면 확인이 필요한 면접 종류 모두'], ['questionIds[]', '', '고른 것. 질문은 질문 id, 꼬리 질문은 "질문 id#f순번"(0부터). 있으면 interviewType 도 꼭 보낸다'],
-      ], res: [
-        ['questions[]', 'id · text · typeName · priority · firstScore · fallback · rationale(선정 근거)'], ['questions[].followUps[]', '예상 꼬리 질문'], ['questions[].checkPoint', '같은 질문 유형의 검증해야 할 내용(title · detail)'],
-        ['answerTypes[] · guide[]', '예상 답변 유형(새 Agent 가 만든 질문은 빈 목록) · 평가 가이드'], ['regenerated · followRegenerated[]', '고른 것만 다시 만든 묶음에서 새로 만든 것'], ['personas[] · note', '질문 스타일의 state(READY · RUNNING · FAILED · NONE), 질문이 없는 까닭'],
-      ] },
-    ],
-    steps: [
-      { t: '고른 질문만 다시 만들기', rows: [
-        ['지금 쓰는 묶음에 고른 질문이 모두 있는지 본다', 'ExperiencedApplicantService.regeneratePicked\nExpQuestions.validPicks'],
-        ['범위가 SELECTED 인 새 묶음을 만드는 중으로 넣고 바로 답한다. 앞 질문은 그대로 보인다(partialRunning)', 'ExpGeneration.regenerateSelectedDefault'],
-        ['고른 것마다 새 Agent 를 하나씩 부른다(질문 · 예상 꼬리 질문). 지금 질문 전체를 함께 보내 겹치지 않게 한다', 'ExpGeneration.executeSelected\nExpGeneration.redo'],
-        ['새 묶음에 넣는다. 고르지 않은 질문 · 만들지 못한 것은 앞 묶음에서 옮겨 적는다. 질문 유형 · 순서는 그대로다', 'ExpGeneration.saveSelected'],
-        ['하나도 만들지 못하면 실패로 적고 앞 질문을 그대로 쓴다. 다시 시도하지 않는다', 'ExpGeneration.failSelected'],
-      ], note: ['고른 질문 id 는 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 돌린다(selected-stale-minutes).'] },
-      { t: '질문 만들기의 내용', rows: [
-        ['질문 전체: 새 Agent 가 지원자 정보 · 질문 유형 · JD 를 읽어 만든다. 선정 근거 · 평가 가이드 · 첫 질문 지수(점수만 저장)가 함께 온다', 'ExpGeneration.prepare\nExpGeneration.addNew'],
-        ['고른 질문만: 새 Agent 가 그 질문 하나를 다시 만든다. 선정 근거 · 예상 꼬리 질문 · 평가 가이드 · 첫 질문 지수가 새로 온다', 'ExpGeneration.redo\nExpGeneration.addNew'],
-        ['예상 꼬리 질문은 면접 AI 사용 여부와 상관없이 함께 만든다(에이전트의 예상 꼬리 질문 수까지)', 'ExpGeneration.addNew'],
-        ['기본 질문을 저장하며 함께 온 글로 질문 스타일 묶음을 넣는다. 글이 오지 않은 질문 스타일과 나중에 켠 것은 스타일별 글만 만드는 호출 한 번으로 채운다', 'ExpGeneration.startPersonaSets\nExpGeneration.runPersona'],
-      ] },
-    ],
-    tables: [['ITV_EXP_QST_MST', '접수 · 끝', '새 묶음 넣기. 까닭 MANUAL, 고른 것이면 범위 SELECTED'], ['ITV_EXP_QST_DTL', '저장', '새 질문과 옮겨 적은 질문 넣기']],
-    save: ['잠김은 면접일 다음 날부터다. 면접을 시작했으면 당일에도 잠긴다.', '다시 만들어도 앞 묶음은 지우지 않는다.', '사람이 누른 만들기는 HR면접이라도 기술면접을 기다리지 않는다.'],
-    errors: [['400', 'VALIDATION', '면접 종류가 없거나 틀렸다'], ['409', 'QUESTION_LOCKED', '면접일이 지났거나 면접을 시작했다'], ['409', 'QUESTION_NO_AGENT', '쓰지 않는 면접 종류다'], ['409', 'QUESTION_RUNNING', '이미 만드는 중이다'], ['409', 'QUESTION_CHANGED', '고른 질문이 지금 질문에 없다'], ['409', 'QUESTION_NOTHING', '면접 종류를 안 줬고 다시 만들 것이 없다']],
-    check: ['테스트: ExpGenerationTest · ExpRetryClaimTest · ExpLateResultTest', '"모두 다시 만들기"와 EX-04 의 단추는 다르다. 여기서는 쓸 수 있는 면접 종류별 리포트가 있으면 그대로 쓴다.'] },
 
   // ───────── EX-06 일정 ─────────
   { id: 'EX-06', flow: 'ex', cur: 4, base: E, files: ['features/experienced/ScheduleTab.vue'],
