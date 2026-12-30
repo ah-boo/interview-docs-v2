@@ -1,7 +1,8 @@
 // 면접위원: 경력(목록 · 면접 전 · 면접 방 · 면접 후)
 const ME = '/me/experienced';
 const RM = '/rooms/{id}';
-const IN = '/internal/v1/rooms/{roomId}';
+const IN = '/internal/v1/interviews/{interviewId}';
+const WS = 'WS /experienced/live/{interview_id}';
 module.exports = [
   { id: 'IV-05', flow: 'ex', cur: 5, base: ME, files: ['features/interviewer/ExperiencedPage.vue', 'features/interviewer/next-interview.js(다음 면접)', 'lib/expRoute.js(면접 주소)', 'features/interviewer/ExpInterviewEntry.vue(면접 키 찾기)'],
     f: [
@@ -107,7 +108,7 @@ module.exports = [
     check: [
       '테스트: ExperiencedMyApiTest · ExperiencedOneInterviewReadTest · ExpHrAfterJobTest',
       '응답의 regen · regenLocked · defaultRenewed · myPersona · defaultPersona 는 화면이 쓰지 않는다. 앞에 있던 "나만 다시 만들기"의 남은 칸이다.',
-      '남은 문제: followUp.max(질문 하나에 추천하는 횟수, 설정 follow-up-max)는 응답에만 실린다. 화면과 Agent 는 이 수로 추천을 멈추지 않는다.',
+      '남은 문제: followUp.max(설정 follow-up-max)는 응답에만 실린다. 화면도 Agent 도 쓰지 않는다.',
     ] },
 
   { id: 'IV-07', flow: 'ex', cur: 6, files: ['features/room/RoomPage.vue', 'features/room/use-room.js(방 · 연결)', 'features/room/room-socket.js · use-microphone.js · use-pc-sound.js', 'lib/presence.js(접속 알림)'],
@@ -159,8 +160,9 @@ module.exports = [
       { t: '티켓과 연결', rows: [
         ['실시간 기능을 쓰는 면접이고 끝나지 않은 방인지 본다', 'ExpRoomService.ticket'],
         ['audio 가 true 면 메인 면접위원으로 남긴다. 진행 중에 다른 메인이 있으면 바꾸지 않는다', ''],
-        ['받은 주소로 붙어 5초 안에 첫 메시지로 티켓을 보낸다', 'features/room/room-socket.js\napp/live/ws.py'],
-        ['Agent 가 서명 · 시간 · 방 · 마이크 겹침을 보고 ready 를 보낸다', 'app/live/ticket.py'],
+        ['받은 주소로 붙어 10초 안에 첫 메시지로 티켓을 보낸다', 'features/room/room-socket.js\napp/live/websocket.py'],
+        ['Agent 가 티켓을 백엔드에 물어본다. 백엔드가 서명 · 시간 · 그 면접의 방 · 끝나지 않았는지를 본다', 'ExpRoomService.verifyTicket'],
+        ['첫 사람이면 Agent 가 방을 만들며 질문 · 지침 · 확인할 점을 읽는다. 마이크 겹침을 보고 ready 를 보낸다', 'ExpRoomLookup.liveContext\napp/live/room.py'],
       ] },
     ],
     tables: [
@@ -177,11 +179,11 @@ module.exports = [
       ['409', 'ROOM_ALREADY_ENDED', '끝난 방에 시작 · 티켓을 불렀다'],
       ['409', 'LIVE_DISABLED', '실시간 기능을 쓰지 않는 면접에 티켓을 불렀다'],
     ],
-    check: ['테스트: ExperiencedRoomFlowTest · ExpRoomWritesTest · tests/test_ws.py', '사내에서 할 것: 티켓 비밀키를 백엔드와 Agent 에 같게 넣기, Agent 의 WebSocket 주소 정하기'],
+    check: ['테스트: ExperiencedRoomFlowTest · ExpRoomWritesTest, Agent 의 tests/test_live_and_report.py', '사내에서 할 것: Agent 의 WebSocket 주소 정하기. 티켓 비밀키는 백엔드에만 넣는다'],
     blocks: [
       { h: 'WebSocket 이 닫힐 때', cols: [{ t: '코드', w: 0.6, b: 1 }, { t: '언제', w: 2.5 }, { t: '화면', w: 2.8 }], rows: [
-        ['1000', '방을 마무리했다', '다시 붙지 않는다'], ['4401', '티켓이 틀렸거나 시간이 지났다', '다시 붙지 않는다'],
-        ['4409', '마이크 단말이 이미 있다', '듣기 전용으로 다시 붙는다'], ['4429', '서버가 받을 수 있는 방 수를 넘었다', '기다렸다 다시 붙는다'],
+        ['4401', '티켓이 틀렸다. 방을 여는 동안 백엔드가 답하지 못했다', '새 티켓으로 다시 붙는다'], ['4403', '실시간을 쓸 수 없는 면접 종류다', '다시 붙지 않는다'],
+        ['4409', '마이크 단말이 이미 있다', '듣기 전용으로 다시 붙는다'], ['그 밖', '통신이 끊겼다. Agent 가 멈췄다', '기다렸다 다시 붙는다'],
       ] },
     ] },
 
@@ -208,16 +210,17 @@ module.exports = [
     ],
     check: ['API 와 처리 순서는 IV-07 · IV-08 참고.', '창 기능은 자동 테스트가 없다. 사내 표준 브라우저에서 항상 위 창 · 팝업 막힘 · 창 안의 단축키를 손으로 본다.'] },
 
-  { id: 'IV-08', flow: 'ex', cur: 6, files: ['features/room/RoomPage.vue', 'features/room/QuestionTreePane.vue(질문)', 'features/room/use-room.js · room-state.js(이벤트 반영)', 'app/live/session.py · followups.py(Agent)'],
+  { id: 'IV-08', flow: 'ex', cur: 6, files: ['features/room/RoomPage.vue', 'features/room/QuestionTreePane.vue(질문)', 'features/room/use-room.js · room-state.js(이벤트 반영)', 'app/live/room.py(Agent)'],
     f: [
-      [1, '자동 · 면접위원 · 지원자', '지금 말하는 사람을 정한다. 고른 값이 자동 판정보다 앞선다', '/ws/v1/rooms/{roomId} role'],
+      [1, '자동 · 면접위원 · 지원자', '지금부터 말하는 사람을 정한다. 고른 값이 자동 판정보다 앞선다. 다시 붙으면 화면이 또 보낸다', `${WS} role`],
       [2, '질문 창 · 대화 펼치기', '질문 창(IV-08f) · 대화 칸(IV-08b)을 열고 닫는다'],
       [3, '연결 · 소리 · 마이크', '연결 상태와 소리 크기. 끊기면 저절로 다시 붙는다', 'POST /rooms/{id}/ticket'],
       [4, '면접 종료', '확인 창(IV-08c)을 연다'],
       [5, '면접위원 칩', '20초마다 알리고 받는다. 내가 마이크를 맡으면 내 칩에 표시한다', `POST ${ME}/interviews/{id}/presence`],
-      [6, '꼬리 질문 지금 만들기', '보낸 뒤 4초 동안, 또는 새 추천이 올 때까지 끈다', '/ws/v1/rooms/{roomId} followup.request'],
-      [[0.275, 0.21], '추천 채택', '추천을 내 질문 목록에 올린다', 'GET /rooms/{id}/follow-ups\nPOST /follow-ups/{id}/use'],
+      [6, '꼬리 질문 지금 만들기', '보낸 뒤 4초 동안, 또는 새 추천이 올 때까지 끈다', `${WS} followup.request`],
+      [[0.275, 0.235], '추천 채택', '추천을 내 질문 목록에 올린다', 'GET /rooms/{id}/follow-ups\nPOST /follow-ups/{id}/use'],
       [7, '물었음', '내 표시만 켜고 끈다. 순번(askedAtSeq)을 함께 보낸다', 'PATCH /questions/{id}'],
+      [null, '이 질문을 하셨나요?', 'AI 가 확신하지 못한 질문(question.candidate)이면 띠로 묻는다. "네"면 물었음이 된다. 마이크 단말에만 나온다', 'PATCH /questions/{id}'],
       [null, '다른 사람이 끝냄', '5초마다 방을 읽어 ENDED 면 알리고 IV-09 로 간다', 'GET /rooms/{id}'],
     ],
     ui: [
@@ -225,8 +228,8 @@ module.exports = [
       '채택한 꼬리 질문은 그 추천의 basedOnSeq 바로 전에 물은 질문 아래에 붙인다. 못 찾으면 "질문과 이어지지 않은 꼬리 질문"에 둔다.',
       '미리 만든 추천(PREPARED)은 preparedQuestionId 로 내 목록의 예상 꼬리 질문을 찾아 그 부모 아래에 내 질문 스타일의 글로 그린다. 채택하면 한 번만 보인다.',
       '질문 스타일을 바꾸면 질문의 글만 바뀐다. id · 물었음 · 채택은 그대로다.',
-      '끊기면 0.8초부터 최대 8초까지 기다리며 다시 붙고, 티켓을 새로 받는다. 놓친 말은 ready 의 lastSeq 와 견주어 읽어 온다.',
-      '마이크를 맡은 사람이 빠지면 듣기 전용 화면에 "이 노트북의 마이크로 이어 받기"가 나온다.',
+      '끊기면 0.8초부터 최대 8초까지 기다리며 다시 붙고, 티켓을 새로 받는다. 붙을 때마다 질문 · 말 · 추천을 모두 다시 읽는다. 다시 붙기 전의 말은 순번이 0 이하로 밀린다.',
+      '1분 넘게 받아 적은 말이 없으면 듣기 전용 화면에 "이 노트북의 마이크로 이어 받기"가 나온다. 맡은 사람이 있으면 4409 를 받고 듣기 전용으로 남는다.',
     ],
     apis: [
       { api: 'GET /interviews/{id}/questions', what: '내 질문 목록. {id} 는 면접 키다', req: [['personaId', '', '글만 그 스타일로 바꾼다. 없거나 못 쓰는 스타일이면 오류 없이 기본 글이다']], res: [
@@ -237,7 +240,7 @@ module.exports = [
         ['asked · askedAtSeq', '내 물었음 · 표시한 때의 말 순번'],
       ] },
       { api: 'GET /rooms/{id}/follow-ups', what: '이 방의 추천. 추천은 같이 보고 채택은 사람마다 따로다', res: [
-        ['id · clientId', '저장한 ID(EFR…) · Agent 가 붙인 번호(f-순번-번호)'],
+        ['id · clientId', '저장한 ID(EFR…) · 화면이 아는 번호(답변에서 만든 것 F-…, 미리 만든 것 p-질문 ID)'],
         ['text · rationale · origin', '글 · 까닭 · ANSWER 또는 PREPARED'],
         ['basedOnSeq', '보고 만든 말의 순번'],
         ['preparedQuestionId', 'PREPARED 추천이 가리키는 예상 꼬리 질문 ID. ANSWER 면 null'],
@@ -250,20 +253,19 @@ module.exports = [
     ],
     steps: [
       { t: '소리에서 저장까지(Agent)', rows: [
-        ['마이크 단말의 16kHz PCM 을 메모리에 모으고, 0.7초 조용하거나 15초가 되면 자른다', 'app/audio/chunker.py'],
-        ['글자로 바꿔 transcript.partial 을 보낸다', 'app/live/session.py'],
-        ['다듬기와 화자 판정을 함께 한다. 다듬기가 늦거나 이상하면 원문을 쓴다', 'app/graphs/refine.py\napp/speaker/chain.py'],
-        ['transcript.final 을 보내고, 면접위원의 말이면 질문과 견준다', 'app/matching/matcher.py'],
-        ['백엔드에 저장한다. 실패하면 뒤에서 다시 보낸다', 'ExpRoomCallbacks.saveLive'],
+        ['마이크 단말의 16kHz PCM 을 녹음 파일에 쌓고, 0.7초 조용하거나 15초가 되면 자른다', 'app/live/audio.py'],
+        ['글자로 바꿔 transcript.partial 을 보낸다', 'app/stt.py\napp/live/room.py'],
+        ['AI 가 말을 다듬고 말한 사람을 정한다(최근 말 6개를 함께 본다)', 'app/graphs/experienced/live_turn.py'],
+        ['면접위원의 말이면 AI 를 한 번 더 불러 아직 묻지 않은 질문 · 떠 있는 추천과 견준다. 확신이 0.8 이상이면 저절로, 0.5 이상이면 화면에 묻는다', 'app/graphs/experienced/live_turn.py\napp/live/room.py'],
+        ['transcript.final 을 보내고 백엔드에 한 줄씩 저장한다. 실패하면 로그만 남긴다', 'ExpRoomCallbacks.saveLive'],
         ['맞은 질문이 있으면 메인 면접위원의 물었음을 남긴다', 'ExpRoomService.mark'],
-      ], note: '화자는 사람이 고름 → 질문과 비슷함 → 말투 규칙 → AI 의 차례로 정한다. 정하지 못하면 UNKNOWN 이다.' },
+      ], note: '화자는 AI 가 정한다. 사람이 고른 값(role)이 있으면 그 값이다. 한 말의 처리가 실패하면 그 말만 버리고 error 를 보낸다.' },
       { t: '꼬리 질문 추천과 채택', rows: [
-        ['준비된 질문이 물어지면(말로 맞음 · 마이크 단말이 누름) 그 질문의 숨긴 예상 꼬리 질문을 AI 없이 바로 추천한다(PREPARED)', 'app/live/followups.py'],
-        ['지원자의 말 뒤 1.5초 조용하고 이어진 답이 20자 이상이면 만든다. "지금 만들기"는 바로 만든다', 'app/live/followups.py'],
-        ['최근 말 8개 · 지금 질문 · 같은 질문 유형의 확인할 점과 관리자의 지침 · 금지 질문 · 수로 만들고, 금지 항목과 겹치는 질문을 뺀다', 'app/graphs/followup.py'],
+        ['준비된 질문이 물어지면(말로 맞음 · 누름) 그 질문의 숨긴 예상 꼬리 질문을 AI 없이 바로 추천한다(PREPARED). 화면이 바로 그리고 백엔드가 방마다 한 번 저장한다', 'features/room/room-state.js\nExpRoomService.mark'],
+        ['지원자의 말 뒤 2.5초 조용하고 이어진 답이 40자 이상이면 만든다. "지금 만들기"는 바로 만든다', 'app/live/room.py'],
+        ['지금 질문 · 그 답변 · 같은 질문 유형의 확인할 점과 관리자의 지침 · 금지 질문 · 수로 만든다', 'app/graphs/experienced/live_turn.py'],
         ['followup.suggested 를 모두에게 보내고 저장한다', 'ExpRoomCallbacks.saveFollowUps'],
         ['채택하면 clientId 로 저장된 추천을 찾아 내 채택을 넣는다', 'ExpRoomService.useFollowUp'],
-        ['question.added 를 보내면 Agent 가 질문을 다시 읽는다', 'ExpRoomCallbacks.context'],
       ], note: '추천을 누르지 않고 말로 물으면 followup.matched 가 온다. 마이크 단말의 화면이 SPOKEN 으로 채택하고 물었음을 켠다.' },
     ],
     tables: [
@@ -276,7 +278,7 @@ module.exports = [
     save: [
       '메인 면접위원(MAIN_INTVR_ID)은 마이크 티켓을 받은 사람이다. 말로 저절로 붙는 물었음은 메인에게만 남는다.',
       '질문 묶음 · 받아 적은 말 · 추천은 모두 같다. 물었음과 채택만 면접위원마다 따로다.',
-      '듣기 전용 화면은 question.matched · followup.matched 를 쓰지 않는다.',
+      '듣기 전용 화면은 question.matched · question.candidate · followup.matched 를 쓰지 않는다.',
     ],
     errors: [
       ['400', 'VALIDATION', '물었음에 interviewId 가 없다'],
@@ -286,19 +288,17 @@ module.exports = [
       ['404', 'FOLLOW_UP_NOT_FOUND', '없는 추천이다'],
     ],
     check: [
-      '테스트: ExperiencedRoomFlowTest · ExpRoomWritesTest · tests/test_ws_followup.py · test_speaker_matching.py · test_audio.py',
+      '테스트: ExperiencedRoomFlowTest · ExpRoomWritesTest · tests/test_live_and_report.py',
       '남은 문제: 마이크를 이어 받아도 메인은 바뀌지 않는다. 화면은 "내 목록에 표시됩니다"라고 알리지만, 저절로 붙는 물었음은 앞의 메인에게 저장되고 새로 고치면 내 화면에서 사라진다.',
-      '남은 문제: 진행 중에 마이크가 30분 끊기면 Agent 가 스스로 마무리한다. 그 뒤에 다시 붙어도 백엔드는 실시간 말을 저장하지 않는다(saveLive 가 0).',
-      '확인(2026-12-24): 백엔드 · Agent · 화면을 붙여 방 하나를 돌려 봤다. 모델은 실제, 받아 적기는 가짜 대본이다. 실제 음성 · 사내 모델로는 아직이다.',
-      '고침(2026-12-24): 마이크가 붙은 적 없는 방에도 "이어 받기"가 나온다. 목록의 질문과 같은 추천은 내지 않는다. 다시 들어와도 "말로 물어 자동으로 채택됨"이 보인다(usedMethod).',
+      '남은 문제: 말 저장이 실패하면 다시 보내지 않아 실시간 대화에 빠진 줄이 생길 수 있다. 녹음은 남아 면접 뒤 다시 받아 적는다.',
+      '남은 문제: Agent 의 방은 메모리에 있다. 모두 나가거나 Agent 가 다시 켜지면 떠 있던 추천과 지금 질문을 잊는다.',
     ],
     blocks: [
-      { h: 'WebSocket /ws/v1/rooms/{roomId}: 화면 → Agent', cols: [{ t: '보내는 것', w: 1.55, b: 1 }, { t: '값', w: 1.6 }, { t: '뜻', w: 2.75 }], rows: [
-        ['auth', 'ticket', '첫 메시지. 5초 안에 보낸다'],
+      { h: `${WS} · 화면 → Agent`, cols: [{ t: '보내는 것', w: 1.55, b: 1 }, { t: '값', w: 1.6 }, { t: '뜻', w: 2.75 }], rows: [
+        ['auth', 'ticket', '첫 메시지. 10초 안에 보낸다'],
         ['(바이너리)', 'PCM 16비트 모노 16kHz', '소리 0.1초 조각. 마이크 단말만'],
         ['role', 'INTERVIEWER · CANDIDATE · AUTO', '지금부터의 말하는 사람'],
-        ['question.asked', 'questionId', '손으로 켠 물었음. 마이크 단말만'],
-        ['question.added', 'questionId', '채택했다. 질문을 다시 읽게 한다'],
+        ['question.asked', 'questionId', '손으로 켠 물었음. 지금 질문이 바뀐다. 마이크 단말만'],
         ['followup.request', '', '꼬리 질문을 지금 만든다'],
         ['utterance.fix', 'seq · speaker', '말한 사람을 고친다(IV-08b)'],
       ] },
@@ -308,18 +308,19 @@ module.exports = [
         ['transcript.final', 'seq · speaker · rawText · refinedText · startMs · endMs', '확정한 말. 같은 seq 를 바꾼다'],
         ['transcript.updated', 'seq · speaker · speakerMethod', '말한 사람이 바뀌었다'],
         ['question.matched', 'seq · questionId · similarity', '준비된 질문을 물었다'],
-        ['followup.suggested', 'basedOnSeq · items[]', '새 추천 묶음. 미리 만든 것(PREPARED)은 질문이 물어질 때, 답변에서 만든 것(ANSWER)은 답 뒤에 온다'],
+        ['question.candidate', 'seq · questionId · similarity', '이 질문 같지만 확신이 낮다. 화면이 묻는다'],
+        ['question.impromptu', 'seq · text', '준비하지 않은 질문. 화면은 쓰지 않는다'],
+        ['followup.suggested', 'basedOnSeq · items[]', '답변에서 만든 새 추천 묶음. 미리 만든 것은 화면이 스스로 올린다'],
         ['followup.matched', 'seq · id · similarity', '추천을 말로 물었다'],
-        ['status', 'stt · llm · queueDepth · audioConnected', '바뀔 때만. 5초마다 바뀌었는지 본다. 마이크가 붙거나 끊기면 늘 보낸다'],
-        ['error', 'code · message · retryable', '화면에 8초 동안 보인다'],
+        ['error', 'code · message', '화면에 8초 동안 보인다. NO_CONTEXT · STT_FAILED 등'],
       ] },
     ] },
 
   { title: '면접 방: 대화 펼치기 · 면접 종료', flow: 'ex', cur: 6,
     wins: [
       { id: 'IV-08b', name: '대화 펼치기', f: [
-        ['대화', '이어진 같은 사람의 말을 묶는다. 빠진 말만 더 읽는다', 'GET /rooms/{id}/utterances'],
-        ['말한 사람 고치기', '배지를 누르면 그 묶음을 반대 사람으로 바꾼다', '/ws/v1/rooms/{roomId} utterance.fix'],
+        ['대화', '이어진 같은 사람의 말을 묶는다. 다시 붙을 때마다 모두 새로 읽는다', 'GET /rooms/{id}/utterances'],
+        ['말한 사람 고치기', '배지를 누르면 그 묶음을 반대 사람으로 바꾼다. 다시 붙기 전의 말은 바꿀 수 없다', `${WS} utterance.fix`],
         ['다듬기 전 원문', 'refinedText 대신 rawText 를 보인다'],
       ] },
       { id: 'IV-08c', name: '면접 종료 확인', f: [
@@ -333,7 +334,7 @@ module.exports = [
       '예정 시간(durationMinutes)이 지나면 시간이 빨갛게 바뀔 뿐이다. 누르지 않으면 면접은 끝나지 않는다.',
     ],
     apis: [{ api: 'GET /rooms/{id}/utterances', what: '지금 쓰는 말. 다시 받아 적은 것이 있으면 그것만 준다', req: [['afterSeq', '', '이 순번 뒤의 말만']], res: [
-      ['seq · source', '순번 · LIVE(면접 중) 또는 POST(면접 뒤)'],
+      ['seq · source', '순번(다시 붙기 전의 말은 0 이하) · LIVE(면접 중) 또는 POST(면접 뒤)'],
       ['speaker · speakerMethod', '말한 사람 · 정한 방법(없으면 NONE)'],
       ['rawText · refinedText', '받아 적은 글 · 다듬은 글'],
       ['startMs · endMs', '말의 시작 · 끝(밀리초)'],
@@ -347,30 +348,31 @@ module.exports = [
       ] },
       { t: '종료 뒤 말 정리와 리포트(뒤에서)', rows: [
         ['저장이 끝나면 바로 줄을 가져가 RUNNING 으로 바꾼다', 'ExpReportWork.runOne'],
-        ['Agent 에 마무리를 부른다. 남은 소리를 처리하고 모든 연결을 1000 으로 닫는다', 'AgentClient.finalizeRoom\napp/live/manager.py'],
-        ['실시간으로 받아 적은 말로 첫 리포트를 만든다', 'AgentClient.createReport'],
-        ['그동안 Agent 는 모아 둔 소리를 다시 받아 적어 보내고, 백엔드가 받았다고 답하면 버린다', 'app/live/post_stt.py'],
-        ['앞의 POST 말을 지우고 새로 넣는다. 방에 쓴 모델 이름을 남긴다', 'ExpRoomCallbacks.replaceRefined'],
-        ['리포트 줄을 PENDING 으로 되돌려 새 말로 다시 만든다. 그 뒤에 메일을 보낸다', 'ExpReportWork.refined\nExpMailWork.request'],
-      ], note: '마무리 부르기가 실패해도 첫 리포트는 만든다. 자세한 것은 EX-07 참고. 다시 받아 적으면 순번은 1부터 다시 매기고, 사람이 고친 화자는 물려받는다. 면접 도중 Agent 가 다시 켜졌으면 그 전의 말은 그대로 두고 뒤에 붙인다(afterSeq).' },
+        ['Agent 에 면접 키를 보내 리포트를 맡기고 끝날 때까지 5초마다 묻는다', 'HttpAgentClient.createReport'],
+        ['Agent: 면접 기록 · 리포트 지침 · 확인할 점을 읽는다', 'ExpRoomLookup.reportContext\napp/graphs/experienced/evaluation_report.py'],
+        ['Agent: 녹음 전체를 60초씩 다시 받아 적고, 화자를 나누고(사람이 고친 화자를 참고한다), 리포트를 쓴다', 'app/graphs/experienced/evaluation_report.py'],
+        ['앞의 POST 말을 지우고 다시 받아 적은 대화를 넣는다. 1,000자가 넘는 말은 여러 줄로 나눈다', 'ExpReportWork.saveDialogue'],
+        ['같은 트랜잭션에서 리포트를 저장하고 메일 줄을 넣는다', 'ExpReportWork.runOne\nExpMailWork.request'],
+      ], note: '화면의 연결은 사람이 나갈 때 닫힌다. 마지막 사람이 나가면 Agent 가 남은 소리를 마저 처리하고 방을 지운다. 녹음은 지우지 않는다. 자세한 것은 EX-07 참고.' },
     ],
     tables: [
-      ['ITV_EXP_INTV_SESS', '종료 · 다시 받아 적음', 'SESS_STAT · END_DT · END_ID · STT_MODEL_NM 고치기'],
-      ['ITV_EXP_INTV_RPT', '종료 · 다시 받아 적음', '넣기 · RPT_STAT 을 PENDING 으로'],
+      ['ITV_EXP_INTV_SESS', '종료 · 다시 받아 적음', 'SESS_STAT · END_DT · END_ID 고치기. STT_MODEL_NM 은 다시 받아 적었다는 표시로 unknown 을 넣는다'],
+      ['ITV_EXP_INTV_RPT', '종료 · 리포트', '넣기(PENDING) · 상태와 내용 고치기'],
       ['ITV_EXP_INTV_UTTR', '다시 받아 적음', 'POST 줄을 실제로 지우고 새로 넣기. LIVE 줄은 남는다'],
     ],
     errors: [['409', 'ROOM_NOT_LIVE', '시작하지 않은 방을 끝냈다'], ['409', 'ROOM_ALREADY_ENDED', '다른 사람이 먼저 끝냈다']],
     check: [
-      '테스트: ExperiencedRoomFlowTest · ExpWorkRetryTest · tests/test_ws_finalize.py',
-      '다시 받아 적은 말이 오지 않으면(소리 · 말이 없다, 끝내 실패) Agent 가 알리고 첫 리포트로 메일을 보낸다(2026-12-24). 남은 문제: 그 알림이 백엔드에 닿지 못하면 메일이 나가지 않는다.',
+      '테스트: ExperiencedRoomFlowTest · ExpWorkRetryTest, Agent 의 tests/test_live_and_report.py',
+      '녹음이 없거나 말소리가 없으면 리포트는 바로 실패이고 메일도 보내지 않는다. 받아 적은 말은 실시간 것이 그대로 보인다.',
+      '남은 문제: 녹음 파일(AUDIO_DIR)을 지우는 기능이 없다. 보관 기간을 정해 지워야 한다.',
     ],
     blocks: [
-      { h: 'Agent → 백엔드: 내부 API 5개', sub: 'ExpInternalRoomController → ExpRoomCallbacks. /api/v1 없음. X-Internal-Key 필요', cols: [{ t: 'API', w: 2.75, b: 1 }, { t: '하는 일', w: 3.15 }], rows: [
-        [`GET ${IN}/context`, '방 상태 · 질문(숨긴 예상 꼬리 질문 포함) · 확인할 점 · 사전 리포트 요약 · 꼬리 질문 설정 · 저장된 말의 끝. 지원자 이름은 없다'],
-        [`POST ${IN}/utterances`, 'items[] 를 저장하고 saved(저장한 수)를 준다. 다시 받아 적은 방이면 0. 말은 1000자에서 자른다'],
-        [`POST ${IN}/follow-ups`, 'basedOnSeq · model · items[](PREPARED 면 preparedQuestionId)를 저장하고 saved 를 준다. 추천은 1000자, 까닭은 500자에서 자른다'],
-        [`PUT ${IN}/refined-transcript`, '다시 받아 적은 말로 바꾼다(afterSeq 뒤에 붙임). 같은 글이면 리포트는 그대로'],
-        [`POST ${IN}/events`, 'QUESTION_ASKED 는 메인의 물었음, 다시 받아 적기 실패는 메일로. 그 밖은 로그만'],
+      { h: 'Agent → 백엔드: 내부 API 5개', sub: 'ExpInternalRoomController → ExpRoomLookup · ExpRoomCallbacks · ExpRoomService. /api/v1 없음. X-API-Key 필요', cols: [{ t: 'API', w: 2.75, b: 1 }, { t: '하는 일', w: 3.15 }], rows: [
+        [`POST ${IN}/ticket/verify`, '티켓을 확인하고 마이크를 보낼 수 있는지 알려 준다'],
+        [`GET ${IN}/live-context`, '방을 열 때 한 번. 지원자 번호 · 유형 · 면접 종류 · 준비된 질문. 저장된 실시간 말의 순번을 0 이하로 민다. 지원자 이름은 없다'],
+        [`POST ${IN}/utterances`, '말 한 줄을 저장하고 saved(1 또는 0)를 준다. 순번이 같으면 고친다. 다시 받아 적은 방이면 0. 1,000자에서 자르고 로그를 남긴다'],
+        [`POST ${IN}/follow-ups`, 'basedOnSeq · items[] 를 저장하고 saved 를 준다. 추천은 1,000자, 까닭은 500자에서 자른다'],
+        [`GET ${IN}/report-context`, '리포트를 만들 때. 면접위원들이 물은 질문과 사람이 고친 화자'],
       ] },
     ] },
 
@@ -380,13 +382,13 @@ module.exports = [
       [1, 'AI 리포트 탭', 'report 의 상태와 본문을 그린다'],
       [[0.375, 0.305], '대화 기록 탭', 'IV-10. 이미 읽은 값을 쓴다'],
       [3, '글로벌인재포털 바로가기', '새 창을 연다. 주소가 비어 있으면 빈 창이다'],
-      [4, '한 줄 요약 · 전체 의견', 'content.headline · overall'],
+      [4, '만든 때', 'doneAt · attempts. 2026-12-30 앞에 만든 리포트면 그 아래에 한 줄 요약 · 전체 의견(content.headline · overall)도 보인다'],
       [5, '핵심 검증 사항', 'content.checks. 면접 전에 만든 확인할 점마다의 결과다'],
       [6, '항목별 정리', 'content.items. 이름 · 좋은 점 · 근거가 된 말'],
     ],
     ui: [
       '리포트 상태가 SUCCEEDED · FAILED · SKIPPED 가 되면 다시 읽기를 멈춘다. 브라우저 탭이 가려지면 쉰다.',
-      '첫 리포트가 나와 멈춘 뒤에 다시 받아 적은 말로 새 리포트가 만들어지면, 화면을 새로 열어야 보인다.',
+      '리포트는 녹음 전체를 다시 받아 적은 뒤에 한 번 만든다. 그래서 끝난 뒤 나오기까지 시간이 걸린다.',
       '끝나지 않은 면접이면 "아직 끝나지 않은 면접입니다"를 보인다.',
       '면접위원은 리포트를 고치거나 다시 만들지 못한다. 평가는 글로벌인재포털에서 적는다.',
     ],
@@ -394,14 +396,14 @@ module.exports = [
       ['report.status', 'PENDING · RUNNING · RETRY · SUCCEEDED · FAILED · SKIPPED'],
       ['report.nextRetryAt · error', 'RETRY 의 다음 때 · 실패한 까닭'],
       ['report.skipReason', 'NO_AGENT · AGENT_OFF · LIVE_OFF'],
-      ['report.content.headline · overall', '한 줄 요약 · 전체 의견'],
-      ['report.content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · NOT_CONFIRMED) · finding · quote'],
+      ['report.content.headline · overall', '한 줄 요약 · 전체 의견. 새 리포트는 빈 글이다'],
+      ['report.content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · NOT_CONFIRMED) · quote. finding 은 앞에 만든 리포트에만 있다'],
       ['report.content.items[]', 'name · description · good · weak · quote · unknown. 리포트 작성에서 끈 것은 null 이다'],
       ['report.content.basis', 'interviewers · questions · asked. 면접위원 모두의 질문을 한 번씩만 센다'],
     ] }],
     steps: [{ t: '리포트를 화면 모양으로', rows: [
       ['DONE 인 면접의 리포트 줄을 읽는다', 'ExperiencedScheduleService.workOf'],
-      ['Agent 가 준 본문을 headline · checks · items 로 옮긴다', 'ExperiencedScheduleService.content'],
+      ['저장한 본문을 checks · items 로 옮긴다', 'ExperiencedScheduleService.content'],
       ['면접위원마다의 질문과 물었음을 모아 센다', 'ExpRoomQuestions.basis'],
     ] }],
     tables: [['ITV_EXP_INTV_RPT', '열기', '읽기(RPT_STAT · 본문 · 실패한 까닭)'], ['ITV_EXP_FLW_ADPT\nITV_EXP_QST_ASK', '열기', '읽기(근거의 수)']],
@@ -425,7 +427,8 @@ module.exports = [
     tables: [['ITV_EXP_INTV_SESS\nITV_EXP_INTV_UTTR', '열기', '읽기']],
     check: [
       '테스트: ExperiencedRoomFlowTest',
-      '종료 바로 뒤에는 실시간으로 받아 적은 말이 보인다. 다시 받아 적은 말이 들어온 뒤에 화면을 새로 열면 그 말로 바뀐다.',
-      '남은 문제: 말 한 토막이 1000자를 넘으면 백엔드가 알리지 않고 자른다. 여기에는 잘린 글이 보인다.',
+      '리포트가 만들어지기 전에는 실시간으로 받아 적은 말이 보인다. 리포트와 함께 다시 받아 적은 말로 바뀐다. 다시 받아 적은 말에는 시각과 다듬은 글이 없다.',
+      '남은 문제: 다시 받아 적은 말은 startMs 가 null 이라 화면(lib/format.js 의 clock)이 모두 00:00 으로 보인다.',
+      '남은 문제: 실시간으로 받아 적은 말 한 토막이 1,000자를 넘으면 백엔드가 로그만 남기고 자른다. 다시 받아 적은 말은 자르지 않고 줄을 나눈다.',
     ] },
 ];

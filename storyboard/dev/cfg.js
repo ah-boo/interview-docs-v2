@@ -74,7 +74,7 @@ module.exports = [
         ['같은 순위의 묶음 이름을 첫 값으로 맞추고 설정 줄도 고친다', 'QuestionPrepService.order'],
       ] },
       { t: '저장한 설정이 쓰이는 때', rows: [
-        ['질문을 만들기 시작하면 목표 질문 수를 질문 묶음에 적어 둔다(신입: 사용 중인 질문 유형 수 × 최대 질문 수, 경력: 최대 질문 수)', 'NewGradGeneration.targetOf\nExpGeneration.startDefault'],
+        ['질문을 만들기 시작하면 목표 질문 수를 질문 묶음에 적어 둔다(신입 · 경력 모두 최대 질문 수)', 'NewGradGeneration.targetOf\nExpGeneration.startDefault'],
         ['Agent 가 받아 갈 때 사용 중인 질문 유형 · 금지 질문 · 꼬리 질문 수를 준다', 'QuestionPrepService.lookupRules\nQuestionPrepService.lookupSetting'],
         ['만든 질문에 그때의 질문 유형 ID · 이름 · 순위를 남긴다', 'QuestionPrepService.ranksOf'],
       ], note: ['이미 만든 질문은 바뀌지 않는다. 설정을 고쳐도 "다시 만들 것"이 되지 않으니 새 설정으로 바꾸려면 다시 만들기를 누른다.'] },
@@ -88,7 +88,7 @@ module.exports = [
     ],
     save: [
       '에이전트 관리의 API 는 모두 관리자만 쓴다(AgentConfigController 의 hasRole ADMIN).',
-      '질문 유형의 수에는 제한이 없다. 만드는 질문 수만 최대 질문 수로 막는다. 신입은 질문 유형마다 그 수만큼 만들어, 유형이 많으면 질문도 그만큼 는다(2026-12-28).',
+      '질문 유형의 수에는 제한이 없다. 만드는 질문 수만 최대 질문 수로 막는다. 신입 · 경력 모두 면접 한 번에 만드는 전체 수다(2026-12-30).',
       '사용을 끄면 새 질문을 만들지 않는다. 이미 만든 질문은 남는다.',
     ],
     errors: [
@@ -188,7 +188,7 @@ module.exports = [
 
   { id: 'AG-05', flow: 'cfg', cur: 2, base: A, files: ['features/agent/AgentQuestionTab.vue'],
     f: [
-      [3, '최대 질문 수', '신입 1 ~ 10, 경력 1 ~ 20 에서 고른다. 범위는 limits 로 받는다. 신입은 질문 유형마다 만드는 수다'],
+      [3, '최대 질문 수', '1 ~ 10 에서 고른다(신입 · 경력 같음). 지원자 한 명의 면접 한 번에 만드는 전체 수다. 범위는 limits 로 받는다'],
       [4, '예상 꼬리 질문 수', '0 ~ 4 에서 고른다. 0이면 만들지 않는다'],
       [5, '공통 금지 질문', '모든 질문 유형에 함께 쓴다. 비워도 된다'],
       [2, '지금 설정 보기', '저장된 값과 저장한 때 · 사람을 보인다', `GET ${A}/question-types`],
@@ -196,7 +196,7 @@ module.exports = [
     ],
     apis: [
       { api: `PUT ${A}/question-setting`, what: '두 수를 저장한다. GET question-types 와 같은 응답을 준다(AG-01 참고)', req: [
-        ['maxQuestions', 'Y', '신입 1 ~ 10, 경력 1 ~ 20 의 정수. 처음 값 5'], ['maxFollowUps', 'Y', '0 ~ 4 의 정수. 처음 값 2'],
+        ['maxQuestions', 'Y', '1 ~ 10 의 정수. 처음 값 5'], ['maxFollowUps', 'Y', '0 ~ 4 의 정수. 처음 값 2'],
       ] },
       { api: `PUT ${A}/question-ban`, what: '공통 금지 질문을 저장한다. 응답은 위와 같다', req: [['ban', '', '1,000자까지. 비우면 지워진다']] },
     ],
@@ -213,12 +213,11 @@ module.exports = [
     f: [
       [1, '면접 AI 켜고 끄기', '누르면 바로 저장한다. 꺼지면 이 탭과 리포트 작성 탭이 사라진다', `PATCH ${A}`],
       [2, '지침 적기', '지침과 금지 질문을 적는다. 지침은 꼭 적는다', `GET ${A}/follow-up`],
-      [5, '한 번에 추천할 수', '1 ~ 3 에서 고른다'],
-      [3, '미리 시험해 보기', '샘플 답변과 지금 화면의 값을 보낸다. 저장하지 않아도 된다', `POST ${A}/follow-up/test`],
-      [4, '설정 가져오기', '다른 면접 종류의 값이나 기본값으로 화면만 채운다', `GET /agents\nGET ${A}/follow-up\nGET ${A}/follow-up/default`],
-      [6, '저장 · 되돌리기', '화면의 값 전체를 보낸다', `PUT ${A}/follow-up`],
+      [4, '한 번에 추천할 수', '1 ~ 3 에서 고른다'],
+      [3, '설정 가져오기', '다른 면접 종류의 값이나 기본값으로 화면만 채운다', `GET /agents\nGET ${A}/follow-up\nGET ${A}/follow-up/default`],
+      [5, '저장 · 되돌리기', '화면의 값 전체를 보낸다', `PUT ${A}/follow-up`],
     ],
-    ui: ['가져올 곳은 같은 구분에서 면접 AI 를 켠 다른 면접 종류다.', '추천이 적게 오면 온 만큼만 보인다. 금지 항목에 걸리거나 겹친 것은 Agent 가 뺀다.'],
+    ui: ['가져올 곳은 같은 구분에서 면접 AI 를 켠 다른 면접 종류다.', '저장하기 전에 AI 로 시험해 보는 기능은 없다(2026-12-30 에 뺐다). 실제 면접 방의 추천으로 본다.'],
     apis: [
       { api: `GET ${A}/follow-up`, what: '저장된 설정', res: [
         ['prompt · ban', 'AI 에게 주는 지침 · 금지 질문'], ['count', '한 번에 추천할 수'], ['updatedAt · updatedBy', '저장한 적이 없으면 null'],
@@ -227,29 +226,22 @@ module.exports = [
       { api: `PUT ${A}/follow-up`, what: '설정을 저장한다. 저장한 값을 준다', req: [
         ['prompt', 'Y', '4,000자까지'], ['count', '', '1 ~ 3. 벗어나면 가까운 값으로 맞춘다'], ['ban', '', '1,000자까지'],
       ] },
-      { api: `POST ${A}/follow-up/test`, what: '저장하기 전의 값으로 만들어 본다', req: [
-        ['answer', 'Y', '샘플 답변'], ['setting', '', 'prompt · count · ban'],
-      ], res: [['items[]', '꼬리 질문 글. count 까지']] },
     ],
     steps: [
-      { t: '시험(트랜잭션 없음)', rows: [
-        ['면접 AI 가 켜졌는지, 답변이 있는지 본다', 'FollowUpSettingService.test'],
-        ['Agent 의 POST /internal/v1/follow-ups/test 를 부른다. 30초까지 기다린다', 'HttpAgentClient.followUpTest'],
-        ['만들기 → 금지 항목 검사 → 겹친 것 빼기', 'app/graphs/followup.py'],
-      ], note: ['지원자 정보는 보내지 않는다. 답변 · 지침 · 금지 질문 · 수 · 구분 · 면접 종류 이름만 보낸다.'] },
+      { t: '저장(한 트랜잭션)', rows: [
+        ['지침이 비었는지, 글이 길지 않은지 보고 설정 줄을 고친다', 'FollowUpSettingService.save'],
+      ] },
       { t: '저장한 설정이 쓰이는 때(경력 면접 방)', rows: [
-        ['마이크가 붙으면 Agent 가 방 정보를 읽는다. 그때 저장된 값을 싣는다', 'ExpRoomCallbacks.context'],
-        ['그 값으로 면접 중 꼬리 질문을 만든다', 'app/live/followups.py'],
-      ], note: ['면접 중에 질문을 더하면 방 정보를 다시 읽는다. 그때는 새로 저장한 값이 쓰인다.'] },
+        ['방에 첫 사람이 붙으면 Agent 가 그때 저장된 값을 읽는다(GET /internal/v1/follow-up-guidelines)', 'FollowUpSettingService.lookup\napp/live/room.py'],
+        ['그 값으로 면접 중 꼬리 질문을 만든다. 추천할 수까지만 준다', 'app/graphs/experienced/live_turn.py'],
+      ], note: ['방이 열려 있는 동안에는 다시 읽지 않는다. 연결이 모두 끊겼다가 다시 열리면 새로 읽는다.', '금지 질문은 AI 에게 지침으로만 준다. 나온 글을 따로 검사하지 않는다.'] },
     ],
     tables: [['ITV_FLW_SET', '열기 · 저장', '읽기 · 고치기'], ['ITV_AGENT_MST', '면접 AI', '고치기(AI_USE_YN)']],
     save: ['면접 AI 를 꺼도 면접 방은 열린다. 녹음 · 받아 적기 · 추천은 입장권에서 막고(ExpRoomService.ticket) AI 리포트는 만들지 않는다(ExpReportWork.skipReason).'],
     errors: [
-      ['400', 'VALIDATION', '지침이 비었다. 시험은 답변이 비었다'], ['400', 'TEXT_TOO_LONG', '지침이나 금지 질문이 길다'],
-      ['409', 'LIVE_DISABLED', '면접 AI 를 끈 면접 종류로 시험한다'], ['502', 'AGENT_UNAVAILABLE', '시험 때 Agent 에 닿지 못한다'],
-      ['502', 'MODEL_FAILED', '시험 때 모델이 답을 만들지 못한다'],
+      ['400', 'VALIDATION', '지침이 비었다'], ['400', 'TEXT_TOO_LONG', '지침이나 금지 질문이 길다'],
     ],
-    check: ['테스트: AgentConfigApiTest · HttpAgentClientTest'] },
+    check: ['테스트: AgentConfigApiTest · ExperiencedRoomFlowTest'] },
 
   { id: 'AG-07', flow: 'cfg', cur: 4, base: A, files: ['features/agent/AgentReportTab.vue', 'features/agent/CopySettingsCard.vue'],
     f: [
@@ -291,7 +283,7 @@ module.exports = [
     ],
     check: [
       '테스트: AgentConfigApiTest',
-      '쓰이는 곳: 경력 면접 뒤 AI 리포트. ExpReportWork.request 가 항목 · 정리할 내용 · 지침을 리포트 요청(reportSetting)에 싣고 Agent 가 항목마다 쓴다(2026-12-25).',
+      '쓰이는 곳: 경력 면접 뒤 AI 리포트. Agent 가 리포트를 만들 때 항목 · 정리할 내용 · 지침을 읽어 가(GET /internal/v1/report-guidelines, ReportSettingService.lookup) 항목마다 쓴다.',
     ] },
 
   { id: 'PS-01', flow: 'cfg', cur: 5, base: P, files: ['features/personas/PersonaPage.vue'],
@@ -315,7 +307,7 @@ module.exports = [
     steps: [
       { t: '질문 스타일이 쓰이는 차례', rows: [
         ['기본 질문을 다 만들면 사용 중인 스타일마다 묶음을 하나씩 더 만든다', 'NewGradGeneration.startPersonaSets\nExpGeneration.startPersonaSets'],
-        ['Agent 가 질문을 만들 때 스타일마다 말투를 바꾼 글을 함께 준다(POST /new_grad/pre_questions · /experienced/pre_questions). 함께 오지 않은 스타일은 …/persona_questions 로 따로 만든다', 'app/dsagent/graphs/shared/persona.py'],
+        ['Agent 가 질문을 만들 때 스타일마다 말투를 바꾼 글을 함께 준다(POST /new_grad/pre_questions · /experienced/pre_questions). 함께 오지 않은 스타일은 …/persona_questions 로 따로 만든다', 'app/graphs/shared/persona.py'],
         ['받은 글을 저장한다. 글이 모자란 스타일의 묶음은 만드는 중으로 두고 다시 만든다', 'NewGradGeneration.savePersona\nExpGeneration.savePersona'],
       ] },
       { t: '새로 켜거나 더한 스타일의 빠진 묶음 채우기', rows: [
@@ -389,7 +381,7 @@ module.exports = [
     ],
     save: [
       '여기서 보이는 글은 실제 AI 의 결과가 아니다. 실제 질문은 Agent 가 기본 질문과 함께 스타일마다 만들어 준다(POST /new_grad/pre_questions · /experienced/pre_questions. PS-01 참고).',
-      '실제 AI 로 시험하는 API 는 없다. 꼬리 질문 지침의 시험은 AG-06 에 있다.',
+      '실제 AI 로 시험하는 API 는 없다.',
     ] },
 
   { id: 'SY-01', base: M, files: ['features/admin/AdminPage.vue', 'features/admin/UsersTab.vue'],
@@ -496,7 +488,7 @@ module.exports = [
       [3, '밀린 일', '경력 AI 리포트의 대기 · 실행 중 수', 'GET /system/status'],
       [5, '저녁 자동 생성', '상태와 예약한 다시 만들기를 60초마다 읽는다', `GET ${M}/night-batch\nGET /new-grad/seasons\nGET /new-grad/seasons/{seasonId}/questions/regenerate-plan`],
       [4, '기다리는 시간', '평소의 1.5배를 넘으면 주황색이다', 'GET /system/status'],
-      [6, 'AI 모델', '보기만 한다. 가짜 모델이면 알린다', `GET ${M}/models`],
+      [6, 'AI 모델', '보기만 한다. 지금 Agent 는 모델 정보를 주지 않아 안내 글이 보인다', `GET ${M}/models`],
     ],
     apis: [
       { api: 'GET /system/status', what: '로그인한 사람은 모두 읽는다. 위쪽 줄의 상태 단추도 쓴다', res: [
@@ -508,7 +500,8 @@ module.exports = [
         ['dailySessions[]', 'date · count. 최근 7일의 경력 면접 방 수'],
       ] },
       { api: `GET ${M}/models`, what: 'Agent 가 쓰는 모델. 관리자만 읽는다', res: [
-        ['agentStatus', 'Agent 의 상태. DOWN 이면 items 가 비어 있다'],
+        ['agentStatus', 'Agent 의 상태'],
+        ['items[]', '지금은 늘 비어 있다. Agent 의 GET /health 가 모델을 알려 주지 않는다. 아래는 모델을 줄 때의 값이다'],
         ['items[].role · kind', 'llm.fast · llm.quality · stt.live · stt.post · 종류(LLM · STT)'],
         ['items[].model · impl', '모델 이름 · 구현 이름'],
         ['items[].fake · status', '가짜 모델인가 · 상태'],
@@ -525,10 +518,10 @@ module.exports = [
       { t: '시스템 상태', rows: [
         ['5초 안에 만든 응답이 있으면 그것을 준다', 'SystemStatusService.status'],
         ['DB 에서 걸린 시간 · 밀린 수 · 방 수를 센다', 'SystemStatusService.fillFromDb\nExperiencedStatusService.reportQueue'],
-        ['Agent 의 GET /health 로 Agent · 음성 인식 · LLM 의 상태를 정한다', 'HttpAgentClient.health\nSystemStatusService.build'],
+        ['Agent 의 GET /health 로 Agent · 음성 인식 · LLM 의 상태를 정한다. 뒤의 둘은 주소를 넣었는지(llmConfigured · sttConfigured)만 본다', 'HttpAgentClient.health\nSystemStatusService.build'],
       ], note: ['DB 를 읽지 못해도 오류가 아니다. DB 를 DOWN 으로 하고 나머지 목록을 비워 준다.'] },
       { t: '모델 · 저녁 자동 생성', rows: [
-        ['Agent 의 GET /health 가 준 모델을 옮긴다. 저장하지 않는다', 'AiModelService.models'],
+        ['Agent 의 GET /health 가 준 모델을 옮긴다. 주지 않으면 빈 목록이다. 저장하지 않는다', 'AiModelService.models'],
         ['남은 수와 그 시간의 결과를 센다', 'BriefingNightBatch.status\nNewGradNightBatch'],
       ], note: ['도는 시간은 21:00 ~ 06:00, 한 번에 하나, 실패하면 10분 쉰다(app.briefing.night). 실패한 질문은 밤에 다시 만들지 않는다.'] },
     ],
@@ -540,7 +533,7 @@ module.exports = [
     check: [
       '테스트: SystemStatusTest · AiModelApiTest · NewGradNightBatchTest',
       '남은 문제: 저녁 자동 생성의 수에 경력의 것도 든다고 화면에 적혀 있지만 신입만 센다. NightBatchSource 를 구현한 것이 NewGradNightBatch 뿐이다.',
-      '남은 문제: 품질 LLM 을 쓰는 일에 없앤 기능(질문 유형의 대상 조건 테스트)이 남아 있다(lib/labels.js 의 MODEL_SLOT).',
-      '사내에서 할 것: Agent 에 사내 LLM 과 음성 인식을 연결하고 가짜 모델 알림이 사라지는지 본다.',
+      '남은 문제: 음성 인식 · LLM 이 OK 여도 실제로 답하는지는 모른다. Agent 서버에서 app/check_connections.py 를 돌려 본다.',
+      '사내에서 할 것: Agent 에 사내 LLM 과 음성 인식의 주소를 넣고 두 줄이 정상으로 바뀌는지 본다.',
     ] },
 ];

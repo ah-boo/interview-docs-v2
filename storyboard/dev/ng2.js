@@ -56,7 +56,7 @@ module.exports = [
     f: [
       [null, '창 열기', '지원자 상세(NG-06)와 같은 API 다', `GET ${A}`],
       [5, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른 것이 된다. 꼬리 질문만 따로 고를 수도 있다'],
-      [[0.925, 0.36], '선정 근거', 'rationale(없으면 checkPoint) · priority · guide 를 펼친다. firstScore · answerTypes 는 값이 있을 때만 보인다(새 Agent 로 만든 질문에는 없다)'],
+      [[0.925, 0.27], '선정 근거', 'rationale(없으면 checkPoint) · priority · guide 를 펼친다. firstScore · answerTypes 는 값이 있을 때만 보인다(새 Agent 로 만든 질문에는 없다)'],
       [6, '다시 만들기', '사전 리포트만, 고른 질문, 질문 전체. 모두 확인 창을 거친다', `POST ${A}/questions/regenerate\nPOST ${A}/pre-interview-report/regenerate`],
       [4, '질문 스타일', '고른 말투의 질문을 다시 읽는다. 고르기 칸은 꺼진다', `GET ${A}`],
       [1, '면접 종류', '탭을 바꾸면 고른 것을 비운다'],

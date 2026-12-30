@@ -76,7 +76,7 @@ module.exports = [
       [6, '질문 탭에서 보기', '질문 상세(EX-05)를 연다'],
       [1, '이전 · 다음', '목록의 차례대로 옮긴다', DETAIL],
     ],
-    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 맨 위에 건수 한 줄(근무경력 · 연구경력. brief.history 의 이름표로 센다), 그 아래 brief.careerSummary 의 AI 가 줄인 줄을 "이름(기간) : 한 일"로 보인다. 학력 줄 · 한 줄 요약 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다. 없으면 받은 근무경력 · 연구경력 줄(brief.history)을 보인다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
+    ui: ['briefInfo.status 가 RUNNING · PENDING · RETRY 면 단추 대신 "다시 만드는 중"을 보인다.', '지원자가 closed 이거나 briefInfo.locked 면 "잠김"을 보인다.', 'waitingFor 가 TECH 이면 "기술면접이 끝나면 만들어집니다"를 보인다.', '학력 · 경력 요약은 맨 위에 건수 한 줄(근무경력 · 연구경력. brief.history 의 이름표로 센다), 그 아래 받은 근무경력 · 연구경력 줄(brief.history)을 그대로 "이름(기간) : 한 일"로 보인다. AI 가 줄이지 않는다(2026-12-30). 학력 줄 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다.', '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 를 그린다.'],
     apis: [
       { api: DETAIL, what: '지원자 한 명. EX-02 · EX-02b · EX-05 가 같이 쓴다', req: [['personaId', '', '질문을 볼 질문 스타일. 없으면 기본 질문']], res: [
         ['applicant · brief', '지원자 줄, 최종학력 · 총경력 · 학력 · 경력'],
@@ -91,7 +91,7 @@ module.exports = [
     steps: [
       { t: '저절로 만들기(가져온 뒤 · 첨부파일이 끝난 뒤)', rows: [
         ['만들 수 있는지 본다: 마지막 면접일이 안 지났고, 첨부파일이 모두 끝났다(유형이 없어도 만든다)', 'ExpAutoGeneration.ensure'],
-        ['공통 줄: 쓴 첨부파일을 적고, 학력 · 경력 요약을 Agent 에 시켜(POST /experienced/career_summary, 지원자마다 한 번) 내용 칸에 넣는다. 못 만들면 다시 시도하고 끝내 안 되면 요약 없이 끝낸다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
+        ['공통 줄: 리포트가 쓴 첨부파일과 글의 회차만 적고 끝낸다. AI 를 부르지 않는다', 'ExpGeneration.executeReport\nExpGeneration.recordFiles'],
         ['공통이 끝나면 면접 종류마다 Agent 를 한 번 부른다(POST /experienced/pre_report). 지원자 번호 · 유형 · 면접 유형만 보내고, Agent 가 만드는 동안 지원자 자료 · JD · 질문 유형을 읽어 간다', 'ExpGeneration.executeKind\nExpGeneration.kindTarget\nExpAgentLookup.applicant'],
         ['받은 핵심 이력과 검증해야 할 내용을 그 면접 종류의 줄에 넣는다', 'ExpGeneration.saveKindItems'],
         ['둘이 끝나면 질문을 만든다(POST /experienced/pre_questions, 면접 종류마다 한 번). 앞의 것이 실패해도 만든다', 'ExpGeneration.executeSet\nExpGeneration.saveNewQuestions'],
@@ -111,15 +111,15 @@ module.exports = [
         ['Y · N 값은 예 · 아니오(재직여부는 재직 중 · 퇴사)로 바꿔 넣는다', 'ApplicantSources.words'],
         ['모든 글에서 이름 · 학교명 · 연락처를 지원자 · 학교 · 연락처라는 말로 바꾼다(괄호 없음). 그 말만 남은 항목과 그래서 비게 된 줄은 넣지 않는다', 'ProfileMask.mask'],
         ['지원자와 사업부 · 대 · 중 · 소직무 코드가 모두 같은 JD 를 쓴다. 여럿이면 가장 늦게 고친 것이다. 사전 리포트도 질문도 Agent 가 읽어 간다', 'ExpAgentLookup.jobDescription\nExpJobDescriptions.find'],
-      ], note: ['JD 는 면접 종류별 리포트(Agent 가 기술면접에만 쓴다)와 질문에 쓴다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말이 든 문장은 Agent 가 지원자 자료를 받을 때 가린다(2026-12-29 부터 지원자 조회에서).'] },
+      ], note: ['JD 는 면접 종류별 리포트(Agent 가 기술면접에만 쓴다)와 질문에 쓴다. JD 가 바뀌어도 이미 만든 것은 그대로다.', '성별 · 나이 · 가족 같은 말이 든 문장은 백엔드가 지원자 자료를 줄 때 가린다(BlindFilter.filter. 규칙은 resources/blind_rules.yml). AI 가 쓴 글은 따로 검사하지 않는다.'] },
     ],
     tables: [
-      ['ITV_EXP_PRE_RPT', '만들 때마다', '공통 줄 한 줄 넣기(상태와 학력 · 경력 요약을 적는다). 끝나면 지금 쓰는 줄이 된다'],
+      ['ITV_EXP_PRE_RPT', '만들 때마다', '공통 줄 한 줄 넣기(상태만 적는다). 끝나면 지금 쓰는 줄이 된다'],
       ['ITV_EXP_PRE_RPT_ATCH', '공통 리포트', '리포트가 쓴 첨부파일과 글의 회차'],
       ['ITV_EXP_TYPE_RPT', '면접 종류마다', 'CARR_SUMM(핵심 이력) · CHK_PNT(검증해야 할 내용) 채우기. SUMM_ITM 은 비운다'], ['ITV_EXP_JD_MST', '만들 때', '읽기'],
     ],
     errors: [['404', 'APPLICANT_NOT_FOUND', '지원자가 없거나 숨긴 지원자다'], ['409', 'BRIEF_LOCKED', '면접일이 지났거나 면접을 시작한 면접 종류가 있다'], ['409', 'BRIEF_RUNNING', '이미 만드는 중이다'], ['400', 'PERSONA_NOT_AVAILABLE', '쓰지 않는 질문 스타일이다']],
-    check: ['테스트: ExpGenerationTest · ExpHrAfterJobTest · ExpBriefTest · ExpJobDescriptionsTest · ProfileMaskTest · ApplicantSourcesTest', '남은 문제: 학교의 별칭 · 영문 줄임말, 집 주소, 다른 글자에 바로 붙은 두 글자 이름은 가리지 못한다(ProfileMask).', '사내에서 할 것: 먼저 만든 개인정보 정규식을 ProfileMask 에 더하기'] },
+    check: ['테스트: ExpGenerationTest · ExpHrAfterJobTest · ExpBriefTest · ExpJobDescriptionsTest · ProfileMaskTest · BlindFilterTest · ApplicantSourcesTest', '남은 문제: 학교의 별칭 · 영문 줄임말, 집 주소, 다른 글자에 바로 붙은 두 글자 이름은 가리지 못한다(ProfileMask).', '사내에서 할 것: 먼저 만든 개인정보 정규식을 ProfileMask 에 더하기'] },
 
   // ───────── EX-02b · EX-03 첨부파일 ─────────
   { title: '첨부파일 확인하기', flow: 'ex', cur: 1, base: E,
@@ -285,33 +285,33 @@ module.exports = [
       { t: '면접이 끝난 뒤 AI 리포트', rows: [
         ['면접 종료와 같은 트랜잭션에서 기다림(PENDING) 줄을 넣는다. 만들지 않는 면접이면 SKIPPED 와 까닭을 적는다', 'ExpReportWork.ended'],
         ['커밋한 뒤 바로 가져간다. 놓치면 30초마다 찾는다', 'ExpReportWork.runOne\nExpReportWork.poll'],
-        ['다시 받아 적은 말이 아직 없으면 Agent 에 방 마무리를 부른다', 'finalizeRoom'],
-        ['지금까지 받아 적은 말과 리포트 작성 설정 · 물은 질문으로 리포트를 만들어 저장한다', 'createReport'],
-        ['다시 받아 적은 말이 오면 시도 수를 0으로 되돌리고 다시 만든다', 'ExpReportWork.refined'],
-        ['다시 만든 리포트를 저장할 때 면접위원마다 메일 줄을 넣는다', 'ExpMailWork.request'],
+        ['Agent 에 면접 키만 보내 리포트를 맡기고(POST /experienced/evaluation_report), 끝날 때까지 5초마다 묻는다', 'HttpAgentClient.createReport'],
+        ['Agent: 녹음 전체를 다시 받아 적고, 화자를 나눈 뒤 리포트를 쓴다', 'app/graphs/experienced/evaluation_report.py'],
+        ['받은 것을 저장할 모양으로 옮긴다: 항목별 정리와 핵심 검증 사항 결과', 'ExpReportWork.contentOf'],
+        ['다시 받아 적은 대화 · 리포트 · 면접위원마다의 메일 줄을 한 트랜잭션으로 넣는다', 'ExpReportWork.saveDialogue\nExpMailWork.request'],
         ['기술면접이면 기다리던 HR면접의 리포트 · 질문을 시작한다', 'ExpAutoGeneration.previousInterviewSettled'],
-      ], note: ['실패하면 5분 뒤 다시 한다. 3번 실패하면 FAILED 다. 30분 넘게 멈춘 줄도 실패로 돌린다.', '늦게 끝난 앞 시도의 결과는 가져간 때가 달라 버린다.', '만들지 않는 까닭: NO_AGENT(맞는 면접 종류 없음) · AGENT_OFF(쓰지 않음) · LIVE_OFF(면접 AI 를 쓰지 않음)'] },
+      ], note: ['실패하면 5분 뒤 다시 한다. 3번 실패하면 FAILED 다. 30분 넘게 멈춘 줄도 실패로 돌린다.', '녹음이 없거나(AUDIO_NOT_FOUND) 말소리가 없으면(EMPTY_TRANSCRIPT) 다시 시도하지 않고 바로 FAILED 다.', '늦게 끝난 앞 시도의 결과는 가져간 때가 달라 버린다.', '만들지 않는 까닭: NO_AGENT(맞는 면접 종류 없음) · AGENT_OFF(쓰지 않음) · LIVE_OFF(면접 AI 를 쓰지 않음)'] },
       { t: '메일 보내기(30초마다)', rows: [
         ['보낼 줄을 하나씩 가져간다', 'ExpMailWork.runOnce'], ['받는 사람의 주소를 그때 USERS 에서 읽는다', 'PersonDirectory.findStored'],
-        ['본문에 한 줄 요약 · 전체 의견 · 핵심 검증 사항 결과 · 항목별 정리 · 어느 말로 만들었는지를 넣는다', 'ExpMailWork.body'], ['보내고 결과를 적는다. 실패하면 5분 뒤 다시 하고 3번까지 한다', 'ExpMailWork.finish'],
+        ['본문에 핵심 검증 사항 결과(근거가 된 말 포함) · 항목별 정리 · 어느 말로 만들었는지를 넣는다', 'ExpMailWork.body'], ['보내고 결과를 적는다. 실패하면 5분 뒤 다시 하고 3번까지 한다', 'ExpMailWork.finish'],
       ] },
     ],
     tables: [['ITV_EXP_INTV_RPT', '면접 종료 · 만들기', '면접마다 한 줄. 상태 · 시도 수 · 내용'], ['ITV_EXP_MAIL_SEND', '리포트 저장 · 보내기', '면접 × 면접위원마다 한 줄']],
-    save: ['처음 만든 리포트로는 메일을 보내지 않는다. 다시 받아 적은 말로 만든 것만 보낸다. 다시 받아 적은 말이 오지 않는다고 Agent 가 알리면 처음 만든 리포트로 보낸다(2026-12-24).', 'app.mail.mode 가 off(기본)면 메일 줄을 넣지 않는다.'],
+    save: ['리포트는 한 번만 만든다. 녹음 전체를 다시 받아 적은 말로 쓰고, 저장되면 바로 메일을 보낸다(2026-12-30).', 'app.mail.mode 가 off(기본)면 메일 줄을 넣지 않는다.'],
     check: ['테스트: ExpWorkRetryTest · ExpReportListMixedDataTest · ExperiencedRoomFlowTest', '남은 문제: 메일 설정이 꺼져 있으면 state 는 DONE 이어도 mailDone 에 세지 않아 "메일 발송 완료"가 0이다. 면접위원이 없는 면접은 반대로 완료로 센다(ExperiencedScheduleService.reportsFrom).', '사내에서 할 것: 사내 메일을 연결하고(KnoxMailSender) MAIL_MODE 를 켠다.'] },
 
   // ───────── EX-08 AI 리포트 창 ─────────
   { id: 'EX-08', flow: 'ex', cur: 8, base: E, files: ['features/experienced/ReportDialog.vue', 'components/AiReportView.vue'],
     f: [
       [null, '창 열기', '상태가 RUNNING 이면 3초마다 다시 읽는다. 처음 읽기에 실패하면 알리고 닫는다', `GET ${E}/reports/{interviewId}`],
-      [5, 'AI 리포트', '한 줄 요약 · 전체 의견 · 핵심 검증 사항 결과 · 항목별 정리와 근거가 된 말'],
+      [5, 'AI 리포트', '핵심 검증 사항 결과 · 항목별 정리와 근거가 된 말. 한 줄 요약 · 전체 의견은 2026-12-30 앞에 만든 리포트에만 있다'],
       [2, '면접 종료', '끝난 때와 예정 시각'],
       [3, 'AI 리포트 단계', '상태 · 만든 때 · 시도 수'],
       [4, '메일 발송 단계', '보낸 수 / 면접위원 수, 실패 · 다시 시도 수'],
       [6, '메일 발송 목록', '면접위원마다 상태 · 보낸 때 · 실패 까닭 · 다음 시도 때'],
     ],
     apis: [{ api: `GET ${E}/reports/{interviewId}`, what: '끝난 면접 한 건. interviewId 는 우리 면접 키다', res: [
-      ['report.content', 'headline · overall · items[](name · description · good · weak · quote · unknown) · checks[] · basis'], ['content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · 그 밖은 확인 안 됨) · finding · quote'],
+      ['report.content', 'items[](name · description · good · weak · quote · unknown) · checks[] · basis. headline · overall 은 앞에 만든 리포트에만 있고 새 리포트는 비어 있다'], ['content.checks[]', 'title · typeName · status(CONFIRMED · PARTIAL · 그 밖은 확인 안 됨) · quote. finding 은 앞에 만든 리포트에만 있다'],
       ['content.basis', 'interviewers · questions · asked. 리포트의 바탕이 된 수'], ['mails[]', 'name · department · knoxId · status · attempts · doneAt · error · nextRetryAt · skipReason'], ['state · report · mail', 'EX-07 과 같다'],
     ] }],
     steps: [{ t: '한 건 읽기', rows: [

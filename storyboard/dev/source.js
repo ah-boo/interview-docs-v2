@@ -9,6 +9,8 @@ const java = walk(path.join(BE, 'src'), /\.java$/).map((f) => ({ f, n: path.base
 const other = [...walk(path.join(BE, 'src/main/resources'), /\.(yml|xml)$/), ...walk(path.join(BE, 'db/oracle'), /\.sql$/), ...walk(path.join(FE, 'src'), /\.(vue|js)$/), ...walk(path.join(AG, 'app'), /\.(py|yaml)$/), ...walk(path.join(AG, 'tests'), /\.py$/)].map(read).join('\n');
 const all = java.map((j) => j.t).join('\n') + other;
 const words = new Set(all.match(/[A-Za-z_][A-Za-z0-9_]*/g));
+// Agent 의 설정: 코드(app/config.py 의 Settings)에는 소문자로, .env 에는 대문자로 적는다
+[...read(path.join(AG, 'app/config.py')).split(/class Settings\b/)[1].matchAll(/^    ([a-z_]+):/gm)].forEach((m) => words.add(m[1].toUpperCase()));
 const schema = read(path.join(BE, 'db/oracle/schema.sql')), tables = new Set((schema.match(/\bITV_[A-Z_]+/g) || []));
 
 // 컨트롤러의 API: [{ m, p, cls, fn }]. 주소의 {이름} 은 견줄 때 {} 로 바꾼다
@@ -23,18 +25,18 @@ const endpoints = java.filter((j) => /@RestController|@Controller/.test(j.t) && 
   return out;
 });
 const norm = (p) => p.replace(/^\/api\/v1/, '').replace(/\?.*$/, '').replace(/\{[^}]*\}/g, '{}').replace(/\/$/, '');
-const agentApi = [...read(path.join(AG, 'app/api/internal.py')).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: m[2] }))
-  // 신입 · 경력 사전 리포트 · 질문(새 Agent 코드. 2026-12-24): 경로가 /new_grad · /experienced 아래다
-  .concat(['new_grad', 'experienced'].flatMap((k) => [...read(path.join(AG, `app/dsagent/routes/${k}.py`)).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: `/${k}` + m[2] }))))
-  // 학력 · 경력 요약(2026-12-27. 우리가 더한 파일): 경로를 통째로 적어 둔다
-  .concat([...read(path.join(AG, 'app/dsagent/career_summary.py')).matchAll(/@router\.(get|post|put|delete)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1].toUpperCase(), p: m[2] })));
-const has = (m, p) => endpoints.some((e) => e.m === m && norm(e.p) === norm(p)) || agentApi.some((e) => e.m === m && norm(p).endsWith(norm(e.p)));
+// Agent 의 API: 파일마다 router 의 prefix 를 앞에 붙인다. 면접 방 WebSocket 의 주소는 WS 로 적는다
+const agentApi = ['app/routes/new_grad.py', 'app/routes/experienced.py', 'app/routes/admin.py', 'app/live/websocket.py', 'app/main.py'].flatMap((f) => {
+  const t = read(path.join(AG, f)), prefix = (t.match(/APIRouter\([^)]*?prefix="([^"]*)"/) || [])[1] || '';
+  return [...t.matchAll(/@(?:router|app)\.(get|post|put|delete|websocket)\(\s*"([^"]+)"/g)].map((m) => ({ m: m[1] === 'websocket' ? 'WS' : m[1].toUpperCase(), p: prefix + m[2] }));
+});
+const has = (m, p) => endpoints.some((e) => e.m === m && norm(e.p) === norm(p)) || agentApi.some((e) => e.m === m && norm(e.p) === norm(p));
 
 // 시즌 번호 없이 부르는 옛 주소(기본 시즌)는 따로 적지 않는다
 const required = endpoints.filter((e) => e.p.includes('{seasonId}') ? !/groups\/\{code\}$/.test(e.p) : !endpoints.some((x) => x !== e && x.fn === e.fn && x.cls === e.cls && x.p.includes('{seasonId}')));
 
 const DATA = ['com', 'ng1', 'ng2', 'ex', 'cfg', 'iv1', 'iv2'];
-const API = /\b(GET|POST|PUT|PATCH|DELETE) (\/[^\s,·()]*)/g;
+const API = /\b(GET|POST|PUT|PATCH|DELETE|WS) (\/[^\s,·()]*)/g;
 function check(name) {
   const units = require(`./${name}.js`), bad = [], used = [];
   units.forEach((u) => {

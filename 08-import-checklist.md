@@ -87,27 +87,27 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 ### 코드와 문서
 
 - [ ] 세 레포 각각 확인 명령 통과: frontend `npm run check`, backend `./gradlew build`, agent `pytest`
-- [ ] fake AI로 처음부터 끝까지 한 번. 경력 채용의 시드 면접: 사전 리포트 → 면접 방(전사·꼬리질문) → 종료 → 리포트(핵심 검증사항 확인 결과 포함) → 대화 기록. 신입 채용: 시즌 만들기 → 지원자 파일 8종 · 일정 파일 2종 올리기 → 다시 만들기 → 조 면접 화면(신입은 방이 없어 전사와 리포트가 없다). Agent는 `BACKEND_MODE=http`로 띄운다
-- [ ] 세 레포의 `docs/contract/api-contract.md`가 서로 같고 이 폴더의 `03-api-contract.md`와 같다
+- [ ] 처음부터 끝까지 한 번(agent 에는 가짜 모델이 없어 외부의 실제 모델을 `.env` 에 넣는다. 2026-12-30). 경력 채용의 시드 면접: 사전 리포트 → 면접 방(전사·꼬리질문) → 종료 → 리포트(핵심 검증사항 확인 결과 포함) → 대화 기록. 신입 채용: 시즌 만들기 → 지원자 파일 8종 · 일정 파일 2종 올리기 → 다시 만들기 → 조 면접 화면(신입은 방이 없어 전사와 리포트가 없다). Agent는 `.env` 에 `USE_MOCK_BACKEND=false` 와 backend 주소 · 키를 넣고 띄운다
+- [ ] frontend · backend 의 `docs/contract/api-contract.md`가 서로 같고 이 폴더의 `03-api-contract.md`와 같다
 - [ ] 이 `docs/` 폴더(별도 git 레포)를 함께 넣는다. 사내 레포를 3개로 유지해야 하면 backend 레포의 `docs/project/`로 옮기거나 사내 위키에 올린다
 - [ ] 레포에 실제 개인정보, 외부 서비스 키, 외부 주소가 없다(시드·모의 데이터는 모두 가상의 인물)
-- [ ] 외부 전용 코드가 없다(외부 LLM 서비스용 provider 등). agent의 provider 목록 확인
+- [ ] 외부 전용 코드가 없다. agent 는 원본과 한 줄도 다르지 않다(2026-12-30)
 
 ### 의존성 (사내는 내부망이라 외부 접속에 제한이 있다)
 
 인터넷이 아예 없는 것은 아니다(2026-11-30 사용자 확인). 패키지는 사내 미러를 거쳐 받는 것으로 알고 있지만 확실하지 않다(같은 날 사용자). 사내에서 가장 먼저 확인한다: 미러의 주소, 외부 저장소(npm · Maven · pip)에 바로 닿는지. 아래는 사내 미러에서 받는 것을 기준으로 적었다.
 
-**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 434건이다(frontend npm 230, backend Maven 141 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent `requirements.lock.txt` 에서 뽑았다).
+**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 434건이다(frontend npm 230, backend Maven 141 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent 의 고정 목록에서 뽑았다). **agent 의 60건은 2026-12-30 에 원본으로 바꾸기 전의 목록이다**: 원본이 받는 것(FastAPI · LangGraph · langchain-openai · httpx · pydantic · jinja2)은 agent `requirements.txt` 를 본다.
 
 - [ ] **frontend**: `package-lock.json` 포함. 사내 npm 미러에 모든 패키지·버전이 있는지 목록으로 확인(`npm ls --all`). 글꼴(Pretendard)은 npm 패키지로 번들돼 있어 CDN이 필요 없다
 - [ ] **backend**: Gradle wrapper(`gradlew`, `gradle/wrapper/`) 포함. 사내에서 Gradle 7.5.1 배포본을 받을 주소로 `gradle-wrapper.properties`의 `distributionUrl`을 바꿔야 할 수 있다. 의존성 목록(`./gradlew dependencies`)을 사내 Maven 미러와 대조
-- [ ] **agent**: `requirements.txt`(고정 버전) 포함. 사내 pip 미러와는 간접 의존성까지 든 `requirements.lock.txt`로 대조한다(agent `docs/setup.md`). 무거운 패키지(torch 등)는 쓰지 않는다
+- [ ] **agent**: `requirements.txt` 포함. 원본은 버전을 고정하지 않고(`>=`) 간접 의존성 목록도 없다(2026-12-30). 사내 미러에서 받은 뒤 `pip freeze` 로 받은 버전을 적어 둔다. 무거운 패키지(torch 등)는 쓰지 않는다
 - [ ] 사내 미러에 없는 것이 있으면 반입 전에 대체하거나 반입 신청 목록에 넣는다
 
 ### 반입 신청에 필요한 정보
 
 - [ ] 세 레포의 오픈소스 라이선스 목록(패키지 관리 도구로 추출)
-- [ ] 서버 자원 요청 근거: [02-architecture.md](02-architecture.md) 4장, agent `docs/concurrency.md`
+- [ ] 서버 자원 요청 근거: [02-architecture.md](02-architecture.md) 4장
 
 ## 2. 반입 직후 (사내, 아직 사내 자원에 붙이기 전)
 
@@ -121,7 +121,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 - [ ] 경력 뷰와 우리 칸의 크기를 맞춘다. 받은 값이 우리 칸보다 길면 자르지 않고 그 받기 전체가 실패한다(`EXP_VALUE_TOO_LONG`. 실패 까닭에 지원자 · 칸 · 길이가 나온다).
 - [ ] 경력 뷰에서 볼 것: 면접위원 뷰가 면접 키 하나로 빨리 찾아지는가(면접 일정마다 한 번씩 부른다), 지원동기 문항의 순서를 정하는 칸이 있는가(없으면 바뀐 것이 없어도 수정으로 볼 수 있다. 방향 미정). [05-open-questions.md](05-open-questions.md) 85번.
 - [ ] 뷰 연결은 사내에 붙이기 전에 로컬에서 눌러 볼 수 있다: `./gradlew makeLocalRecruitDb` 로 두 번째 DB 를 만들고 `EXPERIENCED_SOURCE=view` 로 띄운다(backend `docs/experienced-view.md` 7장. H2 라 실제 Oracle 뷰의 이름 · 형 · 권한은 따로 본다).
-- [ ] fake 설정 그대로 세 서비스를 띄워 1장의 "처음부터 끝까지"를 사내 PC에서 다시 확인
+- [ ] 세 서비스를 띄워 1장의 "처음부터 끝까지"를 사내 PC에서 다시 확인(agent 는 먼저 `python -m app.check_connections` 로 LLM · Whisper 연결을 본다)
 
 ## 3. 사내 자원에 붙이기 (권장 순서)
 
@@ -148,7 +148,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | Agent 가 백엔드에서 자료를 읽게 하기(2026-12-30) | agent | `.env` 의 `USE_MOCK_BACKEND=false` · `BACKEND_BASE_URL` · `BACKEND_API_KEY` · `SERVICE_API_KEY`(둘 다 백엔드의 `INTERNAL_API_KEY` 와 같은 값) | 가짜 백엔드로 떠서 견본 지원자만 된다. `SERVICE_API_KEY` 가 비어 있으면 아무나 부를 수 있다 | agent `README.md`, API 명세 18장 |
 | 면접 전 작업의 LLM 동시 호출(2026-12-30) | agent | `.env` 의 `BATCH_LLM_CONCURRENCY=1` | 2 로 돌아 사내 LLM 이 잠길 수 있다. 면접 중의 호출은 이 값과 상관없이 나간다 | agent `.env.example` |
 | 녹음 폴더(2026-12-30) | agent | `.env` 의 `AUDIO_DIR` | `./data/audio` 에 쌓이고 지워지지 않는다 | [05-open-questions.md](05-open-questions.md) 12번 |
-| backend 가 agent 를 기다리는 시간(backend 는 서버마다 한 번에 하나씩 보내지만, 서버가 여러 대이거나 면접 방과 겹치면 줄을 선다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 둘 다 300초. 모자라면 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | backend `docs/setup.md` 2장, backend `docs/setup.md` 7장 |
+| backend 가 agent 를 기다리는 시간(backend 는 서버마다 한 번에 하나씩 보내지만, 서버가 여러 대이거나 면접 뒤 리포트와 겹치면 Agent 에서 자리를 기다린다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 둘 다 300초. 모자라면 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | backend `docs/setup.md` 7장 |
 | 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
 | 표 접두사(개발과 운영이 같은 DB 계정을 쓴다) | backend | dev · local 은 `DEV_` 가 기본(`DB_TABLE_PREFIX`). prod 는 넣지 않는다 | dev 인데 비우면 서버가 뜨지 않는다 | backend `docs/database.md` 3장. 개발 DB 의 스크립트는 `./gradlew generatePrefixedSchema` |
 | 처음 관리자 | backend | 환경변수 `INITIAL_ADMINS`(Knox ID. 쉼표로 여럿). 사내 `USERS`(재직 · 휴직)에서 찾은 값으로 넣는다. 못 찾은 ID 는 넣지 않고 서버 로그에 경고를 남긴다(2026-12-19) | 개인 관리자 줄을 넣지 않는다 | backend `application.yml` 의 `app.permission`, `docs/inhouse-hr-tables.md` |
@@ -157,18 +157,18 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 백엔드 폴더 구조(2026-12-23) | backend | 업무 → 계층(`controller` · `service` · `repository` · `mapper` · `entity` · `dto`)으로 나눴다. 사내에서 볼 것: 기본 레포의 폴더 이름(`entity` · `mapper` · `repository` 를 무엇이라 부르는지, `vo` 를 따로 두는지. 우리는 `vo` 를 `dto` 에 합쳤다). 옮긴 파일이 많아 예전 구조 위에 덮어쓰면 옛 자리의 파일이 남으므로, 지난 `src/` 를 비우고 통째로 넣는다. **비우기 전에 사내에서 고치거나 더한 파일(설정 값, 채용 시스템 뷰의 조회 XML, 메일 · 글자 추출 구현 등)을 따로 두었다가** 새 자리에 다시 넣는다 | 옛 파일이 남으면 같은 클래스가 두 곳에 있어 서버가 뜨지 않거나 `PackageStructureTest` 가 실패한다. 폴더 이름을 바꾸면 이 테스트의 `LAYERS` 와 `AGENTS.md` 3장을 함께 고친다 | backend `AGENTS.md` 3장 |
 | 경력 JD 넣기(2026-12-18) | backend | 표 `ITV_EXP_JD_MST` 에 JD(JD 고유코드, 사업부 · 대 · 중 · 소직무 코드와 이름, 담당업무 · 필요역량 · 우대역량)를 넣는다. 넣는 화면 · 연동이 없어 SQL 로 넣는다. 지원자의 코드 넷이 모두 같은 JD 만 맞는다 | 맞는 JD 가 없는 지원자는 지원부서 이름만으로 기술면접의 사전 리포트 · 질문을 만든다(JD 는 기술면접에만 쓴다) | backend `docs/database.md` 의 `ITV_EXP_JD_MST`, [05-open-questions.md](05-open-questions.md) 35 · 77번 |
 | 신입 JD 넣기(2026-12-23) | backend | 표 `ITV_NEW_JD_MST` 에 공채 JD(지원부문 = 사업부, 지원직군 = 직무, 직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량)를 넣는다. '26 하반기 자료 11건의 INSERT 문이 backend `db/newgrad-jd/newgrad-jd.sql` 에 있다(개발 DB 는 `python db/newgrad-jd/make_sql.py DEV_` 로 만든 판). 표의 줄을 모두 지우고 새로 넣으므로 최신 것만 남는다. DB 를 다시 만들 때마다 다시 넣는다. **먼저 확인할 것**: 기본사항 파일의 지원부문 · 지원직군에 실제로 오는 글자가 자료 표기(예 `메모리사업부` · `CTO_반도체연구소`)와 같은지. 다르면 md 의 제목을 고치고 다시 만든다. `TO_CLOB` · `SET DEFINE OFF` 는 실제 Oracle 에서 아직 돌려 보지 않았다 | 표가 비어 있으면 신입 기술면접(`JOB`)의 사전 리포트 · 질문이 JD 없이(지원직군 이름만으로) 만들어진다(2026-12-24 부터 Agent 가 JD 를 읽어 간다). 임원면접에는 JD 를 쓰지 않는다 | backend `db/newgrad-jd/README.md`, `docs/database.md` 의 `ITV_NEW_JD_MST`, [05-open-questions.md](05-open-questions.md) 90번 |
-| 프롬프트 표(2026-12-23) | backend | 표 `ITV_PROMPT_MST`(AI 작업마다의 시스템 · 사용자 프롬프트)는 스키마를 만들 때 함께 생긴다. 새 Agent 의 기본 프롬프트 16건과 우리가 쓴 3건(면접 뒤 리포트의 총평 2026-12-25, 학력 · 경력 요약 2026-12-27, 신입 질문 2026-12-28)을 넣는다(2026-12-24): 개발 DB 는 `python db/prompt/make_sql.py DEV_` 로 만든 `prompt-DEV_.sql`, 운영은 `db/prompt/prompt.sql`. 표의 줄을 모두 지우고 새로 넣으므로 화면에서 프롬프트를 고치기 시작한 뒤에는 돌리지 않는다. Agent 는 이 표를 먼저 읽고 맞는 줄이 없으면 파일을 쓴다(2026-12-24. API 명세 18.3). 19건은 파일과 같은 글이라 **넣어도 결과는 같다**. 표의 글을 고치면 길어야 60초 뒤부터 고친 글이 쓰인다. 파일만 쓰게 하려면 Agent 에 `BACKEND_PROMPT_SOURCE=file` | Agent 에 든 파일의 프롬프트로 돈다(글이 같아 결과도 같다). 넣은 뒤에는 19건이 들어갔는지, Agent 로그에 프롬프트 조회 실패가 없는지 본다 | backend `db/prompt/README.md`, `docs/database.md` 의 `ITV_PROMPT_MST`, [05-open-questions.md](05-open-questions.md) 91번 |
+| 프롬프트 표(2026-12-23) | backend | 표 `ITV_PROMPT_MST`(AI 작업마다의 시스템 · 사용자 프롬프트)는 스키마를 만들 때 함께 생긴다. Agent 의 기본 프롬프트 16건을 넣는다(2026-12-24. 우리가 쓴 3건은 2026-12-30 에 뺐다. **옛 19건을 넣은 DB 는 다시 넣는다**): 개발 DB 는 `python db/prompt/make_sql.py DEV_` 로 만든 `prompt-DEV_.sql`, 운영은 `db/prompt/prompt.sql`. 표의 줄을 모두 지우고 새로 넣으므로 화면에서 프롬프트를 고치기 시작한 뒤에는 돌리지 않는다. Agent 는 이 표를 먼저 읽고 맞는 줄이 없으면 파일을 쓴다(2026-12-24. API 명세 18.3). 16건은 파일과 같은 글이라 **넣어도 결과는 같다**. 표의 글을 고치면 길어야 60초 뒤부터 고친 글이 쓰인다. 파일만 쓰게 하려면 Agent 에 `PROMPT_SOURCE=file` | Agent 에 든 파일의 프롬프트로 돈다(글이 같아 결과도 같다). 넣은 뒤에는 16건이 들어갔는지, Agent 로그에 프롬프트 조회 실패가 없는지 본다 | backend `db/prompt/README.md`, `docs/database.md` 의 `ITV_PROMPT_MST`, [05-open-questions.md](05-open-questions.md) 91번 |
 | 경력 지원자 가져오기(채용 시스템의 뷰) | backend | 환경변수 `EXPERIENCED_SOURCE=view`, 접속 정보 `EXP_VIEW_DB_URL` · `EXP_VIEW_DB_USERNAME` · `EXP_VIEW_DB_PASSWORD`, 뷰 이름 `app.experienced.view.names.*`, 칸 이름은 `src/main/resources/recruit-view/ExperiencedViewQueryMapper.xml`, 첨부 원본은 `EXP_FILE_API_URL` · `EXP_FILE_API_KEY` | 견본으로 돈다. prod 는 뜨지 않는다. `view` 인데 값이 비면 서버가 뜨지 않고 무엇이 비었는지 알려 준다 | backend `docs/experienced-view.md` |
 | 경력 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
 | 글로벌인재채용에 알려 줄 바로가기 주소 규칙(2026-12-18) | frontend · backend | 면접위원: 면접 전 `/interviews/exp/{면접 종류 코드}/{지원자 번호}`, 면접 방은 끝에 `/room`, 면접 후는 끝에 `/review`. 관리자: `/experienced?applicant={지원자 번호}`(탭까지 고르려면 `&kind={면접 종류 코드}`). 앞에 사내 서비스 주소를 붙인다. **먼저 확인할 것**: 주소에 넣는 면접 종류 코드는 채용 시스템 뷰가 주는 코드 그대로다(기술면접 `TECH` · HR면접 `HR`. 2026-12-24 확정). 실제 뷰의 코드 값과 글로벌인재채용이 쓰는 값이 같은지 본다. 지원자 번호에 `/` · `?` · `#` 같은 글자가 있으면 주소에 넣을 때 인코딩해야 한다 | 주소를 열면 로그인(SSO) 뒤 그 화면이 뜬다. 아직 가져오지 않은 면접은 "아직 준비되지 않은 면접입니다" 안내가 뜬다 | [05-open-questions.md](05-open-questions.md) 78번, API 명세 12.2 |
 | 글로벌인재포털 주소(경력 면접 후 화면의 바로가기) | frontend | `src/lib/links.js` 의 `GLOBAL_TALENT_PORTAL_URL`. 사내 주소라 사내 레포에서만 채운다 | 단추를 누르면 빈 창이 열린다 | frontend `docs/architecture.md`, [05-open-questions.md](05-open-questions.md) 73번 |
 | 메일 보내기 | backend | 환경변수 `MAIL_MODE`(off · log · knox) | 보내지 않는다 | backend `docs/mail.md` |
 
-사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 가짜 모델과 외부의 실제 모델로 확인했다. 사내 모델로는 아니다):
+사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 외부의 실제 모델로 확인했다. 사내 모델로는 아니다):
 
 - 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문마다 질문 유형 ID(`question_type_code`)가 설정한 질문 유형과 맞는지.
-- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번. 학력 · 경력 요약은 지원자마다 1번).
-- 주 모델을 일부러 막았을 때 대신 쓸 모델로 넘어가고, 풀면 돌아오는지. 대신 쓸 모델이 같은 프롬프트로 형식에 맞는 답을 내는지.
+- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번. 검수에서 모자라면 질문을 한 번 더 부른다).
+- 면접 방 · 리포트 · 밤의 질문 만들기가 겹칠 때 LLM 이 잠기지 않는지(agent 에 한 줄로 세우는 장치가 없다. 2026-12-30).
 - 저녁 자동 생성이 정한 시간에만, 정한 동시 수로 도는지(시스템 관리 > 시스템 상태의 "저녁 자동 생성").
 - 신입의 "질문 n명 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
 - 배정되지 않은 면접위원이 남의 면접 주소를 넣으면 403 인지.
@@ -177,7 +177,7 @@ Hub 담당과 현업에 물을 것은 [05-open-questions.md](05-open-questions.m
 
 ### 3·4번(모델)을 붙인 뒤 꼭 재야 하는 것
 
-fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수가 정해진다.
+외부에서는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수가 정해진다.
 
 - [ ] 말이 끝난 뒤 확정 전사가 화면에 뜨기까지의 시간(목표: 수 초 이내)
 - [ ] 답변이 끝난 뒤 꼬리질문이 뜨기까지의 시간
@@ -192,9 +192,9 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 - [ ] backend의 개발용 로그인(`/auth/dev-login`)이 운영 프로파일에서 닫혀 있는지
 - [ ] agent의 API(`/new_grad/…`, `/experienced/…`)가 사내망 안에서 backend만 부를 수 있는지
 - [ ] 개인정보 암호화(KMS) 적용. `_ENC` · `_HASH` 칸은 있고 비어 있다. 채우는 순서와 고칠 곳은 backend `docs/database.md` "개인정보 암호화를 붙일 때". 8주 차에 붙인다([10-roadmap.md](10-roadmap.md) 3장). 붙이기 전에 넣은 데이터는 지우고 다시 넣는다
-- [ ] 사전 리포트 · 질문을 처음 실제 자료로 돌릴 때, 만든 질문을 금지 항목 검사(`/internal/v1/blind/check`)에 넣어 걸리는 것이 있는지 센다(들어오는 자료의 금지 항목은 Agent 가 가리고, 결과는 검사하지 않는다). 지원자 번호는 조회 키로 AI 지시문에 들어가며 그대로 두기로 했다(2026-12-29 사용자 결정). 사내 보안 기준에 걸리면 알린다([05-open-questions.md](05-open-questions.md) 92번)
-- [ ] 사후 STT 실패 시 음성을 메모리에 30분 들고 있는 것이 괜찮은지 확인([05-open-questions.md](05-open-questions.md) 12번)
-- [ ] 녹음 보관 정책 확정(기본: 보관 안 함)과 지원자 동의 문구
+- [ ] 사전 리포트 · 질문을 처음 실제 자료로 돌릴 때, 만든 질문에 금지 항목이 있는지 사람이 훑는다(자료의 금지 항목은 backend 가 가리고, 결과는 검사하지 않는다. 검사하던 경로는 2026-12-30 에 없어졌다). 지원자 번호는 조회 키로 AI 지시문에 들어가며 그대로 두기로 했다(2026-12-29 사용자 결정). 사내 보안 기준에 걸리면 알린다([05-open-questions.md](05-open-questions.md) 92번)
+- [ ] 녹음이 agent 서버의 디스크(`AUDIO_DIR`)에 남는 것이 괜찮은지, 얼마나 두고 어떻게 지울지 확정하고 지원자 동의 문구를 맞춘다([05-open-questions.md](05-open-questions.md) 12번). 저절로 지워지지 않으므로 **운영 전에 지우는 일을 서버에 걸어 둔다**
+- [ ] agent 의 `SERVICE_API_KEY` 를 넣었는지(비어 있으면 아무나 부를 수 있다)
 
 ## 4. 현업에 받아야 하는 것
 

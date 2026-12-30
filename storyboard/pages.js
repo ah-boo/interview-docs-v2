@@ -7,7 +7,7 @@ const { STEPS } = require('./flows.js');
 const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'build/screens.json'), 'utf8'));
 const DAY = '2026-12-24', OUT = process.argv[2] || __dirname;
 
-const d = createDeck({ footer: `DSInterview 페이지별 상세기획서 · ${DAY}` }), { X0, XW, TOP, BOTTOM } = d;
+const d = createDeck({ footer: `DSInterview 페이지별 상세기획서 · 2026-12-30` }), { X0, XW, TOP, BOTTOM } = d;
 const FLOW = { ng: '신입 흐름', ex: '경력 흐름', cfg: '기준 정하기' };
 const png = (id) => { const f = path.join(__dirname, 'build', `${id}.png`), b = fs.readFileSync(f); return { f, r: b.readUInt32BE(20) / b.readUInt32BE(16) }; };
 // 글이 몇 줄이 될지 어림한다(맑은 고딕, 여유를 조금 둔다)
@@ -87,7 +87,7 @@ function winSlide(it, role) {
 }
 
 // ── 앞 장: 표지, 읽는 법, 목차, 하고 싶은 일로 찾기 ──
-d.cover('DSInterview\n페이지별 상세기획서', `채용 담당자 · 면접위원 확인용 · ${DAY} 기준`); page++;
+d.cover('DSInterview\n페이지별 상세기획서', `채용 담당자 · 면접위원 확인용 · 2026-12-30 기준`); page++;
 const PAGES = items.filter((i) => i.type === 'page').length;
 const tocS = d.slide('목차: 페이지 27개와 함께 설명하는 창'); page++;
 const findS = d.slide('하고 싶은 일로 찾기'); page++;

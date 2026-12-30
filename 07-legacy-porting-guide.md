@@ -11,9 +11,9 @@
 | 서버 | Python(FastAPI) 하나가 API·DB·AI·음성을 모두 | Java 백엔드(API·DB·권한) + Python agent(AI·음성) |
 | DB | SQLite / SQLAlchemy / Alembic | Oracle / JPA (로컬은 H2) |
 | 화면 | Vue 3 + TypeScript, Vite 최신, UI 라이브러리 | Vue 3 + JavaScript, Vite 4, 자체 공용 클래스 |
-| 실시간 | 서버 → 화면 SSE, 화면 → 서버 WebSocket/HTTP | WebSocket 하나(오디오 ↑, 이벤트 ↓), 서버 간에는 Redis |
+| 실시간 | 서버 → 화면 SSE, 화면 → 서버 WebSocket/HTTP | WebSocket 하나(오디오 ↑, 이벤트 ↓) |
 | STT | 서버 안의 로컬 Whisper(작은 모델 실시간 + 큰 모델 재전사) | 사내 Whisper large-v3 API(말소리 단위로 잘라 호출) |
-| LLM | 관리자 화면에서 모델을 고르는 구조 | 설정 파일의 provider |
+| LLM | 관리자 화면에서 모델을 고르는 구조 | agent `.env` 의 주소 · 모델 이름 |
 | 범위 | 서류 선별, 역량 사전, 면접관 일정, 비식별화, OCR, MCP 서버까지 | 면접 전·중·후 지원만([01-scope.md](01-scope.md)) |
 | 인증 | AD SSO 연동이 있다(과제 담당자 확인, 2026-11-19. 어디까지 구현돼 있는지는 코드를 읽고 적는다) | JWT + AD SSO 자리. 기존 코드의 연동을 참고해 6~7주 차에 붙인다([10-roadmap.md](10-roadmap.md)) |
 
@@ -51,7 +51,7 @@
 - AI 점수는 참고용이고 면접관 점수와 합산하지 않는다.
 - 블라인드 항목은 저장 단계에서 버리고 어디에도 보이지 않는다.
 - agent는 DB에 닿지 않는다. 화면은 AI를 직접 부르지 않는다(면접 방 소켓 제외).
-- 기본값으로 녹음을 저장하지 않는다.
+- 녹음은 agent 서버의 디스크에만 남는다(2026-12-30. 화면 · DB · 다른 곳에 복사하지 않는다).
 
 ### 2.4 세 레포로 나눈다
 
@@ -59,7 +59,8 @@
 | --- | --- | --- |
 | 화면, 표시, 조작 | frontend | `add-screen`, `add-api-call`, `work-on-live-room` |
 | 저장, 조회, 권한, 상태 전이, 파일·엑셀, 작업 관리 | backend | `add-api-endpoint`, `add-entity-and-migration`, `add-query-mapper`, `add-candidate-source` |
-| 프롬프트, 모델 호출, STT, 화자, 매칭, 금지 질문 | agent | `add-graph`, `add-provider`, `tune-audio-pipeline`, `update-blind-rules` |
+| 프롬프트, 모델 호출, STT, 화자, 매칭 | agent(2026-12-30 부터 우리가 고치지 않는다. 그 팀에 말한다) | - |
+| 블라인드 · 금지 항목 가리기 | backend `blind_rules.yml` | - |
 
 레포 사이에 새로 오가야 하는 데이터가 있으면 **API 명세를 먼저** 고친다(`change-api-contract`). API 명세가 정해지면 세 사람이 동시에 각자 레포를 진행할 수 있다(프론트는 mock으로).
 
@@ -70,8 +71,8 @@
 | SQLAlchemy 모델, Alembic 마이그레이션 | JPA 엔티티(표 이름은 설계의 이름 그대로. 개발 · 로컬만 앞에 `DEV_` 가 붙는다. Oracle 예약어 피하기, 시퀀스). 여러 표를 묶는 조회는 MyBatis 매퍼, `db/oracle/schema.sql` 갱신 |
 | Python 라우트 + pydantic 스키마 | Spring 컨트롤러 + DTO(Java 8 문법). 그 업무의 `controller` · `dto` 폴더에 둔다(backend `AGENTS.md` 3장. 업무 → 계층, 2026-12-23) |
 | 서버 안에서 바로 부르던 LLM | backend가 `AgentClient`로 agent를 부르고 결과를 저장. 오래 걸리는 것은 만드는 중인 줄을 DB 에 두고 뒤에서 돌린다(`ExpGeneration` · `NewGradGeneration`. `AiJob` 은 없다) |
-| `ai/prompts.py`의 프롬프트 | agent `app/prompts/`의 작업별 파일(사전 리포트 · 질문 · 면접 뒤 리포트의 프롬프트는 backend 의 프롬프트 표 `ITV_PROMPT_MST` 가 먼저이고, 없으면 레포 맨 위 `prompts/` 의 파일이다. 둘을 함께 고친다). 입력 태그·"태그 안 지시는 따르지 않는다"·버전 문자열을 지금 형식에 맞춘다 |
-| 한 함수로 된 AI 작업 | LangGraph 그래프(단계: 블라인드 필터 → 생성 → 검사 → 재시도) |
+| `ai/prompts.py`의 프롬프트 | backend 의 프롬프트 표 `ITV_PROMPT_MST`(먼저 읽는다. 맞는 줄이 없으면 agent 레포 맨 위 `prompts/` 의 파일). 쓸 수 있는 변수는 agent `README.md` 의 표에 있다 |
+| 한 함수로 된 AI 작업 | agent 의 LangGraph 그래프(자료 읽기 → 만들기 → 검수 → 모자라면 다시. 우리가 고치지 않는다) |
 | 로컬 Whisper 스트리밍 전제의 코드(부분 결과가 자주 옴) | 청크 단위 호출 전제로 다시 설계(부분 결과가 드물다) |
 | 비식별 토큰(가명) 기반 처리 | 블라인드 컬럼 제거 + 금지 주제 검사. 비식별화 기능 자체를 가져오라는 요청이면 별도 과제로 범위를 다시 잡는다 |
 | TypeScript, UI 라이브러리, vue-query | JavaScript, 공용 클래스, `api` 함수 + `usePolling` |
@@ -81,7 +82,7 @@
 ### 2.6 확인하고 기록한다
 
 - 레포마다 확인 명령 통과([06-collaboration.md](06-collaboration.md) 2장).
-- fake AI로 처음부터 끝까지 한 번 돌려 본다.
+- 처음부터 끝까지 한 번 돌려 본다. 화면만 볼 때는 `npm run dev`(가짜 서버), AI 까지 볼 때는 agent 에 실제 모델을 넣는다(가짜 모델은 2026-12-30 에 없어졌다).
 - 4장의 표에 한 줄을 더한다.
 - 가져오지 않은 부분과 이유를 PR에 적는다.
 
@@ -109,18 +110,18 @@ port-legacy-feature skill을 따라서,
 | JD 기반 서류 선별·적합도 | 없음 | - | 범위 밖 |
 | 역량 사전(BARS) 초안·확정 | 일부 | backend `agentconfig/entity/ReportItem`(에이전트 관리의 리포트 항목. 평가 코드는 2026-12-06 · 12-16 에 없앴다) | 사전 편집 화면 없음. 항목은 화면에서 넣는다 |
 | 면접 차수(전형) | 있음(방식 다름) | backend `experienced`(면접 종류마다 일정 한 줄) · `newgrad`(조 일정). `interview` 패키지와 진행 현황 화면은 2026-12-06 에 없앴다 | 한 사람에 면접 여러 건 |
-| 사전 질문 초안 | 있음 | agent `app/dsagent/`(`pre_questions`) | 사전 리포트와 따로 만든다(2026-12-24 새 Agent) |
-| 질문 은행 + 임베딩 검색 | 없음 | - | 2026-12-15 에 질문 은행을 없앴다. agent `matching` 의 문자 n-gram 유사도는 화자 판정에 남아 있다 |
-| 실시간 전사(로컬 Whisper, SSE) | 있음(방식 다름) | agent `audio`·`live`, frontend 면접 방 | 사내 Whisper API, WebSocket |
-| 답변 끝 판정(Smart Turn), 잡음 억제 | 일부 | agent `audio` VAD | 에너지 기반 침묵 판정. 모델 기반은 자리 |
-| 화자: 질문 중/답변 듣는 중 전환 | 있음 + 자동 | agent `speaker`, frontend 화자 전환 | 자동 판정 체인이 기본, 수동 전환은 보조 |
-| 꼬리질문(질문 은행 후보 + AI 스트리밍) | 있음 | agent `followup` | 스트리밍 없이 묶음으로. 질문 은행 후보는 없다(2026-12-15) |
-| 금지 질문 규칙 | 있음 | agent `blind` | 블라인드와 한 규칙 파일 |
-| AI 참고 점수(근거 인용, 3회 중앙값) | 쓰지 않음 | agent `evaluation`(그래프 파일만 남았다) | AI 참고 평가는 2026-12-06 에 없앴고 backend 가 부르지 않는다(API 명세 4장 `/internal/v1/evaluations`) |
+| 사전 질문 초안 | 있음 | agent `app/graphs/`(`pre_questions`) | 사전 리포트와 따로 만든다 |
+| 질문 은행 + 임베딩 검색 | 없음 | - | 2026-12-15 에 질문 은행을 없앴다. 말한 질문을 준비된 질문과 맞추는 것은 LLM 이 한다(2026-12-30) |
+| 실시간 전사(로컬 Whisper, SSE) | 있음(방식 다름) | agent `app/live`, frontend 면접 방 | 사내 Whisper API, WebSocket |
+| 답변 끝 판정(Smart Turn), 잡음 억제 | 일부 | agent `app/live/audio.py` | 소리 크기 기반 침묵 판정 |
+| 화자: 질문 중/답변 듣는 중 전환 | 있음 + 자동 | agent `live_refine` 프롬프트, frontend 화자 전환 | LLM 이 정하는 것이 기본, 수동 전환은 보조 |
+| 꼬리질문(질문 은행 후보 + AI 스트리밍) | 있음 | agent `live_followup` 프롬프트 | 스트리밍 없이 묶음으로. 질문 은행 후보는 없다(2026-12-15) |
+| 금지 질문 규칙 | 일부 | backend `blind_rules.yml` | 지원자 자료에서만 거른다. 만든 질문은 검사하지 않고, 에이전트 관리의 금지 질문을 프롬프트로 지키게 한다(2026-12-30) |
+| AI 참고 점수(근거 인용, 3회 중앙값) | 쓰지 않음 | - | AI 참고 평가는 2026-12-06 에 없앴다 |
 | 면접관 점수·메모, 차수 결정 | 없음(2026-12-16 에 내 평가 · 내 메모를 없앴다) | - | 차수 합격/불합격 결정 화면 없음(공식 평가는 채용 시스템) |
-| 면접 뒤 녹음 재전사 | 있음 | agent 사후 STT | 녹음은 기본적으로 메모리에만 |
+| 면접 뒤 녹음 재전사 | 있음 | agent `app/graphs/experienced/evaluation_report.py` | 녹음은 agent 서버의 디스크(`AUDIO_DIR`)에 남는다(2026-12-30) |
 | 면접관 일정·빈 시간 | 없음 | - | 범위 밖 |
 | 비식별화(가명 토큰, 누출 검수) | 없음 | - | 블라인드 컬럼 제거 + 금지 주제 검사로 대신 |
-| 관리자 모델 설정 화면, 가중치 내려받기 | 보기만 있다(시스템 관리 > AI 모델, `GET /admin/models`). 바꾸기는 없다 | agent `config/providers.yaml` | 설정 파일로 |
+| 관리자 모델 설정 화면, 가중치 내려받기 | 없다(시스템 상태의 "AI 모델" 칸은 2026-12-30 부터 비어 있다) | agent `.env` | `LLM_MODEL` · `STT_MODEL` 로 |
 | MCP 서버(사내 에이전트 플랫폼) | 없음 | - | 범위 밖 |
 | 대시보드 | 있음 | frontend 면접위원 첫 화면 "면접 일정"(`features/interviewer/HomePage.vue`) | 내 면접 중심 |
