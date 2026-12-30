@@ -6,7 +6,7 @@ const { createDeck } = require('./lib');
 const F = require('./flows');
 
 const DAY = '2026-12-24';
-const d = createDeck({ footer: `DSInterview 화면 시나리오 · 2026-12-30 원본 Agent 에 맞춘 뒤 기준` });
+const d = createDeck({ footer: `DSInterview 화면 시나리오 · 2026-12-30 Agent 를 합친 뒤 기준` });
 const { C, X0, XW, TOP, BOTTOM } = d;
 const SC = JSON.parse(fs.readFileSync(path.join(__dirname, 'build', 'screens.json'), 'utf8'));
 Object.values(SC).forEach((s) => { d.names[s.id] = s.name; });
@@ -33,7 +33,7 @@ function screens(key) {
 const count = (key) => CH[key].pages.flat().length;
 
 // ── 표지 · 개요 ─────────────────────────────────────────
-d.cover('DSInterview 화면 시나리오\n흐름도와 화면 설명', `2026-12-30 원본 Agent 에 맞춘 뒤 기준 · 화면 ${Object.keys(SC).length}개`);
+d.cover('DSInterview 화면 시나리오\n흐름도와 화면 설명', `2026-12-30 Agent 를 합친 뒤 기준 · 화면 ${Object.keys(SC).length}개`);
 
 {
   const s = d.slide('이 문서는 무엇인가');
@@ -44,7 +44,7 @@ d.cover('DSInterview 화면 시나리오\n흐름도와 화면 설명', `2026-12-
     '누가 언제 어느 화면에서 무엇을 하는지, 화면이 어떻게 이어지는지, 화면마다 무엇이 있고 어떤 규칙이 있는지를 한 문서에서 본다.',
   ], 1.1);
   sec('기준', TOP + 1.55, [
-    '2026-12-30 원본 Agent 에 맞춘 뒤의 화면이다. 프런트를 모의 서버로 띄워 찍었다.',
+    '2026-12-30 Agent 를 합친 뒤의 화면이다. 프런트를 모의 서버로 띄워 찍었다.',
     '화면 이동과 갈림 조건은 프런트 코드에서 확인했다.',
     '서버가 정하는 규칙은 모의 서버 기준이다. 실제 백엔드와 다를 수 있는 곳은 부록 "확인할 것"에 적었다.',
     '회의에서 정했지만 아직 화면에 없는 것은 본문에 넣지 않고 부록 "확정 전 항목"에 모았다.',

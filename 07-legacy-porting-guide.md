@@ -59,7 +59,7 @@
 | --- | --- | --- |
 | 화면, 표시, 조작 | frontend | `add-screen`, `add-api-call`, `work-on-live-room` |
 | 저장, 조회, 권한, 상태 전이, 파일·엑셀, 작업 관리 | backend | `add-api-endpoint`, `add-entity-and-migration`, `add-query-mapper`, `add-candidate-source` |
-| 프롬프트, 모델 호출, STT, 화자, 매칭 | agent(2026-12-30 부터 우리가 고치지 않는다. 그 팀에 말한다) | - |
+| 프롬프트, 모델 호출, STT, 화자, 매칭 | agent(2026-12-30 부터 우리가 고치지 않는다. 맡은 사람에게 말한다) | - |
 | 블라인드 · 금지 항목 가리기 | backend `blind_rules.yml` | - |
 
 레포 사이에 새로 오가야 하는 데이터가 있으면 **API 명세를 먼저** 고친다(`change-api-contract`). API 명세가 정해지면 세 사람이 동시에 각자 레포를 진행할 수 있다(프론트는 mock으로).

@@ -23,7 +23,7 @@
 5. PR은 작게(리뷰어가 15분 안에 읽을 크기). 큰 기능은 여러 PR로 쪼갠다.
 6. 덜 끝난 기능은 **화면에 연결하지 않은 채** 합친다. 오래 사는 작업 브랜치를 두지 않는다. 기능을 켜고 끄는 스위치(`VITE_FEATURE_…` · `app.features.…`)는 코드에 없다(frontend `docs/setup.md`).
    - frontend: 라우트·메뉴에 아직 연결하지 않음
-   - agent: **우리가 고치지 않는다**(2026-12-30 사용자 결정. 다른 팀이 만든 원본을 그대로 쓴다). 맞지 않는 것은 backend · frontend · agent 의 `.env` 로 맞추고, 코드를 바꿔야 하면 agent 를 맡은 팀에 말한다
+   - agent: **우리가 고치지 않는다**(2026-12-30 사용자 결정. 우리 팀이 따로 만들어 합친 것을 그대로 쓴다). 맞지 않는 것은 backend · frontend · agent 의 `.env` 로 맞추고, 코드를 바꿔야 하면 agent 를 맡은 사람에게 말한다
 7. 합치기 전에 레포의 확인 명령을 통과시킨다.
    | 레포 | 명령 |
    | --- | --- |
@@ -91,7 +91,7 @@ API 명세 원본은 이 폴더의 [03-api-contract.md](03-api-contract.md)다. 
 | | `find-db-column` | DB 표 · 칸을 쓰기 전에 뜻 찾기(약어 이름을 추측하지 않는다) |
 | | `add-query-mapper` | 여러 표를 묶는 조회(MyBatis XML 매퍼) |
 | | `add-candidate-source` | 엑셀 양식 변경(`newgrad-columns.yml`), 경력 통로(`experienced/sync/service/ExperiencedSource`): 채용 시스템의 뷰를 읽는 구현(`ViewExperiencedSource`)에 실제 뷰 · 칸 이름을 맞추기(받은 것은 아직 없다. backend `docs/experienced-view.md`) |
-| agent | 없다 | 2026-12-30 에 원본으로 바꾸며 `AGENTS.md` · `docs/` · skill 이 없어졌다. 읽을 것은 `README.md` 하나다 |
+| agent | 없다 | 2026-12-30 에 agent 를 합치며 `AGENTS.md` · `docs/` · skill 이 없어졌다. 읽을 것은 `README.md` 하나다 |
 | frontend · backend 공통 | `change-api-contract` | API 변경 |
 | | `port-legacy-feature` | 기존 사내 코드의 기능 가져오기 ([07](07-legacy-porting-guide.md)) |
 | | `dsinterview-skills` | 하려는 일에 맞는 skill 고르기 |

@@ -4,7 +4,7 @@
 >
 > 읽는 사람: 개발자. 업무 담당자는 1장(시스템 컨텍스트)과 2장(컨테이너)까지만 보아도 된다.
 >
-> 근거: `02-architecture.md`, 백엔드 · 화면 레포의 `docs/architecture.md` · `AGENTS.md`, Agent 레포의 `README.md`, 그리고 코드(`interview-backend-v2/src/main/java/com/interview/`, `interview-agent-v2/app/`, `interview-frontend-v2/src/`). 2026-12-21 의 코드 기준이고, 백엔드의 폴더와 컨트롤러 이름은 2026-12-23 의 폴더 나누기에 맞췄다. Agent 와 그것에 닿는 곳은 2026-12-30 의 코드다(다른 팀이 만든 원본으로 바꿨다).
+> 근거: `02-architecture.md`, 백엔드 · 화면 레포의 `docs/architecture.md` · `AGENTS.md`, Agent 레포의 `README.md`, 그리고 코드(`interview-backend-v2/src/main/java/com/interview/`, `interview-agent-v2/app/`, `interview-frontend-v2/src/`). 2026-12-21 의 코드 기준이고, 백엔드의 폴더와 컨트롤러 이름은 2026-12-23 의 폴더 나누기에 맞췄다. Agent 와 그것에 닿는 곳은 2026-12-30 의 코드다(우리 팀이 따로 만든 것으로 합쳤다).
 >
 > 그림은 Mermaid 의 C4 문법이다. Mermaid 를 그려 주는 뷰어(GitHub, VS Code 의 Mermaid 미리보기 등)에서 보인다.
 
@@ -310,7 +310,7 @@ C4Component
 
 ## 4. 컴포넌트 - Agent 서비스 (3단계)
 
-다른 팀이 만든 원본 그대로다(2026-12-30). 위치는 모두 `interview-agent-v2/app/` 아래다. 경로 하나가 그래프 하나를 돌리고, 신입과 경력의 경로가 나뉘어 있다. 부르는 방향은 `routes` · `live` → `graphs` → `llm` · `stt` · `backend` 이고, `llm` 이 `prompts` 에서 지시문을 고른다.
+우리 팀이 따로 만들어 합친 것 그대로다(2026-12-30). 위치는 모두 `interview-agent-v2/app/` 아래다. 경로 하나가 그래프 하나를 돌리고, 신입과 경력의 경로가 나뉘어 있다. 부르는 방향은 `routes` · `live` → `graphs` → `llm` · `stt` · `backend` 이고, `llm` 이 `prompts` 에서 지시문을 고른다.
 
 ```mermaid
 C4Component
