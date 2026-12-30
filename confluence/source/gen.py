@@ -287,9 +287,9 @@ page('p07', G2, '7', '꼬리질문 흐름',
 page('p08', G2, '8', 'JD 기반 분석',
      'JD를 따로 분석하는 단계는 없고, JD 글을 AI 작업의 재료로 넣는다. 쓰이는 곳은 두 군데다.',
      cards([
-         ('사전 리포트의 핵심 이력', ['JD에 비추어 면접에 중요한 이력을 뽑는다', '신입 직무면접, 경력 기술면접'], '면접 전'),
-         ('질문', ['JD가 요구하는 것을 묻는 질문을 만든다', '신입 직무면접, 경력 기술면접'], '면접 전'),
-         ('JD를 넣지 않는 곳', ['인성면접과 HR면접, 검증할 내용', '면접 중 꼬리질문, 면접 뒤 AI 리포트'], ''),
+         ('사전 리포트의 핵심 이력', ['JD에 비추어 면접에 중요한 이력을 뽑는다', '신입 · 경력 기술면접'], '면접 전'),
+         ('질문', ['JD가 요구하는 것을 묻는 질문을 만든다', '신입 · 경력 기술면접'], '면접 전'),
+         ('JD를 넣지 않는 곳', ['임원면접과 HR면접, 검증할 내용', '면접 중 꼬리질문, 면접 뒤 AI 리포트'], ''),
          ('JD가 없을 때', ['맞는 JD가 없으면 빈 JD로 만든다', '지원자 자료와 질문 유형만으로 묻는다'], ''),
      ], 2)
      + note('신입은 지원부문 · 지원직군으로, 경력은 지원자의 코드 네 가지로 백엔드가 JD를 찾아 준다.'))
@@ -386,7 +386,7 @@ page('p14', G2, '14', '질문 페르소나 설정',
 page('p15', G2, '15', '기술 스택',
      '사내는 외부 접속에 제한이 있어, 모든 라이브러리를 사내 미러에서 받을 수 있는 것으로만 골랐다.',
      cards([
-         ('화면', ['Vue 3 · JavaScript', 'Vite 4 · Tailwind CSS 3', 'vue-router 4 · pinia', '마이크: AudioWorklet (PCM 16비트)', '테스트: vitest'], ''),
+         ('화면', ['Vue 3 · JavaScript', 'Vite 4 · Tailwind CSS 3', 'vue-router 4 · pinia', '마이크: AudioWorklet (PCM 16비트)', '검사: npm run check'], ''),
          ('백엔드', ['Java 8 · Spring Boot 2.7.5', 'Spring Data JPA · Oracle', 'Redis Sentinel · JWT', '엑셀: Apache POI', '테스트: JUnit 5'], ''),
          ('Agent', ['Python 3.12 · FastAPI', 'LangChain · LangGraph', 'WebSocket · httpx', '사내 LLM · Whisper large-v3', '테스트: pytest'], ''),
      ], 3, top=True)

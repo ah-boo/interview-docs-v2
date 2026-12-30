@@ -6,7 +6,7 @@
  "role": "관리자",
  "src": "features/newgrad/ScheduleTab.vue, features/newgrad/GroupEditor.vue",
  "purpose": "올린 면접 일정을 면접일 · 조로 묶어 보고, 고른 조의 면접위원과 지원자를 그 자리에서 고친다.",
- "prev": "NG-03 신입 지원자 목록의 탭 '면접 일정' · 일정 칸 '상세 보기', NG-13 ~ NG-15 에서 조 열기",
+ "prev": "NG-03 신입 지원자 목록의 탭 '면접 일정' · 지원자 줄의 면접 동그라미, NG-13 ~ NG-15 에서 조 열기",
  "next": "NG-12 일정 파일 올리기 창 · NG-16 일정 엑셀 내려받기 창 · NG-13 · NG-14 · NG-15(보기 단추)",
  "markers": [
   {

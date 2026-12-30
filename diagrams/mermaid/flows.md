@@ -80,7 +80,7 @@ flowchart TB
     result{"질문 상태"}
     ok["정상 OK"]
     check["확인 필요<br/>SHORT · FALLBACK · FAILED · NONE"]
-    regen["다시 만들기 (관리자)<br/>지원자 한 명 또는 면접 종류별 모두"]
+    regen["다시 만들기 (관리자)<br/>지원자 한 명 · 고른 질문만 · 면접 종류별 또는 전체"]
     styleSet["질문 스타일 묶음<br/>질문과 함께 온 스타일별 글을 넣는다"]
 
     qtype --> brief

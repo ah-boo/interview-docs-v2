@@ -21,7 +21,7 @@
 | 실제 개인정보 · 외부 서비스 키 · 외부 주소 | 실제 개인정보와 실제 키는 없다. 개발용 기본 키 세 가지가 있다(아래). 회사를 알 수 있는 자료는 있다(아래 "들여가기 전에 정할 것") |
 | 외부 전용 코드 | 없다. agent 의 provider 는 주소(`base_url`)를 꼭 받아야 돌고, 외부 서비스로 고정된 것이 없다 |
 | 의존성 | 2026-11-29에 새로 넣은 패키지는 없다. 2026-11-30에 backend 에 API 문서 화면(Swagger UI)을 붙이면서 8개가 늘었다: `org.springdoc:springdoc-openapi-ui:1.7.0` 과 그것이 끌어오는 `springdoc-openapi-common` · `springdoc-openapi-webmvc-core` 1.7.0, `io.swagger.core.v3:swagger-annotations` · `swagger-core` · `swagger-models` 2.2.9, `org.webjars:swagger-ui:4.18.2`, `org.apache.commons:commons-lang3:3.12.0`. 사내 미러에 없으면 `build.gradle` 의 그 한 줄과 `apidocs` 패키지(파일 둘)를 지우면 된다. 사내 미러와의 대조는 사내에서 한다 |
-| 오픈소스 라이선스 목록 | 뽑았다. 세 레포의 `docs/licenses.md` |
+| 오픈소스 라이선스 목록 | 뽑았다. frontend · backend 의 `docs/licenses.md`(agent 는 지금 없다. 쓰는 패키지는 `requirements.txt`) |
 
 ### 함께 띄워 본 것 (backend + agent 가짜 모델 + frontend, 이 PC)
 
@@ -32,8 +32,8 @@
 
 | 값 | 어디 |
 | --- | --- |
-| 방 입장권 비밀키(`dev-room-ticket-secret-change-me-…`) | backend `application.yml`, agent `.env.example` · `app/settings/sections.py` |
-| 내부 호출 키(`dev-internal-key`) | backend `application.yml`, agent `.env.example` · `app/settings/sections.py` |
+| 방 입장권 비밀키(`dev-room-ticket-secret-change-me-…`) | backend `application.yml`(agent 는 이 키를 쓰지 않는다. 2026-12-30) |
+| 내부 호출 키(`dev-internal-key`) | backend `application.yml`. agent 에는 기본값이 없어 `.env` 의 `BACKEND_API_KEY` · `SERVICE_API_KEY` 에 같은 값을 넣는다(2026-12-30) |
 | JWT 비밀키(`dev-jwt-secret-change-me-…`) | backend `application-local.yml`(local 에서만) |
 
 backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 거부한다. agent 에는 그 검사가 없다([09-backlog.md](09-backlog.md)).
@@ -114,7 +114,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 - [ ] 세 레포를 사내 Git에 올린다. 반입한 코드가 `main`의 시작점이다. 작업 브랜치는 `main`에서 따고 PR로 `main`에 합친다([06-collaboration.md](06-collaboration.md) 2장)
 - [ ] 세 `main`에 같은 시작 태그를 붙인다(예: `import-2026-11`). 나중에 "반입 때 상태"와 비교할 기준이 된다
 - [ ] `main`에 직접 푸시하지 않기로 세 명이 확인한다. 사내 Git에 브랜치 보호 기능이 있으면 `main`에 걸고, 없으면 약속으로 지킨다(올리는 사람은 병합 담당 한 명)
-- [ ] 각 레포 루트에서 OpenCode를 열어 `AGENTS.md`와 skill이 읽히는지 확인("이 레포의 skill 목록을 알려 줘")
+- [ ] frontend · backend 레포 루트에서 OpenCode를 열어 `AGENTS.md`와 skill이 읽히는지 확인("이 레포의 skill 목록을 알려 줘". agent 에는 `README.md` 하나만 있다)
 - [ ] 사내 미러로 의존성 설치: `npm ci` / `./gradlew build` / `pip install -r requirements.txt`
 - [ ] 경력 이력서(첨부파일) 처리는 사내에서 먼저 만든 것을 기반으로 한다. v2 의 가짜 추출기를 새로 채우지 않는다. 사내 것을 어디에 어떻게 옮길지는 사내 작업을 보고 정한다(옛 인수인계 문서 19번 6장. 2026-12-15 에 지웠고 git 기록에 있다)
 - [ ] 경력 지원자를 처음 받기 전에 **최근 1년 안의 지원자 수**를 뷰에서 센다. 처음 받기는 그 전원의 첨부파일 · 사전 리포트 · 질문을 만든다. 많으면 `app.experienced.initial-window-days`(기본 365)를 줄인다. 한 번 성공하면 다음부터는 저절로 7일 범위다(설정을 바꾸거나 다시 띄울 필요가 없다).
@@ -167,10 +167,10 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 외부의 실제 모델로 확인했다. 사내 모델로는 아니다):
 
 - 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문마다 질문 유형 ID(`question_type_code`)가 설정한 질문 유형과 맞는지.
-- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번. 검수에서 모자라면 질문을 한 번 더 부른다).
+- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번. 질문이 모자라도 다시 부르지 않고 "개수 부족"으로 남는다. 질문 스타일로 바꾸는 호출은 짝이 맞지 않거나 실패하면 한 번 더 부른다).
 - 면접 방 · 리포트 · 밤의 질문 만들기가 겹칠 때 LLM 이 잠기지 않는지(agent 에 한 줄로 세우는 장치가 없다. 2026-12-30).
 - 저녁 자동 생성이 정한 시간에만, 정한 동시 수로 도는지(시스템 관리 > 시스템 상태의 "저녁 자동 생성").
-- 신입의 "질문 n명 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
+- 신입 요약 줄의 "n명 다시 만들기" · "전체 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
 - 배정되지 않은 면접위원이 남의 면접 주소를 넣으면 403 인지.
 
 Hub 담당과 현업에 물을 것은 [05-open-questions.md](05-open-questions.md) 62 ~ 65번이다.

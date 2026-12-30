@@ -136,7 +136,7 @@
 | 상태 · 종류 값 | 우리가 정한 값은 CHECK 로 목록을 건다 | `GEN_STAT` · `GEN_RSLT` · `RPT_STAT` · `SEND_STAT` · `SESS_STAT` · `MATCH_STAT` · `EXTR_STAT` · `IMP_STAT` · `TRACK` · `GRANT_SRC` 등 |
 | ID 모양 | 21개 표의 ID 에 `REGEXP_LIKE(…, '^머리글자[0-9]{16}$')` | 머리글자가 표마다 다르다(`AGT` · `NGQ` · `EIV` 등). 면접 종류 코드의 글자 모양 CHECK 하나를 더해 정규식 CHECK 는 22개다 |
 | 칸 사이 규칙 | 상태와 다른 칸의 짝을 CHECK 로 건다 | 예: `RETRY` 면 `NEXT_ATMPT_DT` 가 있어야 한다, `MATCHED` 면 `AGENT_ID` 가 있어야 한다, 물었음은 질문 · 추천 가운데 하나만, 권한은 사람 · 부서 가운데 하나만, 꼬리 질문 줄은 유형 칸이 비어야 한다 |
-| 범위 | 수 · 날짜 범위 | `MAX_QST_CNT` 1~20(2026-12-29. 신입은 서버가 10까지만 받는다), `RCMD_CNT` 1~3, `FIRST_QST_SCORE` 0~100, `END_DT > STRT_DT` |
+| 범위 | 수 · 날짜 범위 | `MAX_QST_CNT` 1~20(2026-12-30 부터 서버는 신입 · 경력 모두 10까지만 받는다), `RCMD_CNT` 1~3, `FIRST_QST_SCORE` 0~100, `END_DT > STRT_DT` |
 | 기본값 | 80개 | `DEL_YN 'N'`(53개 표 모두), `USE_YN`, `CUR_YN 'N'`, `ATMPT_CNT 1`, `EXTR_STAT 'WAITING'` 등 |
 
 상태 흐름까지 CHECK 로 적어 둔 것이 이 스키마의 강점이다. 서버 코드가 틀려도 "다시 시도인데 다음 시각이 없는 줄" 같은 것은 DB 에 들어가지 않는다(두 번째 SQL 파일이 적용돼 있을 때).
