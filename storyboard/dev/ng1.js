@@ -321,7 +321,7 @@ module.exports = [
       [1, '이전 · 다음 지원자', '목록의 지금 쪽 안에서만 넘긴다. 넘길 때마다 새로 읽는다', `GET ${A}`],
       [2, '면접 종류 탭', '왼쪽 리포트와 오른쪽 질문을 함께 바꾸고 고른 것을 비운다. check 면 빨간 점을 붙인다'],
       [3, '만든 때 · 상태', '보는 면접 종류의 만든 때와 status. locked 면 단추 대신 "잠김"을 보인다'],
-      [4, '모두 다시 만들기', '질문이 있으면 한 번 더 묻고 withReport 로 보낸다. 그 면접 종류의 리포트부터 새로 만든다', `POST ${A}/questions/regenerate`],
+      [4, '리포트와 질문 다시 만들기', '질문이 있으면 한 번 더 묻고 withReport 로 보낸다. 그 면접 종류의 리포트부터 새로 만든다', `POST ${A}/questions/regenerate`],
       [5, '사전 리포트', 'brief 와 고른 면접 종류의 kindSummary 를 그린다'],
       [6, '질문 스타일', '고른 말투의 질문을 다시 읽는다. 고르기 칸은 꺼진다', `GET ${A}`],
       [7, '질문 고르기', '질문을 고르면 그 꼬리 질문도 함께 고른 것이 된다. 꼬리 질문만 고를 수도 있다. 고른 것만 questionIds 로 보낸다', `POST ${A}/questions/regenerate`],
@@ -362,7 +362,7 @@ module.exports = [
         ['최종학력 · 총 경력 · 이력은 올린 정보에서 계산한다', 'NewGradBrief.of'],
         ['면접 종류마다 지금 쓰는 질문과 면접 종류별 요약을 붙인다', 'NewGradQuestions.detail\nNewGradQuestions.kindSummary'],
       ] },
-      { t: '모두 다시 만들기(한 트랜잭션)', rows: [
+      { t: '리포트와 질문 다시 만들기(한 트랜잭션)', rows: [
         ['시즌 마감 · 지원자 · 잠금 · 쓰는 종류 · 만드는 중을 본다', 'NewGradApplicantService.regenerate'], ['새 묶음을 만드는 중으로 넣는다. 앞 묶음은 다 만들 때까지 그대로 쓴다', 'NewGradGeneration.startDefault'],
         ['공통 리포트는 쓸 것이 없을 때만, 그 면접 종류의 리포트는 withReport 면 새로 넣는다(이미 만드는 중이면 그것을 쓴다)', 'NewGradGeneration.ensureReport\nNewGradGeneration.ensureKind'], ['커밋한 뒤 다른 스레드가 리포트, 질문 차례로 만든다(차례는 NG-05)', 'NewGradGenerationRunner'],
       ] },
@@ -378,7 +378,7 @@ module.exports = [
     ],
     tables: [
       ['ITV_NEW_APLCNT_INFO 와 정보 7종', '읽기', '이력 · 최종학력 · 총 경력을 만든다'],
-      ['ITV_NEW_PRE_RPT\nITV_NEW_TYPE_RPT', '읽기 · 모두 다시 만들기', '지금 쓰는 줄과 가장 최근 줄을 읽는다. 다시 만들면 새 줄을 넣는다'],
+      ['ITV_NEW_PRE_RPT\nITV_NEW_TYPE_RPT', '읽기 · 리포트와 질문 다시 만들기', '지금 쓰는 줄과 가장 최근 줄을 읽는다. 다시 만들면 새 줄을 넣는다'],
       ['ITV_NEW_QST_MST', '다시 만들기', '새 줄 넣기. 끝나면 CUR_YN 을 옮긴다. 고른 것이면 BASE_QST_SET_ID · REGEN_SCOPE'],
       ['ITV_NEW_QST_DTL', '다 만든 때', '질문 · 꼬리 질문을 새로 넣는다. 옮겨 적은 줄은 COPY_FROM_QST_ID'],
     ],
