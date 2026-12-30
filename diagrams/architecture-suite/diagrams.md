@@ -2,7 +2,7 @@
 
 > 다루는 것: 면접 지원 서비스의 **지금 구현된 구조**를 그림 셋으로 보인다. 목표 설계가 아니다.
 >
-> 읽는 사람: 개발자와 현업 담당자. 살펴본 날: 2026-12-21. 기준 판과 근거 표시는 [current-architecture.md](current-architecture.md) 0장과 같다.
+> 읽는 사람: 개발자와 현업 담당자. 살펴본 날: 2026-12-21, Agent 와 그것에 닿는 곳은 2026-12-30. 기준 판과 근거 표시는 [current-architecture.md](current-architecture.md) 0장과 같다.
 
 | # | 그림 | 답하는 질문 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 | 표시 | 뜻 |
 | --- | --- |
 | 실선 화살표 | 코드 · 설정에서 확인한 호출. 글자는 방식과 주고받는 것 |
-| 점선 화살표 | 설정으로 켜야 쓰이거나(기본은 꺼짐 · 가짜 구현), 구현이 자리만 있는 연결 |
+| 점선 화살표 | 설정을 넣거나 켜야 쓰이거나(기본은 빈 값 · 꺼짐 · 견본), 구현이 자리만 있는 연결 |
 | 둥근 원통 | 저장소 |
 | 묶음 상자 | 한 레포(한 서비스) 또는 바깥 시스템의 묶음. 서버 대수나 망 구분을 뜻하지 않는다 |
 
@@ -39,15 +39,15 @@ flowchart LR
     end
 
     subgraph AG["Agent interview-agent-v2"]
-        rest["내부 REST<br/>app/api · app/dsagent/routes"]
-        live["면접 방 파이프라인<br/>app/live"]
-        graphs["LangGraph 그래프<br/>app/graphs · app/dsagent/graphs"]
+        rest["REST<br/>app/routes · app/jobs.py"]
+        live["경력 면접 방<br/>app/live · 상태는 메모리"]
+        graphs["LangGraph 그래프<br/>app/graphs"]
     end
 
     oracle[("Oracle<br/>업무 DB")]
     redisBe[("Redis<br/>refresh 토큰")]
     files[("서버 폴더<br/>경력 첨부파일 원본")]
-    redisAg[("Redis<br/>방 상태 · 이벤트 중계")]
+    audio[("Agent 서버의 디스크<br/>방 녹음 AUDIO_DIR")]
 
     subgraph EXT["바깥 시스템"]
         recruit["채용 시스템<br/>읽기 전용 뷰 · 파일 API"]
@@ -60,7 +60,7 @@ flowchart LR
     admin --> spa
     interviewer --> spa
     spa -->|"REST /api/v1 · JWT"| api
-    mic -->|"WebSocket /ws/v1/rooms/{roomId}<br/>방 입장권 · 음성 올림, 이벤트 받음"| live
+    mic -->|"WebSocket /experienced/live/면접 키<br/>방 입장권 · 음성 올림, 이벤트 받음"| live
 
     api -->|"JPA 쓰기 · MyBatis 조회"| oracle
     jobs -->|"상태 줄 읽고 고치기"| oracle
@@ -70,15 +70,17 @@ flowchart LR
     jobs -.->|"지원자 · 일정 · 첨부파일 읽기<br/>기본은 견본"| recruit
     jobs -.->|"리포트 메일<br/>기본은 끔"| mail
 
-    jobs -->|"REST /new_grad · /experienced(사전 리포트 · 질문)<br/>/internal/v1(리포트 · 방 마무리)"| rest
-    live -->|"REST /internal/v1/rooms · X-Internal-Key<br/>방 정보 읽기, 받아 적은 말 · 꼬리 질문 저장"| api
-    rest -->|"REST /internal/v1 · X-API-Key<br/>사전 리포트 · 질문 자료 조회"| api
+    jobs -->|"REST /new_grad · /experienced · X-API-Key<br/>사전 리포트 · 질문 · 면접 뒤 리포트"| rest
+    live -->|"REST /internal/v1/interviews · X-API-Key<br/>입장권 확인, 방 자료 읽기, 말 · 꼬리 질문 저장"| api
+    graphs -->|"REST /internal/v1 · X-API-Key<br/>지원자 · 설정 · 프롬프트 조회"| api
 
     rest --> graphs
     live --> graphs
-    graphs -.->|"요약 · 질문 · 리포트 생성<br/>기본은 가짜 구현"| llm
-    live -.->|"음성 받아 적기<br/>기본은 가짜 구현"| stt
-    live -.->|"방 상태 · 이벤트<br/>기본은 메모리"| redisAg
+    graphs -.->|"요약 · 질문 · 리포트 생성<br/>주소는 .env LLM_*"| llm
+    live -.->|"말 하나씩 받아 적기<br/>주소는 .env STT_*"| stt
+    graphs -.->|"면접 뒤 녹음 전체<br/>다시 받아 적기"| stt
+    live -->|"녹음 쌓기"| audio
+    graphs -->|"녹음 읽기"| audio
 ```
 
 근거
@@ -86,22 +88,22 @@ flowchart LR
 | 연결 | 근거 |
 | --- | --- |
 | 화면 → 백엔드 | frontend `src/api/http.js`(`VITE_API_BASE_URL`), API 명세 2장 |
-| 화면 → Agent | frontend `src/features/room/room-socket.js`, agent `app/live/ws.py` 의 `/ws/v1/rooms/{room_id}` |
-| 백엔드 → Agent | backend `agent/HttpAgentClient`, agent `app/api/internal.py` · `app/dsagent/routes/` |
-| Agent → 백엔드 | agent `app/backend/client.py`, backend `experienced/room/controller/ExpInternalRoomController`, `internal/InternalKeyFilter`. 조회는 agent `app/dsagent/backend.py`, backend `internal/AgentLookupController` |
+| 화면 → Agent | frontend `src/features/room/room-socket.js`, agent `app/live/websocket.py` 의 `/experienced/live/{interview_id}` |
+| 백엔드 → Agent | backend `agent/HttpAgentClient`, agent `app/main.py` · `app/routes/` |
+| Agent → 백엔드 | agent `app/backend.py`, backend `experienced/room/controller/ExpInternalRoomController` · `internal/AgentLookupController`, `internal/InternalKeyFilter` |
 | 백엔드 → Oracle | backend `build.gradle`(`ojdbc8`, MyBatis 2.3.2), `AGENTS.md` 2.1절 |
 | 백엔드 → Redis | `application-prod.yml`(`token-store.type: redis`, Sentinel) |
 | 백엔드 → 채용 시스템 | backend `experienced/sync/service/ViewExperiencedSource` · `ExperiencedViewDb` · `ExperiencedFileApiClient`(`app.experienced.source=fake\|view`) |
 | 백엔드 → 사내 사람 표 | backend `AGENTS.md` 4장 `user.service.PersonDirectory`(`app.hr.mode`) |
 | 백엔드 → 메일 | `application.yml` `MAIL_MODE:off`, backend `mail/` |
-| Agent → 모델 | agent `config/providers.yaml`(기본 `impl: fake`), `app/providers/` |
-| Agent → Redis | agent `app/state/`, agent `docs/architecture.md` 6장(실제 Redis 로는 검증하지 못했다고 적혀 있다) |
+| Agent → 모델 | agent `app/llm.py` · `app/stt.py`, `app/config.py`(주소 · 모델 이름의 기본값은 빈 글) |
+| Agent → 녹음 | agent `app/live/audio.py`, `app/graphs/experienced/evaluation_report.py` |
 
 그리지 않은 것: 사내 로그인(AD SSO)은 구현되지 않아 뺐다.
 
 ## 2. 백엔드 패키지 의존 (지금 상태)
 
-- 종류: 구성 요소 의존 그림. `src/main/java/com/interview/<패키지>` 안의 `import com.interview.<다른 패키지>` 를 모아 그렸다(2026-12-21, HEAD `3937ae8`. 2026-12-28 에 다시 뽑아 Agent 가 읽는 조회(`internal`)를 더했다. 업무 폴더 안의 계층 폴더는 그리지 않는다).
+- 종류: 구성 요소 의존 그림. `src/main/java/com/interview/<패키지>` 안의 `import com.interview.<다른 패키지>` 를 모아 그렸다(2026-12-21, HEAD `3937ae8`. 2026-12-28 에 다시 뽑아 Agent 가 읽는 조회(`internal`)를 더했고, 2026-12-30 에 다시 뽑아 같은 것을 확인했다. 업무 폴더 안의 계층 폴더는 그리지 않는다).
 - 화살표 `A --> B` 는 "A 가 B 의 클래스를 가져다 쓴다"는 뜻이다.
 - 읽기 쉽게 **`common`(공통 도구)과 `auth`(로그인 · 보안)로 가는 화살표는 뺐다.** 빠진 것은 그림 아래 표에 있다.
 
@@ -119,7 +121,7 @@ flowchart TB
     subgraph EDGE["바깥과 닿는 곳"]
         agent["agent<br/>Agent 호출 창구"]
         mail["mail<br/>메일 보내기"]
-        internal["internal<br/>Agent 콜백 인증 · Agent 가 읽는 조회"]
+        internal["internal<br/>Agent 호출 인증 · Agent 가 읽는 조회"]
     end
 
     subgraph BASE["바탕"]
@@ -182,12 +184,13 @@ flowchart TB
 - 서로 마주 보는 화살표가 있다: `agent` ↔ `agentconfig`, `agent` ↔ `internal`, `agentconfig` ↔ `user`, `auth` ↔ `internal`, `auth` ↔ `user`(`user` → `auth` 는 위 표).
 - `common --> agent` 는 `common/web/HealthController` 가 `agent.AgentClient` 를 쓰는 한 곳이다.
 - `mail` 과 `apidocs` 는 다른 패키지를 가져다 쓰지 않는다.
+- 가짜 Agent(`agent/FakeAgentClient`)는 `newgrad` · `experienced` · `persona` 의 조회를 `import` 없이 전체 이름으로 가져다 쓴다(그림에 없다).
 - 이 그림은 `import` 만 본 것이다. 설정으로 이어지는 실행 시점의 연결(예: `GrantSource` 구현을 `user` 가 모아 읽는 것)은 화살표 방향과 다를 수 있다.
 
 ## 3. AI 리포트의 데이터 흐름 (지금 상태, 경력 면접만)
 
 - 종류: 순서 그림. 신입은 면접 방이 없어 이 흐름을 타지 않는다.
-- 리포트는 두 번 만들어진다. 먼저 면접 중에 받아 적은 말로(`LIVE`), 그 뒤 방 전체 음성을 다시 받아 적은 말로(`REFINED`).
+- 리포트는 한 번 만들어진다. Agent 가 디스크에 쌓아 둔 녹음 전체를 다시 받아 적고 화자를 나눠 만든다. 면접 중에 받아 적은 말은 쓰지 않는다.
 
 ```mermaid
 sequenceDiagram
@@ -208,31 +211,24 @@ sequenceDiagram
 
     RW->>DB: 줄을 가져간다 PENDING → RUNNING
     Note over RW: 커밋 직후 스레드풀에서, 또는 30초마다 주기 작업으로
-    RW->>AG: POST /internal/v1/rooms/{roomId}/finalize
-    AG-->>RW: 202 남은 음성 처리 끝, 다시 받아 적기 시작
-    Note over RW,AG: 마무리가 실패해도 지금까지 받아 적은 말로 진행한다
+    RW->>AG: POST /experienced/evaluation_report (면접 키만)
+    AG-->>RW: 202 작업 번호
 
-    RW->>AG: POST /internal/v1/reports (basis LIVE, 받아 적은 말, 확인할 점)
-    AG->>M: 리포트 그래프가 LLM 을 부른다
-    M-->>AG: 리포트 내용
-    AG-->>RW: content, model
-    RW->>DB: 리포트 저장 (LIVE)
-    Note over RW,DB: 실패하면 RETRY, 다 실패하면 FAILED
-
-    par 뒤에서 다시 받아 적기
-        AG->>M: 방 전체 음성을 Whisper 로 다시 받아 적는다
-        M-->>AG: 다시 받아 적은 말
+    par Agent 가 뒤에서 만든다
+        AG->>BE: GET report-context · report-guidelines · pre-report
+        BE-->>AG: 물은 질문, 고친 화자, 작성 설정, 사전 리포트
+        AG->>M: 녹음 전체를 60초씩 Whisper 로 다시 받아 적는다
+        M-->>AG: 받아 적은 글
+        AG->>M: LLM 이 화자를 나누고 리포트를 쓴다
+        M-->>AG: 대화, 항목별 서술, 확인 결과
+    and 백엔드는 끝날 때까지 물어본다
+        RW->>AG: GET /experienced/evaluation_report/jobs/{job_id} (5초마다)
+        AG-->>RW: 끝나면 결과 (SUCCEEDED 또는 FAILED)
     end
-    AG->>BE: PUT /internal/v1/rooms/{roomId}/refined-transcript
-    BE->>DB: 전사 통째로 교체, 리포트 줄 다시 PENDING
-    Note over AG: 끝나면 음성을 지운다 (기본 설정은 메모리에만 둔다)
+    Note over AG: 녹음은 서버의 디스크에 남는다 (지우지 않는다)
 
-    RW->>DB: 줄을 가져간다 PENDING → RUNNING
-    RW->>AG: POST /internal/v1/reports (basis REFINED)
-    AG->>M: 리포트 그래프가 LLM 을 부른다
-    M-->>AG: 리포트 내용
-    AG-->>RW: content, model
-    RW->>DB: 리포트 저장 (REFINED)
+    RW->>DB: 다시 받아 적은 대화와 리포트를 함께 저장 (SUCCEEDED)
+    Note over RW,DB: 실패하면 RETRY, 다 실패하면 FAILED. 녹음이 없으면 바로 FAILED
     RW->>MW: 메일 요청
     MW->>DB: 면접위원마다 메일 줄 넣기
     Note over MW: 메일이 켜져 있을 때만 보낸다 (기본은 끔)
@@ -246,15 +242,14 @@ sequenceDiagram
 | 단계 | 근거 |
 | --- | --- |
 | 1 ~ 3 | backend `docs/architecture.md` 4장 "면접 후"(`POST /rooms/{ERM}/end`, `ITV_EXP_INTV_RPT`) |
-| 4 ~ 5, 7 ~ 11 | backend `experienced/report/service/ExpReportWork`(`afterCommit`, `scheduler/Schedules` 가 `app.experienced.report.poll-millis` 마다 부름, `agentClient.finalizeRoom`, `agentClient.createReport`, `ReportBasis.LIVE` · `REFINED`) |
-| 6 | agent `app/api/internal.py` `POST /rooms/{room_id}/finalize`(202), agent `docs/architecture.md` 5장 |
-| 8 ~ 9 | agent `app/graphs/report.py`(`brief` 또는 `overview → body` → `finalize`) |
-| 12 ~ 15 | agent `app/live/post_stt.py`, `app/backend/client.py`(`PUT /rooms/{room_id}/refined-transcript`), backend `experienced/room/controller/ExpInternalRoomController` · `experienced/room/service/ExpRoomCallbacks.replaceRefined` |
-| 16 ~ 21 | backend `experienced/report/service/ExpReportWork`(`refined` 일 때 `mailWork.request`) |
-| 22 ~ 23 | backend `experienced/report/service/ExpMailWork`(표 `ITV_EXP_MAIL_SEND`), `application.yml` `MAIL_MODE:off` |
-| 24 ~ 25 | frontend `lib/poll.js`, `features/interviewer/ReviewPage.vue` |
+| 4 | backend `experienced/report/service/ExpReportWork`(`afterCommit`, `scheduler/Schedules` 가 `app.experienced.report.poll-millis` 마다 부름) |
+| 5 ~ 6, 13 ~ 14 | backend `agent/HttpAgentClient.createReport`(5초마다 물어본다. `app.agent.experienced.report-seconds` 3600초까지), agent `app/routes/experienced.py`, `app/jobs.py` |
+| 7 ~ 12 | agent `app/graphs/experienced/evaluation_report.py`(`load_data → transcribe → split_speakers → write_report`), backend `experienced/room/service/ExpRoomLookup.reportContext` · `internal/AgentLookupController` |
+| 15 ~ 16 | backend `experienced/report/service/ExpReportWork`(`saveDialogue`, `contentOf`, `mailWork.request`) |
+| 17 | backend `experienced/report/service/ExpMailWork`(표 `ITV_EXP_MAIL_SEND`), `application.yml` `MAIL_MODE:off` |
+| 18 ~ 19 | frontend `lib/poll.js`, `features/interviewer/ReviewPage.vue` |
 
-리포트 내용(`ReportContent`)에는 지원자 점수 · 합격 여부 칸이 없다(API 명세 4.3). 관련 결정은 [decisions/0003](decisions/0003-evaluation-stays-in-recruiting-system.md).
+리포트 내용(`ReportContent`)에는 지원자 점수 · 합격 여부 칸이 없다(API 명세 4.2). 관련 결정은 [decisions/0003](decisions/0003-evaluation-stays-in-recruiting-system.md).
 
 ## 확인한 것과 확인하지 못한 것
 

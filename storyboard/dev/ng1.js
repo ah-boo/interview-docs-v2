@@ -256,9 +256,9 @@ module.exports = [
       { t: '지원자 한 명 만들기(사전 리포트 → 질문. 2026-12-24 부터 새 Agent)', rows: [
         ['질문 묶음 줄을 "만드는 중"으로 넣는다. 공통 · 면접 종류별 리포트는 쓰는 줄이 없거나 "다시 만들 것"이면 함께 넣고, 공통을 새로 만들면 면접 종류별도 새로 만든다(한 트랜잭션)', 'NewGradGeneration.startDefault\nensureReport · ensureKind'],
         ['커밋한 뒤 다른 스레드에 맡긴다. 앞 단계가 끝나지 않았으면 뒤 단계는 기다린다', 'NewGradGenerationRunner'],
-        ['① 사전 리포트: 지원자 pk(시즌 ID:접수번호)와 유형만 보내 Agent 를 한 번 부른다(POST /new_grad/pre_report). 인성 · 직무 리포트가 함께 온다. 되면 이어서 학력 · 경력 요약을 시킨다(POST /new_grad/career_summary). 못 만들면 요약 없이 끝낸다', 'NewGradGeneration.executeReport\ncallPreReport\ncallCareerSummary'],
+        ['① 사전 리포트: 지원자 pk(시즌 ID:접수번호)와 유형만 보내 Agent 를 한 번 부른다(POST /new_grad/pre_report). 인성 · 직무 리포트가 함께 온다', 'NewGradGeneration.executeReport\ncallPreReport'],
         ['Agent 가 만드는 동안 백엔드에 지원자 정보 · 질문 유형 · JD · 생성 설정을 물어 읽어 간다(공통 장의 "Agent 가 백엔드를 부르는 것")', 'AgentLookupController\nNewGradAgentLookup'],
-        ['② 받은 것을 면접 종류별 줄에 나눠 넣는다: 핵심 이력과 검증해야 할 내용. 공통 줄에는 상태와 학력 · 경력 요약이 남는다', 'NewGradGeneration.saveKind'],
+        ['② 받은 것을 면접 종류별 줄에 나눠 넣는다: 핵심 이력과 검증해야 할 내용. 공통 줄에는 상태만 남는다', 'NewGradGeneration.saveKind'],
         ['③ 질문: 면접 종류마다 한 번 부른다(POST /new_grad/pre_questions). 질문 · 선정 근거 · 예상 꼬리 질문 · 평가 가이드와 질문 스타일별 글이 함께 온다', 'NewGradGeneration.executeSet\nprepare · saveNewQuestions'],
         ['새 줄을 "지금 쓰는 줄"로 바꾸고 앞 줄은 지난 줄로 둔다. 결과는 OK · SHORT 다', 'NewGradGeneration.finish'],
         ['글이 다 온 질문 스타일의 묶음은 같은 트랜잭션에서 바로 넣는다. 오지 않은 것만 따로 만든다(POST /new_grad/persona_questions)', 'NewGradGeneration.startPersonaSets\nrunPersona'],
@@ -272,14 +272,14 @@ module.exports = [
       ['서버가 멈춤', '만드는 중인 채 stale-minutes(30분)가 지나면 오류로 보고 다시 시도한다(NewGradGeneration.sweep, 30초마다)'],
     ] }],
     tables: [
-      ['ITV_NEW_PRE_RPT', '①', '넣기 → GEN_STAT · CUR_YN 고치기. CONT 에 학력 · 경력 요약을 적는다(못 만들면 비운다)'],
+      ['ITV_NEW_PRE_RPT', '①', '넣기 → GEN_STAT · CUR_YN 고치기. CONT 는 비워 둔다'],
       ['ITV_NEW_TYPE_RPT', '②', '넣기 → CARR_SUMM(핵심 이력) · CHK_PNT(검증해야 할 내용) 채우기. SUMM_ITM 은 비운다. 쓴 공통 리포트는 PRE_RPT_ID'],
       ['ITV_NEW_QST_MST', '③', '넣기 → GEN_RSLT · CUR_YN 고치기. 쓴 리포트는 PRE_RPT_ID · TYPE_RPT_ID. 질문 스타일 묶음은 DFLT_QST_SET_ID 로 기본 묶음을 가리킨다'],
       ['ITV_NEW_QST_DTL', '③', '질문과 예상 꼬리 질문 넣기(꼬리 질문은 PRNT_QST_ID). 선정 근거는 RATNL, 평가 가이드는 한 문단'],
     ],
     save: [
       '다시 만들면 줄을 고치지 않고 새로 넣는다. CUR_YN = Y 는 다 만든 줄만, 지원자(면접 종류)마다 하나다.',
-      'Agent 가 읽어 가는 지원자 정보에 이름 · 학교명 · 블라인드 칸이 없다. 글 속의 이름 · 학교명은 가린다(ProfileMask.mask). 접수번호는 지원자 pk 에 들어 있다. 2026-12-29 부터 Agent 는 pk 를 빼지 않아 AI 지시문에 들어간다(그대로 두기로 했다. 사용자 결정).',
+      'Agent 가 읽어 가는 지원자 정보에 이름 · 학교명 · 블라인드 칸이 없다. 글 속의 이름 · 학교명은 가리고(ProfileMask.mask), 성별 · 나이 · 가족 같은 말이 든 문장도 가린다(BlindFilter.filter). 접수번호는 지원자 pk 에 들어 있어 AI 지시문에 들어간다(그대로 두기로 했다. 사용자 결정).',
       '다시 시도할 줄은 조건부 UPDATE(claimRetry)로 가져간다. 서버가 둘이어도 한 줄은 한 번만 돈다.',
     ],
     errors: [
@@ -287,7 +287,7 @@ module.exports = [
       ['409', 'SEASON_CLOSED', '마감한 시즌이다'], ['409', 'BRIEF_NOTHING', '만들 지원자가 없다. 면접일이 지나 없는 것이면 글이 다르다'],
     ],
     check: [
-      '테스트: NewGradKindRegenerateTest · NewGradGenerationTest · NewGradRetryClaimTest · NewGradAgentLookupTest · test_dsagent_new_grad.py',
+      '테스트: NewGradKindRegenerateTest · NewGradGenerationTest · NewGradRetryClaimTest · NewGradAgentLookupTest · BlindFilterTest, Agent 의 tests/test_pre_interview.py',
       '남은 문제: 남은 지원자는 누른 서버의 메모리에만 있다. 서버가 멈추면 다시 눌러야 하고, 서버가 여러 대면 briefFilling 도 누른 서버만 안다.',
       '남은 문제: 리포트를 만든 AI 모델 이름과 JD 를 실제로 썼는지를 새 Agent 가 알려 주지 않아 저장하지 않는다(AI_MODEL_NM 은 비어 있다).',
       '사내에서 할 것: 새 Agent 는 사전 리포트 한 번에 AI 를 네 번 부른다. 사내 모델이 느리면 제한 시간(300초)을 늘린다.',
@@ -306,7 +306,7 @@ module.exports = [
     ui: [
       '다시 만들기 단추: 만드는 중이면 "다시 만드는 중입니다", applicant.closed 나 briefInfo.locked 면 "잠김", 그 밖에는 단추를 보인다.',
       '만드는 동안 15초마다 목록과 이 지원자를 함께 읽는다. 끝나면 성공이나 실패를 한 번 알린다.',
-      '학력 · 경력 요약은 맨 위에 건수 한 줄(경력 · 활동 · 수상. brief.history 의 이름표로 센다), 그 아래 brief.careerSummary 의 AI 가 줄인 줄을 "이름(기간) : 한 일"로 보인다. 학력 줄 · 한 줄 요약 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다. 없으면 brief.history 의 경력 · 대내외활동 줄을 보인다.',
+      '학력 · 경력 요약은 맨 위에 건수 한 줄(경력 · 활동 · 수상. brief.history 의 이름표로 센다), 그 아래 brief.history 의 경력 · 대내외활동 줄을 지원자가 적은 그대로 "이름(기간) : 한 일"로 보인다. AI 가 줄이지 않는다(2026-12-30). 학력 줄 · 이름표는 보이지 않고 기간은 2024.03~2025.12 꼴로 화면에서 바꾼다.',
       '면접 종류별 요약 자리에는 kindSummary.keyCareers[](핵심 이력)를, 핵심 검증 사항 자리에는 verificationItems[](검증해야 할 내용)를 그린다. 근거는 줄에 마우스를 올리면 뜬다. 실패면 reason 을 함께 적는다.',
       '둘 다 없는 리포트(다시 만들기 전의 것)는 전처럼 kindSummary.items[] 의 요약과 checkPoint 를 그린다.',
       '창을 읽지 못하면 알리고 창을 닫는다. 늦게 온 앞 지원자의 답은 버린다.',
@@ -328,7 +328,7 @@ module.exports = [
     steps: [
       { t: '지원자 한 명 읽기', rows: [
         ['그 지원자의 정보 8종 · 리포트 · 질문 묶음만 읽는다. 일정은 시즌 전체를 읽는다', 'NewGradApplicantService.detail\nNewGradStore.snapshot'],
-        ['최종학력 · 총 경력 · 이력은 올린 정보에서 계산하고, AI 요약은 리포트 내용에서 읽는다', 'NewGradBrief.of'],
+        ['최종학력 · 총 경력 · 이력은 올린 정보에서 계산한다', 'NewGradBrief.of'],
         ['면접 종류마다 지금 쓰는 질문과 면접 종류별 요약을 붙인다', 'NewGradQuestions.detail\nNewGradQuestions.kindSummary'],
       ] },
       { t: '사전 리포트만 다시 만들기(한 트랜잭션)', rows: [
