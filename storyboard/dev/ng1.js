@@ -78,7 +78,7 @@ module.exports = [
     ],
     ui: [
       '파일: SeasonCreateDialog.vue(NG-02), NewGradPage.vue(NG-17 · NG-18 창), NewGradHead.vue(두 창을 여는 단추).',
-      '마감 · 지우기 단추는 지원자 · 질문 · 면접 일정 세 탭의 머리에 모두 있다.',
+      '마감 · 지우기 단추는 지원자 · 면접 일정 두 탭의 머리에 모두 있다.',
       '"등록" 단추는 꺼 두지 않는다. 누르면 이름 칸 아래에 까닭을 적는다. 보내는 동안에는 단추를 끈다.',
       '시즌을 읽지 못한 까닭이 SEASON_NOT_FOUND 면 "찾을 수 없습니다"와 목록 단추를, 그 밖이면 "다시 읽기"를 보인다.',
     ],
@@ -352,7 +352,7 @@ module.exports = [
         ['…… rationale', '이 질문을 고른 까닭(Agent 가 쓴 글). 앞 방식의 질문은 null'], ['…… checkPoint', '같은 질문 유형의 검증해야 할 내용(title · detail). 없으면 null'], ['…… firstScore', '첫 질문 지수 0 ~ 100. 지금의 Agent 로 만든 신입 질문은 null'], ['…… regenerated', '고른 질문만 다시 만들 때 새로 만든 질문이다'],
       ] },
       { api: `POST ${A}/questions/regenerate`, what: '질문 다시 만들기. 접수만 하고, 접수한 뒤의 지원자 한 명(위와 같은 모양)을 준다', req: [
-        ['interviewType', '', '없으면 확인 필요한 면접 종류 모두. questionIds 를 보내면 꼭 있어야 한다'], ['withReport', '', 'true 면 그 면접 종류의 리포트부터 새로 만든다. 화면의 "모두 다시 만들기"는 늘 보낸다'], ['questionIds[]', '', '질문 ID, 꼬리 질문은 "질문ID#f순번"(0부터). 있으면 withReport 는 쓰지 않는다'],
+        ['interviewType', '', '없으면 확인 필요한 면접 종류 모두. questionIds 를 보내면 꼭 있어야 한다'], ['withReport', '', 'true 면 그 면접 종류의 리포트부터 새로 만든다. 화면의 "리포트와 질문 다시 만들기"는 늘 보낸다'], ['questionIds[]', '', '질문 ID, 꼬리 질문은 "질문ID#f순번"(0부터). 있으면 withReport 는 쓰지 않는다'],
       ] },
       { api: `POST ${A}/pre-interview-report/regenerate`, what: '사전 리포트만 다시 만들기. 2026-12-30 부터 이 API 를 부르는 화면이 없다(위의 withReport 가 대신한다)' },
     ],

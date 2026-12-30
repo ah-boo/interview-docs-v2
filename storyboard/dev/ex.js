@@ -58,7 +58,7 @@ module.exports = [
       ], note: ['유형: 박사 졸업 + 근무경력은 CAREER_PHD, 석사 졸업 + 근무경력은 CAREER_MASTER, 근무경력만 있으면 CAREER, 박사 졸업만 있으면 PHD 다. 그 밖은 비워 둔다. 에이전트는 PHD · 빈 값이 신입박사(석사), 나머지 셋이 기업체를 쓴다(ExpTypes.agentType).'] },
       { t: '한꺼번에 다시 만들기(접수는 한 트랜잭션)', rows: [
         ['질문: 확인 필요이고, 만들 수 있고, 만드는 중이 아닌 지원자. 목록의 regenTargets 와 같은 규칙이다', 'ExperiencedApplicantService.regenTarget'],
-        ['사전 리포트: 공통이나 그 면접 종류의 리포트가 없거나 실패이고, 잠기지 않았고, 만드는 중이 아니고, 기술면접을 기다리지 않는 지원자. briefTargets 와 같은 메서드다', 'ExperiencedApplicantService.regenerateMissingBriefs\nExpApplicantList.briefTarget'],
+        ['사전 리포트: 공통이나 그 면접 종류의 리포트가 없거나 실패이고, 잠기지 않았고, 만드는 중이 아니고, 기술면접을 기다리지 않고, 첨부파일을 추출하는 중이 아닌 지원자. briefTargets 와 같은 메서드다', 'ExperiencedApplicantService.regenerateMissingBriefs\nExpApplicantList.briefTarget'],
         ['질문 묶음을 만드는 중(RUNNING)으로 넣고, 그 면접 종류의 리포트를 새로 넣는다. 공통 리포트는 쓸 것이 없을 때만 만든다', 'ExpGeneration.startDefault\nExpGeneration.ensureKind'],
         ['커밋한 뒤 리포트, 질문 차례로 돈다(EX-02 의 처리 순서)', 'ExpGenerationRunner.runKind\nExpGenerationRunner.runSet'],
         ['결과를 정한다: 대체 질문이 섞이면 FALLBACK, 모자라면 SHORT 다', 'ExpGeneration.finish'],
@@ -106,7 +106,7 @@ module.exports = [
         ['attachments[]', '첨부파일(EX-02b)'],
       ] },
       { api: `POST ${A}/questions/regenerate`, what: '질문 다시 만들기를 접수한다. 응답은 위와 같다', req: [
-        ['interviewType', '', '면접 종류. 없으면 확인이 필요한 면접 종류 모두'], ['withReport', '', 'true 면 그 면접 종류의 리포트부터 새로 만든다. 화면의 "모두 다시 만들기"는 늘 보낸다'], ['questionIds[]', '', '고른 것. 질문은 질문 id, 꼬리 질문은 "질문 id#f순번"(0부터). 있으면 interviewType 도 꼭 보내고 withReport 는 쓰지 않는다'],
+        ['interviewType', '', '면접 종류. 없으면 확인이 필요한 면접 종류 모두'], ['withReport', '', 'true 면 그 면접 종류의 리포트부터 새로 만든다. 화면의 "리포트와 질문 다시 만들기"는 늘 보낸다'], ['questionIds[]', '', '고른 것. 질문은 질문 id, 꼬리 질문은 "질문 id#f순번"(0부터). 있으면 interviewType 도 꼭 보내고 withReport 는 쓰지 않는다'],
       ] },
       { api: `POST ${A}/pre-interview-report/regenerate`, what: '사전 리포트만 다시 만들기를 접수한다. 2026-12-30 부터 이 API 를 부르는 화면이 없다(위의 withReport 가 대신한다)' },
     ],
