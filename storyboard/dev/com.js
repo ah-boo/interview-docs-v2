@@ -23,7 +23,7 @@ module.exports = [
       ['entity · dto', 'DB 표 · 요청과 응답, 조회 결과(이름이 Row 로 끝난다)'],
     ] },
     { h: '새 기능을 넣는 차례', cols: [{ t: '', w: 0.28, b: 1 }, { t: '하는 일', w: 5.4 }], rows: [
-      ['1', 'API 명세(docs/contract/api-contract.md)를 먼저 고치고 네 레포에 같은 파일로 둔다'],
+      ['1', 'API 명세(docs/contract/api-contract.md)를 먼저 고치고 문서 · 백엔드 · 화면 세 레포에 같은 파일로 둔다'],
       ['2', '표나 칸이 바뀌면 엔티티 · 설계 SQL · CHECK · DB 명세서 · 초기화 목록을 함께 고친다'],
       ['3', '서버: 주인 업무의 controller → service → repository 또는 mapper 순서로 만들고 API 테스트를 넣는다'],
       ['4', '화면: api/index.js 와 모의 서버(mocks/server.js)를 함께 고친 뒤 화면을 만든다'],

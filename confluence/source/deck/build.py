@@ -380,7 +380,7 @@ s.table(0.61, 2.58, [2.6, 6.2, 1.5, 1.81], ['AI 작업', 'JD로 하는 일', '�
     ['AI 리포트 (경력)', '녹음을 옮긴 대화와 준비한 질문을 본다', '면접 후', '넣지 않음'],
 ], rh=0.52, hh=0.34)
 s.box(0.61, 5.70, 12.11, 1.29, 'FFFFFF', 'D5DCE6', [('처리 원칙', 12, True, LABEL),
-      '· 신입 직무면접과 경력 기술면접에만 넣는다. 맞는 JD가 없으면 빈 JD로 만들고, 인성면접과 HR면접에는 넣지 않는다',
+      '· 신입 · 경력 기술면접에만 넣는다. 맞는 JD가 없으면 빈 JD로 만들고, 임원면접과 HR면접에는 넣지 않는다',
       '· JD 요구와 이력서 근거를 맞대어 보는 역량 표(충족 · 부분 · 미확인)는 아직 없다 — 합격 · 불합격 판단은 하지 않는다'],
       al='l', ins=(0.22, 0.06), sp=118)
 
@@ -526,7 +526,7 @@ s = page(24, SEC2, '2.15', '기술 스택',
          ['사내는 외부 접속에 제한이 있어, 모든 라이브러리를 사내 미러에서 받을 수 있는 것으로만 골랐다 —',
           '화면 Vue 3, 백엔드 Spring Boot · JPA, AI 처리는 Python Agent'])
 s.table(0.61, 1.74, [1.9, 6.6, 3.61], ['구분', '쓰는 것', '테스트 · 비고'], [
-    ['화면', 'Vue 3 · JavaScript · Vite 4 · Tailwind CSS 3 · vue-router 4 · pinia', '테스트: vitest'],
+    ['화면', 'Vue 3 · JavaScript · Vite 4 · Tailwind CSS 3 · vue-router 4 · pinia', '검사: npm run check'],
     ['마이크', 'AudioWorklet (PCM 16비트 · 16kHz)', 'HTTPS에서만 동작'],
     ['백엔드', 'Java 8 · Spring Boot 2.7.5 · Spring Data JPA · MyBatis', '테스트: JUnit 5'],
     ['저장', 'Oracle · Redis Sentinel', '로컬 개발은 H2'],

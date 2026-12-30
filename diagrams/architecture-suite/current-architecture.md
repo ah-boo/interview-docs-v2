@@ -140,7 +140,7 @@
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |
-| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
+| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문(정보가 바뀐 것, 질문 스타일 묶음이 빠진 것 포함)을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 로 둔다). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
 | 신입 사전 리포트 · 질문 만들기 | `newgrad/generation/service/NewGradGenerationRunner` | 30초마다 | 자기 표의 상태(만드는 중 · 다시 시도 · 실패)로 돈다. Agent 호출은 트랜잭션 밖 |
 | 신입 예약한 "모두 다시 만들기" | `newgrad/generation/service/NewGradRegenPlanRunner` | 15초마다 | 표 `ITV_NEW_REGEN_SCHD` 의 예약(시즌 × 면접 종류)을 차례로 접수 |
 | 신입 "사전 리포트가 없는 지원자 모두 만들기" | `newgrad/generation/service/NewGradBriefFill` | 15초마다 | 한 명씩 차례로 접수. 접수할 목록은 서버 메모리에만 있다(서버 한 대 기준) **[문서]** |
@@ -221,7 +221,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 하나(말소리 
 | 로컬 포트 | 백엔드 8080, Agent 8000, 화면 5173 | **[문서]** docs `02-architecture.md` 6장 |
 | 로컬 실행 | 백엔드 `./gradlew bootRun`(H2 · 견본), Agent `uvicorn app.main:app`(기본은 견본 백엔드. 모델 주소를 넣어야 만든다), 화면 `npm run dev`(가짜 서버) 또는 `npm run dev:api` | **[문서]** 같은 곳 |
 | 운영 DB · Redis | Oracle, Redis Sentinel 을 쓰도록 운영 프로파일이 적혀 있다 | **[코드]** `application-prod.yml` |
-| 여러 대 띄우기 | 백엔드는 대체로 상태가 없다. 예외: `NewGradBriefFill` 의 접수 목록은 서버 한 대의 메모리에 있고, 주기 작업은 두 대 기준으로 점검한 적이 없다. Agent 는 늘릴 수 없다: 방 상태 · 리포트 작업이 메모리에, 녹음이 그 서버의 디스크에 있어 한 대(워커 하나)만 띄운다 | **[문서]** docs `02-architecture.md` 4장, agent `README.md` "알아 둘 점" |
+| 여러 대 띄우기 | 백엔드는 대체로 상태가 없다. 예외: `NewGradBriefFill` 의 접수 목록은 서버 한 대의 메모리에 있고, 주기 작업은 2026-12-22 에 점검해 다섯 작업에 잠금(표 `SHEDLOCK`)을 걸었다(실제로 두 대를 띄워 본 적은 없다). Agent 는 늘릴 수 없다: 방 상태 · 리포트 작업이 메모리에, 녹음이 그 서버의 디스크에 있어 한 대(워커 하나)만 띄운다 | **[문서]** docs `02-architecture.md` 4장, agent `README.md` "알아 둘 점" |
 | 배포 단위 · 서버 수 · 망 구성 · 로드밸런서 | **[모름]** 세 레포에서 컨테이너 설정 파일, 배포 파이프라인 파일을 찾지 못했다 | 파일 검색 결과 |
 | 사내 LLM · Whisper 의 실제 속도와 호출 한도 | **[모름]** 사내에서 다시 재야 한다고 문서에 적혀 있다 | **[문서]** docs `02-architecture.md` 4장 |
 

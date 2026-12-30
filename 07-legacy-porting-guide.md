@@ -2,7 +2,7 @@
 
 > 다루는 것: 먼저 반입돼 있던 프로젝트(Python + Vue로만 만든 초기 버전)를 보고 "이 기능을 여기에 넣어 달라"는 요청이 왔을 때, 사람과 OpenCode가 따르는 절차.
 >
-> 각 레포의 skill `port-legacy-feature`가 이 문서의 레포별 실행 절차다.
+> frontend · backend 레포의 skill `port-legacy-feature`가 이 문서의 레포별 실행 절차다(agent 레포에는 지금 skill 이 없다).
 
 ## 1. 두 프로젝트의 차이
 

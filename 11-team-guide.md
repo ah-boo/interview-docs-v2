@@ -18,7 +18,7 @@
 
 ## 1. 한눈에
 
-- **만드는 것**: DSInterview. 면접관이 면접 **전**에 지원자를 파악하고, 면접 **중**에 질문과 꼬리질문을 보며 진행하고, 면접 **후**에 평가와 보고서를 정리하도록 돕는 웹 서비스다. 합격 여부는 사람이 정하고 AI의 결과는 모두 참고용이다. → [01-scope.md](01-scope.md)
+- **만드는 것**: DSInterview. 면접관이 면접 **전**에 지원자를 파악하고, 면접 **중**에 질문과 꼬리질문을 보며 진행하고, 면접 **후**에 대화와 AI 리포트를 보도록 돕는 웹 서비스다. 합격 여부는 사람이 정하고 AI의 결과는 모두 참고용이다. → [01-scope.md](01-scope.md)
 - **방향(11/18 회의)**: 경력 채용(화상 면접)을 먼저 만든다. 신입(대면 면접)은 녹음과 실시간 꼬리질문을 쓰지 않고, 미리 만든 질문과 예상 꼬리질문만 준다. 면접 종류는 신입도 경력도 두 가지다(신입은 직무 면접 · 인성 면접, 경력은 기술면접 · HR면접. 2026-12-17 이름 바꿈). → [minutes/02-minutes-2026-11-18.md](minutes/02-minutes-2026-11-18.md)
 - **레포 세 개**
 
@@ -26,7 +26,7 @@
   | --- | --- | --- |
   | `interview-frontend` | 화면, 마이크 수집 | Vue 3, JavaScript, Vite 4, Tailwind 3 |
   | `interview-backend` | DB의 모든 읽기·쓰기, 인증·권한, 엑셀, 상태 관리. 폴더는 업무 → 계층 순(예: `experienced/schedule/controller`) | Java 8, Spring Boot 2.7.5, JPA(쓰기) · MyBatis(여러 표 조회), Oracle |
-  | `interview-agent` | AI와 음성(사전 리포트 · 질문, 전사, 화자 구분, 꼬리질문, 평가, 보고서) | Python 3.12, FastAPI, LangGraph |
+  | `interview-agent` | AI와 음성(사전 리포트 · 질문, 전사, 화자 구분, 꼬리질문, 보고서) | Python 3.12, FastAPI, LangGraph |
 
   외부에서는 새 목업 기준으로 다시 만든 것을 `interview-frontend-v2` · `interview-backend-v2` · `interview-agent-v2` · `interview-docs-v2` 라는 이름으로 올렸다. 이 문서에서 frontend · backend · agent 라고 적은 것은 이 레포들이다.
 
@@ -70,12 +70,12 @@
    - **Agent 의 `.env` 에 `USE_MOCK_BACKEND=false` 와 `BACKEND_BASE_URL` · `BACKEND_API_KEY` · `SERVICE_API_KEY` 를 넣는다**(두 키는 backend 의 것과 같은 값). 기본값은 Agent 안의 견본 백엔드라, 그대로 띄우면 우리 지원자를 찾지 못하고 전사 · 꼬리질문이 저장되지 않는다.
    - 로그인은 임시 로그인이다. 견본 Knox ID 는 backend `docs/setup.md`에 있다.
    - **전사와 리포트까지 보려면 면접위원(E1002)으로 들어가 경력의 견본 면접으로 간다**: 사전 리포트 → 면접 방 → 종료 → 리포트.
-   - 신입은 관리자(E1001)로 지원자 파일과 면접 일정 파일을 올리고(견본 파일 넣기), 지원자 한 명의 "다시 만들기"로 질문을 만든 뒤, 면접위원으로 조 면접을 본다. 신입은 방이 없어 전사와 리포트가 없다(실시간 기능은 에이전트 관리에서 에이전트마다 켜고 끈다).
+   - 신입은 관리자(E1001)로 지원자 파일과 면접 일정 파일을 올리고(견본 파일 넣기), 지원자 한 명의 "다시 만들기"로 질문을 만든 뒤, 면접위원으로 조 면접을 본다. 신입은 방이 없어 전사와 리포트가 없다(실시간 기능은 에이전트 관리에서 경력 에이전트마다 켜고 끈다).
    - 신입의 질문은 올린다고 바로 만들어지지 않는다. 21:00 ~ 06:00에 저녁 자동 생성이 만든다(backend `docs/setup.md` 7장). 낮에 보려면 "다시 만들기"를 누르거나 `app.briefing.night.start` · `end` 를 바꿔 띄운다.
    - 예전에 띄운 적이 있어 backend에 `data/` 폴더가 남아 있으면 지우고 다시 띄운다(표와 열이 바뀌었다. 2026-12-07 부터 로컬의 표 이름 앞에 `DEV_` 가 붙는다. backend `docs/setup.md`).
 4. 목업을 열어 본다: 문서 폴더의 [mockup/dsinterview-mockup-v2.html](mockup/dsinterview-mockup-v2.html)을 더블클릭해 연다(2026-12-30에 만든 것). 화면 코드를 고친 뒤의 것은 frontend 에서 `npm run build:mockup` 을 돌리면 레포의 위 폴더에 `dsinterview-mockup-v2.html` 로 생긴다. 현업 회의에서 보여 주는 화면이 이것이다(서버 없이 가짜 데이터로 돈다).
    - 목업의 가짜 서버는 실제 서버와 다른 곳이 있다(예약을 적어만 둔다 등).
-5. 레포 루트에서 OpenCode를 열고 "이 레포의 skill 목록을 알려 줘"라고 물어 `AGENTS.md`와 skill이 읽히는지 본다.
+5. frontend · backend 레포 루트에서 OpenCode를 열고(agent 에는 `README.md` 하나만 있다) "이 레포의 skill 목록을 알려 줘"라고 물어 `AGENTS.md`와 skill이 읽히는지 본다.
 6. [06-collaboration.md](06-collaboration.md)를 읽고 작은 것 하나를 골라 첫 PR을 낸다.
 
 ## 4. 누가 무엇을
@@ -137,11 +137,11 @@ main에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 →
 3. **실제 사람의 정보, 사내 주소, 비밀키를 코드·테스트·문서에 쓰지 않는다.** 시드와 샘플은 가상의 인물만. 비밀값은 환경변수 이름만 적는다. 현업에게 받은 파일(엑셀 샘플, 매칭 파일, 양식)은 레포에 넣지 않는다.
 4. **개인정보 암호화가 붙기 전에는 개발 DB에 실제 개인정보를 넣지 않는다.** 가린 샘플이나 가상 데이터만 넣는다. 보안에서 할 일 전체는 [10-roadmap.md](10-roadmap.md) 3장의 "보안에서 할 일"에 있다
 5. **녹음을 임의로 옮기거나 복사하지 않는다.** 녹음은 agent 서버의 디스크(`AUDIO_DIR`)에만 남는다(2026-12-30. 저절로 지워지지 않는다). 내려받거나 레포 · 메신저에 올리지 않는다.
-6. **AI가 합격·불합격을 정하게 하지 않는다.** AI 점수와 면접관 점수를 합산하지 않는다. AI 참고 평가는 관리자만 본다.
+6. **AI가 합격·불합격을 정하게 하지 않는다.** AI 는 점수도 총평도 내지 않는다.
 7. **스택을 바꾸지 않는다.** frontend는 JavaScript(타입스크립트 아님), backend는 Java 8 문법과 `javax.*`. backend의 DB 접근은 **쓰기는 JPA, 여러 표를 묶는 조회만 MyBatis XML 매퍼**이고, 그 밖의 SQL(`nativeQuery`, `JdbcTemplate`)은 쓰지 않는다(2026-12-04 결정. 새 DB 설계가 정규화되어 조인이 많은 조회를 JPQL만으로 쓰기 어렵다. MyBatis는 사내 다른 프로젝트가 쓰고 있어 사내 미러에 있다. 규칙은 backend `AGENTS.md` 2.1절). 사내는 내부망이라 외부 접속에 제한이 있어, 새 의존성은 사내 미러에 있는지부터 확인한다.
 8. **여러 사람이 같이 건드리는 파일은 한 줄 추가만 한다.** frontend의 `router/index.js`, `api/index.js`, `mocks/server.js`, `lib/labels.js`, `AppShell.vue`, backend의 `application.yml`·`build.gradle`·`SecurityConfig`·`LocalSeedRunner`·`schema.sql`·`AGENTS.md` 이다. agent 레포는 아무 파일도 고치지 않는다(2026-12-30). 기존 줄의 순서나 포맷을 바꾸지 않는다. backend의 파일들은 다른 변경과 섞지 않고 작은 PR로 먼저 합치고, `schema.sql`은 손으로 고치지 않고 다시 만든다. → [06-collaboration.md](06-collaboration.md) 3장
 
-레포별 금지 사항 전체는 각 레포 `AGENTS.md`에 있다.
+레포별 금지 사항 전체는 frontend · backend 레포의 `AGENTS.md`에 있다(agent 는 `README.md`).
 
 ## 8. OpenCode로 일하는 법
 
@@ -165,9 +165,9 @@ main에서 작업 브랜치를 딴다 → 고친다 → 확인 명령 통과 →
   | LLM·STT 교체, 전사 지연·잘림 조정 | agent | 없다. agent `.env` 의 값만 바꾼다(`README.md`) |
   | 블라인드 기준 반영 | backend | 없다. `src/main/resources/blind_rules.yml` 을 고치고 `BlindFilterTest` 를 돌린다 |
   | 이미 있는 화면을 다듬기 · 검토하기 | frontend | `dsinterview-ui` |
-  | API 변경 | 세 레포 | `change-api-contract` |
-  | 기존 사내 코드의 기능 가져오기 | 세 레포 | `port-legacy-feature` |
-  | 하려는 일에 맞는 skill 을 모르겠을 때 | 세 레포 | `dsinterview-skills` |
+  | API 변경 | frontend · backend | `change-api-contract` |
+  | 기존 사내 코드의 기능 가져오기 | frontend · backend | `port-legacy-feature` |
+  | 하려는 일에 맞는 skill 을 모르겠을 때 | frontend · backend | `dsinterview-skills` |
 
 - 코드 구조를 바꾸면 같은 PR에서 `AGENTS.md`·skill·`docs/`를 같이 고친다. 문서가 틀리면 OpenCode가 틀린 곳을 고친다. → [06-collaboration.md](06-collaboration.md) 5장
 - 문서가 가리키는 파일이 실제로 있는지는 확인 명령이 본다(frontend `npm run check` 의 `check:docs`, backend `DocsReferenceTest`). 파일을 옮기거나 지웠는데 문서를 고치지 않으면 확인 명령이 실패한다.
