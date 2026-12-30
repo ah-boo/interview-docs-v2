@@ -130,12 +130,12 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 순서 | 붙일 것 | 레포 | 문서 | 확인할 것 |
 | --- | --- | --- | --- | --- |
 | 1 | Oracle | backend | `docs/database.md` | 스키마 생성(`db/oracle/reset-app-tables.sql` → `schema.sql` → `design-constraints.sql` 순서. 통째로 다시 만든다), 한글·CLOB 저장, 시퀀스 권한. 2026-12-17 부터 표 · 칸 이름이 명명 규칙(`ITV_…`. backend `docs/db-naming-rule.md`)이라 **처음 돌릴 때 볼 것**: ① 개발 DB(`DEV_` 접두사)에서 제약 · 인덱스 이름 16개가 31 ~ 34자다(Oracle 12.2 이상이어야 한다), ② 기본값을 거는 `ALTER TABLE … MODIFY (칸 DEFAULT 값)` 82개와 정규식 CHECK 가 실제 Oracle 에서 도는지, ③ 유니크가 없으므로 빈 DB 에는 서버 한 대만 먼저 띄운다(backend `docs/setup.md` 5장) |
-| 2 | Redis(Sentinel) | backend, agent | 각 `docs/` | 토큰 저장, 방 이벤트가 agent 두 대 사이에 중계되는지, agent 두 대가 LLM 을 서로 기다려 하나씩 부르는지(`LLM_SERIAL=redis`) |
-| 3 | 사내 LLM | agent | `docs/providers.md` | 주소·인증 헤더·모델 이름, 한국어 출력, JSON 형식 출력이 되는지, 응답 시간, 동시 호출 한도. 동시에 부르면 10분쯤 잠긴다(2026-12-24): `LLM_SERIAL` 을 켜고 잠기지 않는지, 잠김이 키 단위인지. 429 가 나면 `LLM_MIN_INTERVAL_S` 를 늘려 본다(2026-12-28) |
-| 4 | 사내 Whisper large-v3 | agent | `docs/providers.md`, `docs/audio-pipeline.md` | 요청 형식(파일 형식, 필드 이름), 응답에 구간 시각·화자 정보가 있는지, 30초 음성의 처리 시간, 동시 호출 한도 |
+| 2 | Redis(Sentinel) | backend | `docs/` | 토큰 저장(agent 는 Redis 를 쓰지 않는다. 2026-12-30) |
+| 3 | 사내 LLM | agent | `README.md` · `.env.example` | 주소·모델 이름, 한국어 출력, JSON 형식 출력이 되는지(`LLM_STRUCTURED_METHOD`), 응답 시간. 동시에 부르면 10분쯤 잠기고 잦으면 429 가 난다: agent 에는 막는 장치가 없다(2026-12-30). `BATCH_LLM_CONCURRENCY=1` 로 두고, 면접 방과 겹칠 때 잠기는지 본다 |
+| 4 | 사내 Whisper large-v3 | agent | `README.md` · `.env.example` | 요청 형식(파일 형식, 필드 이름), 응답에 구간 시각·화자 정보가 있는지, 30초 음성의 처리 시간, 동시 호출 한도 |
 | 5 | AD SSO (6~7주 차, [10-roadmap.md](10-roadmap.md)) | backend, frontend | 각 `docs/auth.md` | 사내에 일부 구현된 AD SSO 연동 코드를 참고한다. 로그인 흐름, 녹스아이디·이름·부서 매핑(사람은 녹스아이디로 찾고 이름 · 부서는 사내 `USERS` 에서 읽는다. SSO 가 넘기는 계정이 `USERS.KNOX_ID` 와 같은 값인지 확인한다), 관리자 권한을 주는 방법. 붙기 전까지는 임시 로그인 |
 | 6 | 실제 엑셀(마스킹 샘플) | backend | `src/main/resources/newgrad-columns.yml` 머리말 | 컬럼 이름을 `newgrad-columns.yml`에 맞추기, 블라인드 컬럼 표시, DRM 해제본으로 올리기 |
-| 7 | 블라인드·금지 질문 기준(현업 제공) | backend, agent | agent `docs/blind-rules.md` | 기준을 YAML에 반영, 검수 스크립트 |
+| 7 | 블라인드·금지 질문 기준(현업 제공) | backend | `src/main/resources/blind_rules.yml` | 기준을 YAML에 반영, `BlindFilterTest` |
 | 8 | 배포(PaaS, 서비스별 config 레포를 거친 자동 배포) | 세 레포 + 각 config 레포 | 각 레포 `docs/setup.md` | config 레포에 넣을 빌드·실행 명령과 환경변수, HTTPS(마이크는 HTTPS에서만), WebSocket 프록시. 세 레포에는 CI/CD 파일이 없다 |
 | 9 | 질문 유형 · 유형별 질문 · 우선순위(사내에 정리된 것이 있다. 2026-11-29 사용자 확인) | backend, agent, frontend | backend `docs/contract/api-contract.md`의 에이전트 관리 장 | 사내 정리본을 에이전트 관리의 질문 유형으로 옮긴다(유형, 질문 예시, 우선순위, 금지 질문). 목업의 견본(frontend `src/mocks/question-types.js`)은 화면을 보여 주려고 지어낸 것이라 쓰지 않는다. 에이전트 10개(신입 세 유형 · 경력 두 묶음에 면접 종류 둘씩. 2026-12-29 전에는 14개)는 서버가 처음 뜰 때 넣고 질문 유형은 빈 채로 시작하므로 화면에서 넣는다. 질문 유형 · 금지 질문은 요청에 싣지 않는다. Agent 가 만들 때 백엔드 조회(`GET /internal/v1/question-type-rules` · `/generation-settings`. API 명세 18.3)로 읽어 간다(2026-12-24) |
 
@@ -145,13 +145,10 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 
 | 무엇 | 레포 | 넣는 곳 | 넣지 않았을 때 | 문서 |
 | --- | --- | --- | --- | --- |
-| LLM 키를 하나로 돌릴지 둘로 돌릴지 | agent | 환경변수(`.env` 만으로는 읽지 않는다. `uvicorn … --env-file .env` 로 띄우면 된다) `PROVIDERS__LLM__<역할>__OPTIONS__API_KEY_ENVS=LLM_API_KEY,LLM_API_KEY_2` 와 그 키 값 | 키 하나(`LLM_API_KEY`)로 돈다 | agent `docs/providers.md` "키 여러 개로 나눠 부르기" |
-| 키마다 동시에 부르는 수 | agent | 환경변수(`.env` 만으로는 읽지 않는다. `uvicorn … --env-file .env` 로 띄우면 된다) `PROVIDERS__LLM__FAST__MAX_CONCURRENCY`, `PROVIDERS__LLM__QUALITY__MAX_CONCURRENCY` | 16, 4 로 돈다. 사내 호출 제한보다 크면 실패가 난다(키마다 1개씩이면 1). 아래 `LLM_SERIAL` 을 켰으면 1 로 줄이지 않는다(agent `docs/concurrency.md` 2장) | agent `docs/providers.md` |
-| 새 Agent(사전 리포트 · 질문. 2026-12-24)가 백엔드에서 자료를 읽게 하기 | agent, backend | Agent 를 `BACKEND_MODE=http` · `BACKEND_BASE_URL` 로 띄우고 백엔드와 같은 키(`INTERNAL_API_KEY`)를 준다. 레포 맨 위 `prompts/` 폴더를 함께 배포한다 | 가짜 백엔드로 떠서 견본 지원자(`A-NEW-001` · `A-EXP-001`)만 되고 실제 지원자는 404 `NOT_FOUND` 로 실패한다 | agent `app/dsagent/README.md`, API 명세 18장 |
-| LLM 을 한 번에 하나만 부르기(사내 LLM 은 동시에 부르면 잠긴다) | agent | `.env` 의 `LLM_SERIAL=redis`(서버가 하나뿐이면 `process`)와 Redis 주소 `STATE_REDIS_*`. 호출 간 최소 간격 `LLM_MIN_INTERVAL_S=1`(하나씩 불러도 잦으면 429 가 난다. 1초는 2026-12-28 사내 시험으로 정한 값이고, 429 가 잦으면 2 로 늘린다). 잠김이 키 단위로 확인되면 `LLM_SERIAL_PER=key` | 지금까지처럼 동시에 부른다(사전 리포트 4건, 스타일 5건) | agent `docs/concurrency.md` 2장, `docs/setup.md` 4장 |
-| backend 가 agent 를 기다리는 시간(backend 는 서버마다 한 번에 하나씩 보내지만, 서버가 여러 대이거나 면접 방과 겹치면 줄을 선다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 둘 다 300초. 모자라면 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | agent `docs/concurrency.md` 2장, backend `docs/setup.md` 7장 |
-| 대신 쓸 모델(주 모델이 실패하거나 느릴 때) | agent | 환경변수(`.env` 만으로는 읽지 않는다. `uvicorn … --env-file .env` 로 띄우면 된다) `PROVIDERS__LLM__<역할>__FALLBACK__*` 와 그 키. 면접 중에 넘어가게 하려면 `FAST` 역할에 적는다 | 넘어가지 않는다(실패하면 실패) | agent `docs/providers.md` "대신 쓸 모델" |
-| 느림 기준(몇 초부터 느리다고 볼지) | agent | 환경변수(`.env` 만으로는 읽지 않는다. `uvicorn … --env-file .env` 로 띄우면 된다) `PROVIDERS__LLM__FAST__FAILOVER__SLOW_RATIO` 등. `LIVE_FOLLOWUP_TIMEOUT_S` 는 `.env` 에 적기만 해도 읽는다 | 꼬리 질문 6초 · 다듬기 2초 · 화자 판정 2초(임시 값) | agent `docs/providers.md` |
+| Agent 가 백엔드에서 자료를 읽게 하기(2026-12-30) | agent | `.env` 의 `USE_MOCK_BACKEND=false` · `BACKEND_BASE_URL` · `BACKEND_API_KEY` · `SERVICE_API_KEY`(둘 다 백엔드의 `INTERNAL_API_KEY` 와 같은 값) | 가짜 백엔드로 떠서 견본 지원자만 된다. `SERVICE_API_KEY` 가 비어 있으면 아무나 부를 수 있다 | agent `README.md`, API 명세 18장 |
+| 면접 전 작업의 LLM 동시 호출(2026-12-30) | agent | `.env` 의 `BATCH_LLM_CONCURRENCY=1` | 2 로 돌아 사내 LLM 이 잠길 수 있다. 면접 중의 호출은 이 값과 상관없이 나간다 | agent `.env.example` |
+| 녹음 폴더(2026-12-30) | agent | `.env` 의 `AUDIO_DIR` | `./data/audio` 에 쌓이고 지워지지 않는다 | [05-open-questions.md](05-open-questions.md) 12번 |
+| backend 가 agent 를 기다리는 시간(backend 는 서버마다 한 번에 하나씩 보내지만, 서버가 여러 대이거나 면접 방과 겹치면 줄을 선다) | backend | `app.agent.new-grad.briefing-seconds`, `app.agent.experienced.briefing-seconds`. 600 을 권한다 | 둘 다 300초. 모자라면 시간 초과로 실패하고 다시 시도해 줄이 더 길어진다 | backend `docs/setup.md` 2장, backend `docs/setup.md` 7장 |
 | 저녁 자동 생성의 시간과 동시 수 | backend | `application.yml` 의 `app.briefing.night.start` · `end` · `parallel`(키가 둘이면 2) | 21:00 ~ 06:00, 동시에 1개 | backend `docs/architecture.md` 5장 |
 | 표 접두사(개발과 운영이 같은 DB 계정을 쓴다) | backend | dev · local 은 `DEV_` 가 기본(`DB_TABLE_PREFIX`). prod 는 넣지 않는다 | dev 인데 비우면 서버가 뜨지 않는다 | backend `docs/database.md` 3장. 개발 DB 의 스크립트는 `./gradlew generatePrefixedSchema` |
 | 처음 관리자 | backend | 환경변수 `INITIAL_ADMINS`(Knox ID. 쉼표로 여럿). 사내 `USERS`(재직 · 휴직)에서 찾은 값으로 넣는다. 못 찾은 ID 는 넣지 않고 서버 로그에 경고를 남긴다(2026-12-19) | 개인 관리자 줄을 넣지 않는다 | backend `application.yml` 의 `app.permission`, `docs/inhouse-hr-tables.md` |
@@ -184,16 +181,16 @@ fake로는 알 수 없는 값들이다. 결과에 따라 설정값과 서버 수
 
 - [ ] 말이 끝난 뒤 확정 전사가 화면에 뜨기까지의 시간(목표: 수 초 이내)
 - [ ] 답변이 끝난 뒤 꼬리질문이 뜨기까지의 시간
-- [ ] 방 20개를 동시에 돌렸을 때 위 두 값과 큐 깊이(agent `scripts/load_test.py`를 실제 provider로)
+- [ ] 방 20개를 동시에 돌렸을 때 위 두 값
 - [ ] 신입 보고서(`BRIEF`)가 1~2분 안에 나오는지(신입 실시간 기능을 열었을 때만 해당한다)
-- [ ] 화자 판정 정확도: 실제(동의받은) 면접 녹음 몇 건으로 agent `scripts/eval_speaker.py` 방식의 측정
+- [ ] 화자 판정 정확도: 실제(동의받은) 면접 녹음 몇 건으로 측정
 - [ ] 질문 자동 매칭의 정확도와 임계값
 
 ### 운영 전 보안 점검
 
 - [ ] 모든 비밀값을 환경변수로 교체(JWT 키, `INTERNAL_API_KEY`, `ROOM_TICKET_SECRET`, DB·Redis 비밀번호, 모델 API 키, 채용 시스템 뷰의 `EXP_VIEW_DB_PASSWORD` 와 파일 API 의 `EXP_FILE_API_KEY`). 레포의 개발용 기본값이 운영에 남아 있지 않은지
 - [ ] backend의 개발용 로그인(`/auth/dev-login`)이 운영 프로파일에서 닫혀 있는지
-- [ ] agent의 내부 API(`/internal/v1`, `/new_grad/…`, `/experienced/…`)가 사내망 안에서 backend만 부를 수 있는지
+- [ ] agent의 API(`/new_grad/…`, `/experienced/…`)가 사내망 안에서 backend만 부를 수 있는지
 - [ ] 개인정보 암호화(KMS) 적용. `_ENC` · `_HASH` 칸은 있고 비어 있다. 채우는 순서와 고칠 곳은 backend `docs/database.md` "개인정보 암호화를 붙일 때". 8주 차에 붙인다([10-roadmap.md](10-roadmap.md) 3장). 붙이기 전에 넣은 데이터는 지우고 다시 넣는다
 - [ ] 사전 리포트 · 질문을 처음 실제 자료로 돌릴 때, 만든 질문을 금지 항목 검사(`/internal/v1/blind/check`)에 넣어 걸리는 것이 있는지 센다(들어오는 자료의 금지 항목은 Agent 가 가리고, 결과는 검사하지 않는다). 지원자 번호는 조회 키로 AI 지시문에 들어가며 그대로 두기로 했다(2026-12-29 사용자 결정). 사내 보안 기준에 걸리면 알린다([05-open-questions.md](05-open-questions.md) 92번)
 - [ ] 사후 STT 실패 시 음성을 메모리에 30분 들고 있는 것이 괜찮은지 확인([05-open-questions.md](05-open-questions.md) 12번)

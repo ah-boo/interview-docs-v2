@@ -1,5 +1,7 @@
 # 구조 그림 (지금 상태)
 
+> **2026-12-30**: agent 를 다른 팀이 만든 원본으로 바꿨다. 이 문서에서 agent 의 안쪽(폴더 · provider · Redis · `LLM_SERIAL` · 블라인드 규칙)과 agent 와 주고받는 경로는 그 앞의 모습이다. 지금 것은 [구조](../../02-architecture.md)와 [API 명세](../../03-api-contract.md) 18장을 본다.
+
 > 다루는 것: 면접 지원 서비스의 **지금 구현된 구조**를 그림 셋으로 보인다. 목표 설계가 아니다.
 >
 > 읽는 사람: 개발자와 현업 담당자. 살펴본 날: 2026-12-21. 기준 판과 근거 표시는 [current-architecture.md](current-architecture.md) 0장과 같다.

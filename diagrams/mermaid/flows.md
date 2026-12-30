@@ -1,5 +1,7 @@
 # 업무 흐름과 상태 그림 (Mermaid)
 
+> **2026-12-30**: agent 를 다른 팀이 만든 원본으로 바꿨다. 이 문서에서 agent 의 안쪽(폴더 · provider · Redis · `LLM_SERIAL` · 블라인드 규칙)과 agent 와 주고받는 경로는 그 앞의 모습이다. 지금 것은 [구조](../../02-architecture.md)와 [API 명세](../../03-api-contract.md) 18장을 본다.
+
 > 다른 문서에 그대로 붙여 쓸 수 있는 간단한 그림 다섯 개다. 그림마다 두 줄 설명이 붙어 있다.
 >
 > 근거: [03-api-contract.md](../../03-api-contract.md)(7 · 10 · 11 · 14 · 17장), [02-architecture.md](../../02-architecture.md) 2장, backend `experienced/schedule/service/ExpSchedule.java` · `experienced/room/entity/ExpInterviewSession.java` · `experienced/report/entity/ExpInterviewReport.java`. 2026-12-21 기준.
