@@ -74,7 +74,7 @@ module.exports = [
         ['같은 순위의 묶음 이름을 첫 값으로 맞추고 설정 줄도 고친다', 'QuestionPrepService.order'],
       ] },
       { t: '저장한 설정이 쓰이는 때', rows: [
-        ['질문을 만들기 시작하면 목표 질문 수를 질문 묶음에 적어 둔다(신입 · 경력 모두 최대 질문 수)', 'NewGradGeneration.targetOf\nExpGeneration.startDefault'],
+        ['질문을 만들기 시작하면 목표 질문 수를 질문 묶음에 적어 둔다(신입은 순위 묶음 수 × 최대 질문 수, 경력은 최대 질문 수)', 'NewGradGeneration.targetOf\nExpGeneration.startDefault'],
         ['Agent 가 받아 갈 때 사용 중인 질문 유형 · 금지 질문 · 꼬리 질문 수를 준다', 'QuestionPrepService.lookupRules\nQuestionPrepService.lookupSetting'],
         ['만든 질문에 그때의 질문 유형 ID · 이름 · 순위를 남긴다', 'QuestionPrepService.ranksOf'],
       ], note: ['이미 만든 질문은 바뀌지 않는다. 설정을 고쳐도 "다시 만들 것"이 되지 않으니 새 설정으로 바꾸려면 다시 만들기를 누른다.'] },
@@ -88,7 +88,7 @@ module.exports = [
     ],
     save: [
       '에이전트 관리의 API 는 모두 관리자만 쓴다(AgentConfigController 의 hasRole ADMIN).',
-      '질문 유형의 수에는 제한이 없다. 만드는 질문 수만 최대 질문 수로 막는다. 신입 · 경력 모두 면접 한 번에 만드는 전체 수다(2026-12-30).',
+      '질문 유형의 수에는 제한이 없다. 만드는 질문 수만 최대 질문 수로 막는다. 신입은 순위 묶음마다, 경력은 면접 한 번의 전체 수다(2026-12-31).',
       '사용을 끄면 새 질문을 만들지 않는다. 이미 만든 질문은 남는다.',
     ],
     errors: [
@@ -188,7 +188,7 @@ module.exports = [
 
   { id: 'AG-05', flow: 'cfg', cur: 2, base: A, files: ['features/agent/AgentQuestionTab.vue'],
     f: [
-      [3, '최대 질문 수', '1 ~ 10 에서 고른다(신입 · 경력 같음). 지원자 한 명의 면접 한 번에 만드는 전체 수다. 범위는 limits 로 받는다'],
+      [3, '최대 질문 수', '신입은 순위 묶음마다 1 ~ 10, 경력은 지원자 한 명의 면접 전체 1 ~ 20. 범위는 limits 로 받는다'],
       [4, '예상 꼬리 질문 수', '0 ~ 4 에서 고른다. 0이면 만들지 않는다'],
       [5, '공통 금지 질문', '모든 질문 유형에 함께 쓴다. 비워도 된다'],
       [2, '지금 설정 보기', '저장된 값과 저장한 때 · 사람을 보인다', `GET ${A}/question-types`],
@@ -196,7 +196,7 @@ module.exports = [
     ],
     apis: [
       { api: `PUT ${A}/question-setting`, what: '두 수를 저장한다. GET question-types 와 같은 응답을 준다(AG-01 참고)', req: [
-        ['maxQuestions', 'Y', '1 ~ 10 의 정수. 처음 값 5'], ['maxFollowUps', 'Y', '0 ~ 4 의 정수. 처음 값 2'],
+        ['maxQuestions', 'Y', '신입 1 ~ 10 · 경력 1 ~ 20 의 정수. 처음 값 5'], ['maxFollowUps', 'Y', '0 ~ 4 의 정수. 처음 값 2'],
       ] },
       { api: `PUT ${A}/question-ban`, what: '공통 금지 질문을 저장한다. 응답은 위와 같다', req: [['ban', '', '1,000자까지. 비우면 지워진다']] },
     ],

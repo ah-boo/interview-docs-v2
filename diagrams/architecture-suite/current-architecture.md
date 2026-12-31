@@ -94,7 +94,7 @@
 | `app/graphs/` | 그래프. `new_grad/` · `experienced/`(사전 리포트, 질문. 경력은 면접 중 말 처리 `live_turn.py` · 면접 뒤 리포트 `evaluation_report.py` 도), `shared/`(함께 쓰는 단계, 질문 스타일별 글, 한 건 다시 만들기) |
 | `app/live/` | 경력 면접 방. `websocket.py`(연결과 메시지), `room.py`(방 하나의 처리 순서와 상태), `audio.py`(녹음 쌓기, 말소리 구간 자르기) |
 | `app/llm.py` · `app/stt.py` | LLM · Whisper 를 부르는 한 곳씩. 면접 전 · 뒤의 LLM 호출은 `BATCH_LLM_CONCURRENCY` 개까지만 함께 나가고, 면접 중 호출은 바로 나간다 |
-| `app/prompts.py` + `prompts/` | 지시문 고르기: 백엔드의 프롬프트 표 → 없으면 레포의 파일 16건. 표에서 읽은 것은 60초 기억한다 |
+| `app/prompts.py` + `prompts/` | 지시문 고르기: 백엔드의 프롬프트 표 → 없으면 레포의 파일 17건. 표에서 읽은 것은 60초 기억한다 |
 | `app/backend.py` | 백엔드 조회 · 저장. 함수 하나가 경로 하나다. `USE_MOCK_BACKEND=true`(기본)면 `mock_backend.py` 의 견본을 쓴다 |
 | `app/jobs.py` | 면접 뒤 리포트 작업의 접수와 상태(메모리) |
 | `app/config.py` · `app/schemas/` | `.env` 설정 / 주고받는 값과 LLM 답의 모양 |
@@ -161,7 +161,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 하나(말소리 
 - 신입: 관리자가 파일을 올린다 → 백엔드가 줄을 검사하고 블라인드 열을 버린다 → 저녁 자동 생성(또는 화면의 다시 만들기)이 Agent `POST /new_grad/pre_report` · `pre_questions` 를 부른다(Agent 가 백엔드의 조회로 자료를 읽어 간다) → 결과를 백엔드가 저장한다.
 - 경력: 불러오기(단추 또는 매일 19:30) → 첨부파일 받기 · 글자 추출 → Agent `POST /experienced/pre_report` · `pre_questions`(자료는 Agent 가 읽어 간다) → 저장.
 - 만드는 순서: 면접 종류별 사전 리포트(핵심 이력 + 검증해야 할 내용) → 기본 질문 → 사용 중인 질문 스타일마다 말투만 바꾼 묶음(질문과 함께 온다. 빠진 것은 `persona_questions`).
-- 질문 수는 신입 · 경력 모두 면접 종류 하나의 전체 수다(1 ~ 10, 처음 5). 다 채우지 못하면 `SHORT` 다.
+- 질문 수는 신입은 질문 유형의 순위 묶음마다(1 ~ 10), 경력은 면접 종류 하나의 전체(1 ~ 20)다(처음 5). 최대 수의 70% 를 넘지 못하면 `SHORT` 다(신입은 전체 합계로 센다).
 - 사전 리포트 화면의 "학력 · 경력"은 AI 가 줄인 글이 아니라 올린(받은) 줄을 그대로 보인다(2026-12-30).
 - 화면은 표의 상태를 15초마다 다시 읽는다(`lib/poll.js`).
 

@@ -180,7 +180,7 @@ module.exports = [
       ['면접일이 어제까지거나 시즌을 마감했으면 잠근다', 'locked'],
     ] },
     { t: '질문 결과를 저장할 때', rows: [
-      ['옮겨 적은 앞 방식의 대체 질문이 하나라도 있으면 FALLBACK', 'NewGradGeneration.finish'], ['정한 수보다 적으면 SHORT, 아니면 OK', 'TRGT_QST_CNT 와 견준다'], ['하나도 없으면 다시 시도한다. 끝까지 안 되면 FAILED', 'NewGradGeneration.failSet'],
+      ['옮겨 적은 앞 방식의 대체 질문이 하나라도 있으면 FALLBACK', 'NewGradGeneration.finish'], ['목표의 70% 를 넘지 못하면 SHORT, 아니면 OK(전체 합계)', 'TRGT_QST_CNT 와 견준다'], ['하나도 없으면 다시 시도한다. 끝까지 안 되면 FAILED', 'NewGradGeneration.failSet'],
     ] }],
     blocks: [{ h: '상태를 정하는 규칙(위에서부터 본다)', cols: [{ t: '값', w: 1.5, b: 1 }, { t: '언제', w: 4.3 }], rows: [
       ['briefState\nRUNNING', '가장 최근 공통 리포트가 만드는 중이거나 다시 시도를 기다린다'],
