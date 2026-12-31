@@ -81,8 +81,8 @@ module.exports = [
     apis: [
       { api: `GET ${G}`, what: '조 하나. IV-02 의 조 한 줄에 locked 가 더 있다', res: [['locked', '면접일이 지났는가. 면접일 다음 날부터 true, 날짜가 없으면 false']] },
       { api: `GET ${G}/applicants/{applicantNo}`, what: '지원자 한 명의 사전 리포트와 이 조의 면접 종류의 질문', req: [['personaId', '', '질문 스타일 ID(쿼리). 없으면 기본 질문']], res: [
-        ['applicant', '조의 지원자 한 줄 + applicantType · finalEducation'],
-        ['brief', 'headline · points · checks · history · finalEducation · totalCareer · excluded. 기본사항이 없으면 null'],
+        ['applicant', '조의 지원자 한 줄 + applicantType · applyEducation'],
+        ['brief', 'headline · points · checks · history · applyEducation · totalCareer · excluded. 기본사항이 없으면 null'],
         ['interviews[]', '이 조의 면접 종류 하나. 그 유형에 없는 면접 종류면 빈 배열'],
         ['… kindSummary', '면접 종류별 리포트: status · reason · keyCareers[](핵심 이력) · verificationItems[](검증해야 할 내용). 앞 방식의 career · items[] 는 다시 만들기 전의 리포트에만 있다'],
         ['… questions[]', 'id · defaultQuestionId · order · text · followUps · typeName · priority · fallback · rationale · checkPoint · firstScore · answerTypes · guide'],

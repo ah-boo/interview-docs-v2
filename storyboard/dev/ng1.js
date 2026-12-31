@@ -147,7 +147,7 @@ module.exports = [
       ['q', '', '이름이나 접수번호에 든 글자'], ['applicantType', '', 'OPEN · INTERN · SCHOLARSHIP'], ['applyDivision · jobCategory · majorField', '', '지원부문 · 지원 직군 · 전공계열. 같은 값만'],
       ['briefState', '', 'READY · RUNNING · FAILED · NONE. NOT_READY 는 READY 가 아닌 모두'], ['questionState', '', 'CHECK(한 면접 종류라도 확인 필요) · OK'], ['page · size', '', '0부터 · 기본 20, 200까지'],
     ], res: [
-      ['items[]', 'applicantNo · name · applicantType · applyDivision · jobGroup · jobCategory · majorField · finalEducation'],
+      ['items[]', 'applicantNo · name · applicantType · applyDivision · jobGroup · jobCategory · majorField · applyEducation'],
       ['items[].closed · lastInterviewDate', '가장 이른 면접일이 지났는가 · 그 날짜'],
       ['items[].briefState', '공통 사전 리포트의 상태'],
       ['items[].questions[]', '면접 종류마다 status · count(만든 수) · target(정한 수) · reason · locked · check · briefState(그 면접 종류의 사전 리포트)'],
@@ -339,7 +339,7 @@ module.exports = [
     apis: [
       { api: `GET ${A}`, what: '지원자 한 명의 사전 리포트와 면접 종류마다의 질문', req: [['personaId', '', '볼 질문 스타일. 없으면 기본 질문. 쓰지 않는 것이면 400 PERSONA_NOT_AVAILABLE']], res: [
         ['applicant', '목록의 한 줄과 같은 지원자 칸'],
-        ['brief', 'headline · points · checks · history[] · finalEducation · totalCareer · excluded[]'],
+        ['brief', 'headline · points · checks · history[] · applyEducation · totalCareer · excluded[]'],
         ['briefInfo.status', 'NONE · RUNNING · RETRY · SUCCEEDED · FAILED. 공통 리포트의 값이고, 면접 종류별이 만드는 중이면 그 값이다'],
         ['briefInfo.generatedAt · reason', '지금 쓰는 공통 리포트를 만든 때 · 실패한 까닭'],
         ['briefInfo.regeneratedAt · regeneratedBy', '사람이 마지막으로 다시 만든 때 · 사람'],
