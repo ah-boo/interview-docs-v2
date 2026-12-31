@@ -8,7 +8,7 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 살펴본 날 | 2026-12-21. 백엔드의 폴더와 클래스 자리는 2026-12-23 의 폴더 나누기에 맞춰 고쳤다. **Agent 와, Agent 에 닿는 백엔드 · 화면 코드는 2026-12-30 에 다시 봤다**(그날 Agent 를 다른 팀이 만든 원본으로 통째로 바꿨다) |
+| 살펴본 날 | 2026-12-21. 백엔드의 폴더와 클래스 자리는 2026-12-23 의 폴더 나누기에 맞춰 고쳤다. **Agent 와, Agent 에 닿는 백엔드 · 화면 코드는 2026-12-30 에 다시 봤다**(그날 Agent 를 우리 팀이 따로 만든 것으로 합쳤다) |
 | `interview-backend-v2` | HEAD `3937ae8`(12-21), Agent 에 닿는 곳은 `874155e`(12-30) |
 | `interview-agent-v2` | HEAD `15f33db`(12-30) |
 | `interview-docs-v2` | HEAD `31d9b1d`(12-21), 공통 문서 02 · 03 은 `5e7aae5`(12-30) |
@@ -32,7 +32,7 @@
 
 - 서비스는 셋이다. **화면**(`interview-frontend-v2`, Vue 3), **백엔드**(`interview-backend-v2`, Java 8 · Spring Boot 2.7.5), **Agent**(`interview-agent-v2`, Python · FastAPI · LangGraph).
 - **DB 에 쓰는 것은 백엔드뿐**이다. Agent 는 DB 에 닿지 않고, 읽을 것과 저장할 것은 백엔드의 내부 API 로 주고받는다.
-- **AI(모델 호출 · 음성 처리)는 Agent 만** 한다. Agent 는 다른 팀이 만든 원본을 한 줄도 고치지 않고 쓰고, 어긋나는 것은 백엔드와 화면이 맞춘다(2026-12-30).
+- **AI(모델 호출 · 음성 처리)는 Agent 만** 한다. Agent 는 우리 팀이 따로 만들어 합친 것을 한 줄도 고치지 않고 쓰고, 어긋나는 것은 백엔드와 화면이 맞춘다(2026-12-30).
 - 화면은 백엔드에 REST 로, **면접 방의 음성과 실시간 이벤트만 Agent 에 WebSocket 으로 직접** 붙는다.
 - 두 흐름이 있다. **신입**(대면 · 조 단위. 면접 방과 녹음이 없다)과 **경력**(화상 · 한 명씩. 면접 방, 받아 적기, 면접 뒤 AI 리포트가 있다).
 
@@ -86,7 +86,7 @@
 
 ### 3.2 Agent 의 안쪽
 
-다른 팀이 만든 원본 그대로다(2026-12-30). 경로 하나가 LangGraph 그래프 하나를 돌리고, 신입과 경력의 경로가 나뉘어 있다. 부르는 방향은 `routes` · `live` → `graphs` → `llm` · `stt` · `backend` 이고, `llm` 이 `prompts` 에서 지시문을 고른다. **[코드]**
+우리 팀이 따로 만들어 합친 것 그대로다(2026-12-30). 경로 하나가 LangGraph 그래프 하나를 돌리고, 신입과 경력의 경로가 나뉘어 있다. 부르는 방향은 `routes` · `live` → `graphs` → `llm` · `stt` · `backend` 이고, `llm` 이 `prompts` 에서 지시문을 고른다. **[코드]**
 
 | 폴더 · 파일 | 하는 일 |
 | --- | --- |
@@ -94,7 +94,7 @@
 | `app/graphs/` | 그래프. `new_grad/` · `experienced/`(사전 리포트, 질문. 경력은 면접 중 말 처리 `live_turn.py` · 면접 뒤 리포트 `evaluation_report.py` 도), `shared/`(함께 쓰는 단계, 질문 스타일별 글, 한 건 다시 만들기) |
 | `app/live/` | 경력 면접 방. `websocket.py`(연결과 메시지), `room.py`(방 하나의 처리 순서와 상태), `audio.py`(녹음 쌓기, 말소리 구간 자르기) |
 | `app/llm.py` · `app/stt.py` | LLM · Whisper 를 부르는 한 곳씩. 면접 전 · 뒤의 LLM 호출은 `BATCH_LLM_CONCURRENCY` 개까지만 함께 나가고, 면접 중 호출은 바로 나간다 |
-| `app/prompts.py` + `prompts/` | 지시문 고르기: 백엔드의 프롬프트 표 → 없으면 레포의 파일 16건. 표에서 읽은 것은 60초 기억한다 |
+| `app/prompts.py` + `prompts/` | 지시문 고르기: 백엔드의 프롬프트 표 → 없으면 레포의 파일 17건. 표에서 읽은 것은 60초 기억한다 |
 | `app/backend.py` | 백엔드 조회 · 저장. 함수 하나가 경로 하나다. `USE_MOCK_BACKEND=true`(기본)면 `mock_backend.py` 의 견본을 쓴다 |
 | `app/jobs.py` | 면접 뒤 리포트 작업의 접수와 상태(메모리) |
 | `app/config.py` · `app/schemas/` | `.env` 설정 / 주고받는 값과 LLM 답의 모양 |
@@ -140,7 +140,7 @@
 
 | 일 | 클래스 | 도는 때 | 하는 일 |
 | --- | --- | --- | --- |
-| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 또는 2). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
+| **신입 저녁 자동 생성** | `briefing/BriefingNightBatch`(대상은 `newgrad/generation/service/NewGradNightBatch`) | 15초마다 살핀다(`app.new-grad.regen-plan.poll-millis`. 2026-12-22 부터 예약 · n명 만들기 다음 차례로 본다). 접수는 기본 21:00 ~ 06:00 | 아직 만든 적 없는 사전 리포트 · 질문(정보가 바뀐 것, 질문 스타일 묶음이 빠진 것 포함)을 면접일이 가까운 것부터 접수한다. 동시 수는 `parallel`(1 로 둔다). 방금 끝난 것이 실패면 기본 10분 쉰다 **[문서]** backend `docs/architecture.md` 5장 |
 | 신입 사전 리포트 · 질문 만들기 | `newgrad/generation/service/NewGradGenerationRunner` | 30초마다 | 자기 표의 상태(만드는 중 · 다시 시도 · 실패)로 돈다. Agent 호출은 트랜잭션 밖 |
 | 신입 예약한 "모두 다시 만들기" | `newgrad/generation/service/NewGradRegenPlanRunner` | 15초마다 | 표 `ITV_NEW_REGEN_SCHD` 의 예약(시즌 × 면접 종류)을 차례로 접수 |
 | 신입 "사전 리포트가 없는 지원자 모두 만들기" | `newgrad/generation/service/NewGradBriefFill` | 15초마다 | 한 명씩 차례로 접수. 접수할 목록은 서버 메모리에만 있다(서버 한 대 기준) **[문서]** |
@@ -161,7 +161,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 하나(말소리 
 - 신입: 관리자가 파일을 올린다 → 백엔드가 줄을 검사하고 블라인드 열을 버린다 → 저녁 자동 생성(또는 화면의 다시 만들기)이 Agent `POST /new_grad/pre_report` · `pre_questions` 를 부른다(Agent 가 백엔드의 조회로 자료를 읽어 간다) → 결과를 백엔드가 저장한다.
 - 경력: 불러오기(단추 또는 매일 19:30) → 첨부파일 받기 · 글자 추출 → Agent `POST /experienced/pre_report` · `pre_questions`(자료는 Agent 가 읽어 간다) → 저장.
 - 만드는 순서: 면접 종류별 사전 리포트(핵심 이력 + 검증해야 할 내용) → 기본 질문 → 사용 중인 질문 스타일마다 말투만 바꾼 묶음(질문과 함께 온다. 빠진 것은 `persona_questions`).
-- 질문 수는 신입 · 경력 모두 면접 종류 하나의 전체 수다(1 ~ 10, 처음 5). 다 채우지 못하면 `SHORT` 다.
+- 질문 수는 신입은 질문 유형의 순위 묶음마다(1 ~ 10), 경력은 면접 종류 하나의 전체(1 ~ 20)다(처음 5). 최대 수의 70% 를 넘지 못하면 `SHORT` 다(신입은 전체 합계로 센다).
 - 사전 리포트 화면의 "학력 · 경력"은 AI 가 줄인 글이 아니라 올린(받은) 줄을 그대로 보인다(2026-12-30).
 - 화면은 표의 상태를 15초마다 다시 읽는다(`lib/poll.js`).
 
@@ -221,7 +221,7 @@ Agent 쪽에서 뒤에서 도는 일은 방마다의 작업자 하나(말소리 
 | 로컬 포트 | 백엔드 8080, Agent 8000, 화면 5173 | **[문서]** docs `02-architecture.md` 6장 |
 | 로컬 실행 | 백엔드 `./gradlew bootRun`(H2 · 견본), Agent `uvicorn app.main:app`(기본은 견본 백엔드. 모델 주소를 넣어야 만든다), 화면 `npm run dev`(가짜 서버) 또는 `npm run dev:api` | **[문서]** 같은 곳 |
 | 운영 DB · Redis | Oracle, Redis Sentinel 을 쓰도록 운영 프로파일이 적혀 있다 | **[코드]** `application-prod.yml` |
-| 여러 대 띄우기 | 백엔드는 대체로 상태가 없다. 예외: `NewGradBriefFill` 의 접수 목록은 서버 한 대의 메모리에 있고, 주기 작업은 두 대 기준으로 점검한 적이 없다. Agent 는 늘릴 수 없다: 방 상태 · 리포트 작업이 메모리에, 녹음이 그 서버의 디스크에 있어 한 대(워커 하나)만 띄운다 | **[문서]** docs `02-architecture.md` 4장, agent `README.md` "알아 둘 점" |
+| 여러 대 띄우기 | 백엔드는 대체로 상태가 없다. 예외: `NewGradBriefFill` 의 접수 목록은 서버 한 대의 메모리에 있고, 주기 작업은 2026-12-22 에 점검해 다섯 작업에 잠금(표 `SHEDLOCK`)을 걸었다(실제로 두 대를 띄워 본 적은 없다). Agent 는 늘릴 수 없다: 방 상태 · 리포트 작업이 메모리에, 녹음이 그 서버의 디스크에 있어 한 대(워커 하나)만 띄운다 | **[문서]** docs `02-architecture.md` 4장, agent `README.md` "알아 둘 점" |
 | 배포 단위 · 서버 수 · 망 구성 · 로드밸런서 | **[모름]** 세 레포에서 컨테이너 설정 파일, 배포 파이프라인 파일을 찾지 못했다 | 파일 검색 결과 |
 | 사내 LLM · Whisper 의 실제 속도와 호출 한도 | **[모름]** 사내에서 다시 재야 한다고 문서에 적혀 있다 | **[문서]** docs `02-architecture.md` 4장 |
 

@@ -119,7 +119,7 @@ function unit(u, role) {
 // ── 조립 ──
 const units = (only.length ? only : src.DATA).flatMap((n) => src.check(n).units);
 let role = '', tocS = [], toc = [];
-if (!only.length) { d.cover('DSInterview\n개발 명세서', `화면 · API · 처리 순서 · DB · 오류 | 2026-12-30 원본 Agent 에 맞춘 뒤 기준`); page++; tocS = [slide('목차'), slide('목차 (이어짐)')]; }
+if (!only.length) { d.cover('DSInterview\n개발 명세서', `화면 · API · 처리 순서 · DB · 오류 | 2026-12-30 Agent 를 합친 뒤 기준`); page++; tocS = [slide('목차'), slide('목차 (이어짐)')]; }
 units.forEach((u) => { if (u.divider) { d.divider(u.no, u.divider, u.sub); page++; role = u.divider; toc.push([null, `${u.no}  ${role}`, page]); return; } const p = page + 1; unit(u, role); toc.push(u.wins ? [u.wins[0].id, u.title, p] : [u.id ?? '', u.title.replace(/^\S+-\d+\w*\s\s/, ''), p]); });
 if (!only.length) {
   // 부록: API · 표 → 화면. 소스와 글에서 저절로 뽑는다

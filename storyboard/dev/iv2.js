@@ -72,7 +72,7 @@ module.exports = [
       [[0.785, 0.315], '질문 스타일', '고르면 personaId 를 넣어 다시 읽는다. 고른 값은 브라우저에만 기억한다', `GET ${ME}/interviews/{id}`],
     ],
     ui: [
-      '질문이 없을 때의 글은 차례로 본다: 면접 종류 없음 → 면접 AI 꺼짐 → 기술면접을 기다림(waitingFor 가 TECH) → questionNote.',
+      '질문이 없을 때의 글은 차례로 본다: 면접 종류 없음 → 면접 종류를 사용하지 않음 → 기술면접을 기다림(waitingFor 가 TECH) → questionNote.',
       '질문 스타일은 다른 경력 면접과 면접 방에서도 같이 쓴다. 없어졌거나 쓰지 않는 스타일이면 기본으로 되돌리고 다시 읽는다.',
       '면접위원은 질문을 다시 만들 수 없다. 관리자의 지원자 상세에서만 한다.',
     ],
@@ -108,7 +108,6 @@ module.exports = [
     check: [
       '테스트: ExperiencedMyApiTest · ExperiencedOneInterviewReadTest · ExpHrAfterJobTest',
       '응답의 regen · regenLocked · defaultRenewed · myPersona · defaultPersona 는 화면이 쓰지 않는다. 앞에 있던 "나만 다시 만들기"의 남은 칸이다.',
-      '남은 문제: followUp.max(설정 follow-up-max)는 응답에만 실린다. 화면도 Agent 도 쓰지 않는다.',
     ] },
 
   { id: 'IV-07', flow: 'ex', cur: 6, files: ['features/room/RoomPage.vue', 'features/room/use-room.js(방 · 연결)', 'features/room/room-socket.js · use-microphone.js · use-pc-sound.js', 'lib/presence.js(접속 알림)'],
@@ -118,7 +117,7 @@ module.exports = [
       [2, '시작 전', '방의 status 가 CREATED 다. LIVE 면 바로 진행 중(IV-08)으로 들어간다'],
       [[0.24, 0.1], '면접위원 칩', '20초마다 지금 있다고 알리고 접속 상태를 받는다', `POST ${ME}/interviews/{id}/presence`],
       [4, '사전 리포트', '면접 전 화면과 같은 부품이다'],
-      [[0.565, 0.535], '마이크', '미리 켜 보고 크기를 본다. 시작하면 내가 마이크를 맡는다'],
+      [[0.565, 0.535], '마이크', '이 노트북이 마이크를 맡을지 고른다. 끄면 듣기 전용이고, 마이크는 시작한 뒤에 켜진다'],
       [[0.495, 0.575], '화상 면접', '화면 공유 창에서 소리만 받아 마이크와 한 갈래로 섞는다'],
       [6, '면접 시작', 'startableToday 일 때만 켠다. 누르는 동안에는 끈다', 'POST /rooms/{id}/start\nPOST /rooms/{id}/ticket'],
       [7, '면접 준비 창에서 하기', '같은 준비 화면을 작은 창으로 옮긴다(IV-07f)'],
@@ -228,7 +227,7 @@ module.exports = [
       '채택한 꼬리 질문은 그 추천의 basedOnSeq 바로 전에 물은 질문 아래에 붙인다. 못 찾으면 "질문과 이어지지 않은 꼬리 질문"에 둔다.',
       '미리 만든 추천(PREPARED)은 preparedQuestionId 로 내 목록의 예상 꼬리 질문을 찾아 그 부모 아래에 내 질문 스타일의 글로 그린다. 채택하면 한 번만 보인다.',
       '질문 스타일을 바꾸면 질문의 글만 바뀐다. id · 물었음 · 채택은 그대로다.',
-      '끊기면 0.8초부터 최대 8초까지 기다리며 다시 붙고, 티켓을 새로 받는다. 붙을 때마다 질문 · 말 · 추천을 모두 다시 읽는다. 다시 붙기 전의 말은 순번이 0 이하로 밀린다.',
+      '끊기면 1.6초부터 최대 8초까지 기다리며 다시 붙고, 티켓을 새로 받는다. 붙을 때마다 질문 · 말 · 추천을 모두 다시 읽는다. 다시 붙기 전의 말은 순번이 0 이하로 밀린다.',
       '1분 넘게 받아 적은 말이 없으면 듣기 전용 화면에 "이 노트북의 마이크로 이어 받기"가 나온다. 맡은 사람이 있으면 4409 를 받고 듣기 전용으로 남는다.',
     ],
     apis: [

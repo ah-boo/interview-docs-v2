@@ -4,7 +4,7 @@
 >
 > 읽는 사람: 개발자. 업무 담당자는 1장(시스템 컨텍스트)과 2장(컨테이너)까지만 보아도 된다.
 >
-> 근거: `02-architecture.md`, 백엔드 · 화면 레포의 `docs/architecture.md` · `AGENTS.md`, Agent 레포의 `README.md`, 그리고 코드(`interview-backend-v2/src/main/java/com/interview/`, `interview-agent-v2/app/`, `interview-frontend-v2/src/`). 2026-12-21 의 코드 기준이고, 백엔드의 폴더와 컨트롤러 이름은 2026-12-23 의 폴더 나누기에 맞췄다. Agent 와 그것에 닿는 곳은 2026-12-30 의 코드다(다른 팀이 만든 원본으로 바꿨다).
+> 근거: `02-architecture.md`, 백엔드 · 화면 레포의 `docs/architecture.md` · `AGENTS.md`, Agent 레포의 `README.md`, 그리고 코드(`interview-backend-v2/src/main/java/com/interview/`, `interview-agent-v2/app/`, `interview-frontend-v2/src/`). 2026-12-21 의 코드 기준이고, 백엔드의 폴더와 컨트롤러 이름은 2026-12-23 의 폴더 나누기에 맞췄다. Agent 와 그것에 닿는 곳은 2026-12-30 의 코드다(우리 팀이 따로 만든 것으로 합쳤다).
 >
 > 그림은 Mermaid 의 C4 문법이다. Mermaid 를 그려 주는 뷰어(GitHub, VS Code 의 Mermaid 미리보기 등)에서 보인다.
 
@@ -217,7 +217,7 @@ C4Component
 | `persona` | 질문 스타일(페르소나) 목록 · 추가 · 수정, 기본 다섯 가지 넣기, 사용 중 다섯 개 한도 | `PersonaController`, `PersonaService`, `Persona`, `PersonaInitializer`, `PersonaDefaults` |
 | `newgrad` | 신입 공채: 채용 시즌, 지원자 파일 8종과 일정 파일 읽기(블라인드 열은 읽지 않음), 평가위원조, 사전 리포트 · 면접 종류별 리포트 · 질문 만들기와 다시 시도, 예약한 다시 만들기, 면접위원의 내 조 화면(물었음, 참석 · 접속 중) | 관리자: `NewGradApplicantController`, `NewGradQuestionController`, `NewGradScheduleController`, `NewGradSeasonController`, `NewGradApplicantService`, `NewGradScheduleService`, `ExcelNewGradFileReader`. 만들기: `NewGradGeneration`, `NewGradGenerationRunner`, `NewGradRegenPlanRunner`, `NewGradBriefFill`, `NewGradNightBatch`. 면접위원: `NewGradMyController`, `NewGradMyService`. 권한: `NewGradGrantSource` |
 | `experienced` | 경력: 채용 시스템에서 지원자 · 일정 가져오기와 비교, 첨부파일 받기 · 글자 추출, 사전 리포트 · 질문 만들기, 면접 방(입장권, 시작 · 종료, 물었음, 꼬리 질문 채택), Agent 가 방 하나에 대해 읽고 저장하는 것, 면접 뒤 AI 리포트 작업, 리포트 메일 작업 | 3.2 의 표 |
-| `briefing` | 신입의 저녁 자동 생성(기본 21:00 ~ 06:00): 아직 만들지 않은 것을 면접일이 가까운 순서로, 정해진 동시 수만큼 접수 | `BriefingNightBatch`, `BriefingNightController`, `NightBatchSource` |
+| `briefing` | 신입의 저녁 자동 생성(기본 21:00 ~ 06:00): 아직 만들지 않은 것 · 정보가 바뀐 것 · 질문 스타일 묶음이 빠진 것을 면접일이 가까운 순서로, 정해진 동시 수만큼 접수 | `BriefingNightBatch`, `BriefingNightController`, `NightBatchSource` |
 | `systemstatus` | 서비스 연결 상태, AI 리포트 작업 대기, 일별 면접 방 수, AI 모델 목록(지금 Agent 는 모델 목록을 주지 않아 비어 있다). 읽기 전용 | `SystemStatusController`, `SystemStatusService`, `AiModelController`, `AiModelService` |
 | `agent` | Agent 를 부르는 한 곳. 요청 · 응답 모양(API 명세 18장)과 제한 시간. Agent 없이 개발할 때의 가짜 구현 | `AgentClient`, `HttpAgentClient`, `FakeAgentClient`, `dto/AgentDtos`, `dto/NewGradAgentDtos`, `dto/AgentLookupDtos` |
 | `internal` | `/internal/v1/**` 의 서버 사이 키 검사(`X-API-Key` 또는 `X-Internal-Key`)와 Agent 가 만들 때 읽는 조회(프롬프트 · 지원자 · 질문 유형 · JD · 생성 설정 · 질문 스타일 · 꼬리 질문 지침 · 리포트 지침 · 저장한 사전 리포트). 면접 하나에 대한 것(`/internal/v1/interviews/…`)의 컨트롤러는 `experienced` 에 있다 | `InternalKeyFilter`, `AgentLookupController` |
@@ -310,7 +310,7 @@ C4Component
 
 ## 4. 컴포넌트 - Agent 서비스 (3단계)
 
-다른 팀이 만든 원본 그대로다(2026-12-30). 위치는 모두 `interview-agent-v2/app/` 아래다. 경로 하나가 그래프 하나를 돌리고, 신입과 경력의 경로가 나뉘어 있다. 부르는 방향은 `routes` · `live` → `graphs` → `llm` · `stt` · `backend` 이고, `llm` 이 `prompts` 에서 지시문을 고른다.
+우리 팀이 따로 만들어 합친 것 그대로다(2026-12-30). 위치는 모두 `interview-agent-v2/app/` 아래다. 경로 하나가 그래프 하나를 돌리고, 신입과 경력의 경로가 나뉘어 있다. 부르는 방향은 `routes` · `live` → `graphs` → `llm` · `stt` · `backend` 이고, `llm` 이 `prompts` 에서 지시문을 고른다.
 
 ```mermaid
 C4Component
@@ -360,10 +360,10 @@ C4Component
 | 요소(폴더 · 파일) | 맡은 일 | 코드에서의 위치(주요 타입 · 파일) |
 | --- | --- | --- |
 | `routes` | 백엔드가 부르는 REST. 신입 · 경력에 다섯씩(`pre_report`, `pre_questions`, `regenerate_question`, `regenerate_follow_up`, `persona_questions`), 경력의 면접 뒤 리포트(`evaluation_report` 와 작업 상태), `POST /prompts/refresh`(백엔드는 부르지 않는다). `GET /health` 는 `main.py` 에 있다. `X-API-Key` 를 검사한다(`SERVICE_API_KEY` 가 비면 검사하지 않는다) | `routes/new_grad.py`, `experienced.py`, `admin.py`, `auth.py` |
-| `live` | 경력 면접 방 하나의 실시간 처리: 입장권 확인(백엔드에 묻는다) → 녹음 쌓기 → 말소리 구간 자르기(소리 크기, 0.7초 침묵, 최대 15초) → 받아 적기 → 다듬기와 화자 → 면접위원의 말이면 준비된 질문 · 추천과 맞추기 → 확정 전사와 저장 → 지원자 답 뒤 2.5초 조용하고 40자 이상이면 꼬리 질문. 마이크는 방마다 단말 하나. 모두 나가면 방의 상태가 사라진다 | `live/websocket.py`, `room.py`(`LiveRoom`), `audio.py`(`VoiceSplitter`) |
+| `live` | 경력 면접 방 하나의 실시간 처리: 입장권 확인(백엔드에 묻는다) → 녹음 쌓기 → 말소리 구간 자르기(소리 크기, 0.7초 침묵, 최대 15초) → 받아 적기 → 다듬기와 화자 → 면접위원의 말이면 준비된 질문 · 추천과 맞추기 → 확정 전사와 저장 → 지원자 답 뒤 2.5초 조용하고 40자 이상이면 꼬리 질문. 마이크는 방마다 단말 하나. 모두 나가면 방의 상태가 사라진다 | `live/websocket.py`, `room.py`(`LiveRoom`), `audio.py`(`Segmenter`) |
 | `jobs` | 면접 뒤 리포트를 뒤에서 돌리고 상태를 기억한다. 메모리라 다시 켜면 사라진다(백엔드가 다시 맡긴다) | `jobs.py` |
 | `graphs` | LangGraph 그래프. 신입 · 경력마다 사전 리포트와 질문, 경력의 면접 중 말 처리와 면접 뒤 리포트(`load_data → transcribe → split_speakers → write_report`). 함께 쓰는 단계 · 질문 스타일별 글 · 한 건 다시 만들기는 `shared` | `graphs/new_grad/`(`pre_report.py`, `pre_question.py`), `graphs/experienced/`(같은 둘과 `live_turn.py`, `evaluation_report.py`), `graphs/shared/`(`steps.py`, `persona.py`, `regenerate.py`) |
-| `prompts` | 작업 12개의 지시문을 고른다: 백엔드의 프롬프트 표(`ITV_PROMPT_MST`)가 먼저, 없으면 레포 맨 위 `prompts/` 의 파일(16건). 읽은 표는 60초 기억한다 | `prompts.py` |
+| `prompts` | 작업 12개의 지시문을 고른다: 백엔드의 프롬프트 표(`ITV_PROMPT_MST`)가 먼저, 없으면 레포 맨 위 `prompts/` 의 파일(17건). 읽은 표는 60초 기억한다 | `prompts.py` |
 | `llm` | LLM 을 부르는 한 곳. 모델은 하나다. 면접 전 · 뒤 호출은 `BATCH_LLM_CONCURRENCY`(2)개까지만 함께 나가고 면접 중 호출이 도는 동안 20초까지 비켜 준다. 면접 중 호출은 바로 나간다. 제한 120초, 다시 시도 2번 | `llm.py` |
 | `stt` | Whisper 를 부르는 한 곳. 다시 시도하지 않는다 | `stt.py` |
 | `backend` | 백엔드 내부 API. 함수 하나가 경로 하나다. `USE_MOCK_BACKEND=true`(기본)면 레포의 견본을 쓴다 | `backend.py`, `mock_backend.py` |

@@ -21,7 +21,7 @@
 | 실제 개인정보 · 외부 서비스 키 · 외부 주소 | 실제 개인정보와 실제 키는 없다. 개발용 기본 키 세 가지가 있다(아래). 회사를 알 수 있는 자료는 있다(아래 "들여가기 전에 정할 것") |
 | 외부 전용 코드 | 없다. agent 의 provider 는 주소(`base_url`)를 꼭 받아야 돌고, 외부 서비스로 고정된 것이 없다 |
 | 의존성 | 2026-11-29에 새로 넣은 패키지는 없다. 2026-11-30에 backend 에 API 문서 화면(Swagger UI)을 붙이면서 8개가 늘었다: `org.springdoc:springdoc-openapi-ui:1.7.0` 과 그것이 끌어오는 `springdoc-openapi-common` · `springdoc-openapi-webmvc-core` 1.7.0, `io.swagger.core.v3:swagger-annotations` · `swagger-core` · `swagger-models` 2.2.9, `org.webjars:swagger-ui:4.18.2`, `org.apache.commons:commons-lang3:3.12.0`. 사내 미러에 없으면 `build.gradle` 의 그 한 줄과 `apidocs` 패키지(파일 둘)를 지우면 된다. 사내 미러와의 대조는 사내에서 한다 |
-| 오픈소스 라이선스 목록 | 뽑았다. 세 레포의 `docs/licenses.md` |
+| 오픈소스 라이선스 목록 | 뽑았다. frontend · backend 의 `docs/licenses.md`(agent 는 지금 없다. 쓰는 패키지는 `requirements.txt`) |
 
 ### 함께 띄워 본 것 (backend + agent 가짜 모델 + frontend, 이 PC)
 
@@ -32,8 +32,8 @@
 
 | 값 | 어디 |
 | --- | --- |
-| 방 입장권 비밀키(`dev-room-ticket-secret-change-me-…`) | backend `application.yml`, agent `.env.example` · `app/settings/sections.py` |
-| 내부 호출 키(`dev-internal-key`) | backend `application.yml`, agent `.env.example` · `app/settings/sections.py` |
+| 방 입장권 비밀키(`dev-room-ticket-secret-change-me-…`) | backend `application.yml`(agent 는 이 키를 쓰지 않는다. 2026-12-30) |
+| 내부 호출 키(`dev-internal-key`) | backend `application.yml`. agent 에는 기본값이 없어 `.env` 의 `BACKEND_API_KEY` · `SERVICE_API_KEY` 에 같은 값을 넣는다(2026-12-30) |
 | JWT 비밀키(`dev-jwt-secret-change-me-…`) | backend `application-local.yml`(local 에서만) |
 
 backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 거부한다. agent 에는 그 검사가 없다([09-backlog.md](09-backlog.md)).
@@ -91,17 +91,17 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 - [ ] frontend · backend 의 `docs/contract/api-contract.md`가 서로 같고 이 폴더의 `03-api-contract.md`와 같다
 - [ ] 이 `docs/` 폴더(별도 git 레포)를 함께 넣는다. 사내 레포를 3개로 유지해야 하면 backend 레포의 `docs/project/`로 옮기거나 사내 위키에 올린다
 - [ ] 레포에 실제 개인정보, 외부 서비스 키, 외부 주소가 없다(시드·모의 데이터는 모두 가상의 인물)
-- [ ] 외부 전용 코드가 없다. agent 는 원본과 한 줄도 다르지 않다(2026-12-30)
+- [ ] 외부 전용 코드가 없다. agent 는 합친 뒤 고치지 않았다(2026-12-30)
 
 ### 의존성 (사내는 내부망이라 외부 접속에 제한이 있다)
 
 인터넷이 아예 없는 것은 아니다(2026-11-30 사용자 확인). 패키지는 사내 미러를 거쳐 받는 것으로 알고 있지만 확실하지 않다(같은 날 사용자). 사내에서 가장 먼저 확인한다: 미러의 주소, 외부 저장소(npm · Maven · pip)에 바로 닿는지. 아래는 사내 미러에서 받는 것을 기준으로 적었다.
 
-**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 434건이다(frontend npm 230, backend Maven 141 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent 의 고정 목록에서 뽑았다). **agent 의 60건은 2026-12-30 에 원본으로 바꾸기 전의 목록이다**: 원본이 받는 것(FastAPI · LangGraph · langchain-openai · httpx · pydantic · jinja2)은 agent `requirements.txt` 를 본다.
+**미러와 견줄 목록**: [15-packages-2026-11-30.csv](15-packages-2026-11-30.csv). 세 레포가 받는 패키지와 버전 434건이다(frontend npm 230, backend Maven 141 + Gradle 플러그인 2 + Gradle 배포본 1, agent pip 60). "구분"이 실행인 것은 배포하는 것에 들어가고, 개발인 것은 빌드 · 테스트 때만 쓴다. 맨 오른쪽 칸에 미러에 있는지를 적으며 대조한다. 엑셀에서 바로 열린다. 패키지를 더하거나 버전을 바꾸면 이 파일도 다시 뽑는다(frontend `package-lock.json`, backend `./gradlew dependencies`, agent 의 고정 목록에서 뽑았다). **agent 의 60건은 2026-12-30 에 agent 를 합치기 전의 목록이다**: 지금 agent 가 받는 것(FastAPI · LangGraph · langchain-openai · httpx · pydantic · jinja2)은 agent `requirements.txt` 를 본다.
 
 - [ ] **frontend**: `package-lock.json` 포함. 사내 npm 미러에 모든 패키지·버전이 있는지 목록으로 확인(`npm ls --all`). 글꼴(Pretendard)은 npm 패키지로 번들돼 있어 CDN이 필요 없다
 - [ ] **backend**: Gradle wrapper(`gradlew`, `gradle/wrapper/`) 포함. 사내에서 Gradle 7.5.1 배포본을 받을 주소로 `gradle-wrapper.properties`의 `distributionUrl`을 바꿔야 할 수 있다. 의존성 목록(`./gradlew dependencies`)을 사내 Maven 미러와 대조
-- [ ] **agent**: `requirements.txt` 포함. 원본은 버전을 고정하지 않고(`>=`) 간접 의존성 목록도 없다(2026-12-30). 사내 미러에서 받은 뒤 `pip freeze` 로 받은 버전을 적어 둔다. 무거운 패키지(torch 등)는 쓰지 않는다
+- [ ] **agent**: `requirements.txt` 포함. agent 는 버전을 고정하지 않고(`>=`) 간접 의존성 목록도 없다(2026-12-30). 사내 미러에서 받은 뒤 `pip freeze` 로 받은 버전을 적어 둔다. 무거운 패키지(torch 등)는 쓰지 않는다
 - [ ] 사내 미러에 없는 것이 있으면 반입 전에 대체하거나 반입 신청 목록에 넣는다
 
 ### 반입 신청에 필요한 정보
@@ -114,7 +114,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 - [ ] 세 레포를 사내 Git에 올린다. 반입한 코드가 `main`의 시작점이다. 작업 브랜치는 `main`에서 따고 PR로 `main`에 합친다([06-collaboration.md](06-collaboration.md) 2장)
 - [ ] 세 `main`에 같은 시작 태그를 붙인다(예: `import-2026-11`). 나중에 "반입 때 상태"와 비교할 기준이 된다
 - [ ] `main`에 직접 푸시하지 않기로 세 명이 확인한다. 사내 Git에 브랜치 보호 기능이 있으면 `main`에 걸고, 없으면 약속으로 지킨다(올리는 사람은 병합 담당 한 명)
-- [ ] 각 레포 루트에서 OpenCode를 열어 `AGENTS.md`와 skill이 읽히는지 확인("이 레포의 skill 목록을 알려 줘")
+- [ ] frontend · backend 레포 루트에서 OpenCode를 열어 `AGENTS.md`와 skill이 읽히는지 확인("이 레포의 skill 목록을 알려 줘". agent 에는 `README.md` 하나만 있다)
 - [ ] 사내 미러로 의존성 설치: `npm ci` / `./gradlew build` / `pip install -r requirements.txt`
 - [ ] 경력 이력서(첨부파일) 처리는 사내에서 먼저 만든 것을 기반으로 한다. v2 의 가짜 추출기를 새로 채우지 않는다. 사내 것을 어디에 어떻게 옮길지는 사내 작업을 보고 정한다(옛 인수인계 문서 19번 6장. 2026-12-15 에 지웠고 git 기록에 있다)
 - [ ] 경력 지원자를 처음 받기 전에 **최근 1년 안의 지원자 수**를 뷰에서 센다. 처음 받기는 그 전원의 첨부파일 · 사전 리포트 · 질문을 만든다. 많으면 `app.experienced.initial-window-days`(기본 365)를 줄인다. 한 번 성공하면 다음부터는 저절로 7일 범위다(설정을 바꾸거나 다시 띄울 필요가 없다).
@@ -157,7 +157,7 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 | 백엔드 폴더 구조(2026-12-23) | backend | 업무 → 계층(`controller` · `service` · `repository` · `mapper` · `entity` · `dto`)으로 나눴다. 사내에서 볼 것: 기본 레포의 폴더 이름(`entity` · `mapper` · `repository` 를 무엇이라 부르는지, `vo` 를 따로 두는지. 우리는 `vo` 를 `dto` 에 합쳤다). 옮긴 파일이 많아 예전 구조 위에 덮어쓰면 옛 자리의 파일이 남으므로, 지난 `src/` 를 비우고 통째로 넣는다. **비우기 전에 사내에서 고치거나 더한 파일(설정 값, 채용 시스템 뷰의 조회 XML, 메일 · 글자 추출 구현 등)을 따로 두었다가** 새 자리에 다시 넣는다 | 옛 파일이 남으면 같은 클래스가 두 곳에 있어 서버가 뜨지 않거나 `PackageStructureTest` 가 실패한다. 폴더 이름을 바꾸면 이 테스트의 `LAYERS` 와 `AGENTS.md` 3장을 함께 고친다 | backend `AGENTS.md` 3장 |
 | 경력 JD 넣기(2026-12-18) | backend | 표 `ITV_EXP_JD_MST` 에 JD(JD 고유코드, 사업부 · 대 · 중 · 소직무 코드와 이름, 담당업무 · 필요역량 · 우대역량)를 넣는다. 넣는 화면 · 연동이 없어 SQL 로 넣는다. 지원자의 코드 넷이 모두 같은 JD 만 맞는다 | 맞는 JD 가 없는 지원자는 지원부서 이름만으로 기술면접의 사전 리포트 · 질문을 만든다(JD 는 기술면접에만 쓴다) | backend `docs/database.md` 의 `ITV_EXP_JD_MST`, [05-open-questions.md](05-open-questions.md) 35 · 77번 |
 | 신입 JD 넣기(2026-12-23) | backend | 표 `ITV_NEW_JD_MST` 에 공채 JD(지원부문 = 사업부, 지원직군 = 직무, 직무 소개 · 담당업무 · 추천 과목 · 필요역량 · 우대역량)를 넣는다. '26 하반기 자료 11건의 INSERT 문이 backend `db/newgrad-jd/newgrad-jd.sql` 에 있다(개발 DB 는 `python db/newgrad-jd/make_sql.py DEV_` 로 만든 판). 표의 줄을 모두 지우고 새로 넣으므로 최신 것만 남는다. DB 를 다시 만들 때마다 다시 넣는다. **먼저 확인할 것**: 기본사항 파일의 지원부문 · 지원직군에 실제로 오는 글자가 자료 표기(예 `메모리사업부` · `CTO_반도체연구소`)와 같은지. 다르면 md 의 제목을 고치고 다시 만든다. `TO_CLOB` · `SET DEFINE OFF` 는 실제 Oracle 에서 아직 돌려 보지 않았다 | 표가 비어 있으면 신입 기술면접(`JOB`)의 사전 리포트 · 질문이 JD 없이(지원직군 이름만으로) 만들어진다(2026-12-24 부터 Agent 가 JD 를 읽어 간다). 임원면접에는 JD 를 쓰지 않는다 | backend `db/newgrad-jd/README.md`, `docs/database.md` 의 `ITV_NEW_JD_MST`, [05-open-questions.md](05-open-questions.md) 90번 |
-| 프롬프트 표(2026-12-23) | backend | 표 `ITV_PROMPT_MST`(AI 작업마다의 시스템 · 사용자 프롬프트)는 스키마를 만들 때 함께 생긴다. Agent 의 기본 프롬프트 16건을 넣는다(2026-12-24. 우리가 쓴 3건은 2026-12-30 에 뺐다. **옛 19건을 넣은 DB 는 다시 넣는다**): 개발 DB 는 `python db/prompt/make_sql.py DEV_` 로 만든 `prompt-DEV_.sql`, 운영은 `db/prompt/prompt.sql`. 표의 줄을 모두 지우고 새로 넣으므로 화면에서 프롬프트를 고치기 시작한 뒤에는 돌리지 않는다. Agent 는 이 표를 먼저 읽고 맞는 줄이 없으면 파일을 쓴다(2026-12-24. API 명세 18.3). 16건은 파일과 같은 글이라 **넣어도 결과는 같다**. 표의 글을 고치면 길어야 60초 뒤부터 고친 글이 쓰인다. 파일만 쓰게 하려면 Agent 에 `PROMPT_SOURCE=file` | Agent 에 든 파일의 프롬프트로 돈다(글이 같아 결과도 같다). 넣은 뒤에는 16건이 들어갔는지, Agent 로그에 프롬프트 조회 실패가 없는지 본다 | backend `db/prompt/README.md`, `docs/database.md` 의 `ITV_PROMPT_MST`, [05-open-questions.md](05-open-questions.md) 91번 |
+| 프롬프트 표(2026-12-23) | backend | 표 `ITV_PROMPT_MST`(AI 작업마다의 시스템 · 사용자 프롬프트)는 스키마를 만들 때 함께 생긴다. Agent 의 기본 프롬프트 17건을 넣는다(2026-12-24. 우리가 쓴 3건은 2026-12-30 에 뺐고, 2026-12-31 에 신입 질문용 1건을 더했다. **옛 19건이나 16건을 넣은 DB 는 다시 넣는다**: 넣지 않으면 신입 질문을 순위 묶음마다 만들지 않는다): 개발 DB 는 `python db/prompt/make_sql.py DEV_` 로 만든 `prompt-DEV_.sql`, 운영은 `db/prompt/prompt.sql`. 표의 줄을 모두 지우고 새로 넣으므로 화면에서 프롬프트를 고치기 시작한 뒤에는 돌리지 않는다. Agent 는 이 표를 먼저 읽고 맞는 줄이 없으면 파일을 쓴다(2026-12-24. API 명세 18.3). 17건은 파일과 같은 글이라 **넣어도 결과는 같다**. 표의 글을 고치면 길어야 60초 뒤부터 고친 글이 쓰인다. 파일만 쓰게 하려면 Agent 에 `PROMPT_SOURCE=file` | Agent 에 든 파일의 프롬프트로 돈다(글이 같아 결과도 같다). 넣은 뒤에는 17건이 들어갔는지, Agent 로그에 프롬프트 조회 실패가 없는지 본다 | backend `db/prompt/README.md`, `docs/database.md` 의 `ITV_PROMPT_MST`, [05-open-questions.md](05-open-questions.md) 91번 |
 | 경력 지원자 가져오기(채용 시스템의 뷰) | backend | 환경변수 `EXPERIENCED_SOURCE=view`, 접속 정보 `EXP_VIEW_DB_URL` · `EXP_VIEW_DB_USERNAME` · `EXP_VIEW_DB_PASSWORD`, 뷰 이름 `app.experienced.view.names.*`, 칸 이름은 `src/main/resources/recruit-view/ExperiencedViewQueryMapper.xml`, 첨부 원본은 `EXP_FILE_API_URL` · `EXP_FILE_API_KEY` | 견본으로 돈다. prod 는 뜨지 않는다. `view` 인데 값이 비면 서버가 뜨지 않고 무엇이 비었는지 알려 준다 | backend `docs/experienced-view.md` |
 | 경력 첨부 글자 추출 | backend | 구현을 붙이고 `app.experienced.extractor` 를 그 값으로 | 견본으로 돈다. prod 는 뜨지 않는다 | backend `application.yml` 의 `app.experienced` |
 | 글로벌인재채용에 알려 줄 바로가기 주소 규칙(2026-12-18) | frontend · backend | 면접위원: 면접 전 `/interviews/exp/{면접 종류 코드}/{지원자 번호}`, 면접 방은 끝에 `/room`, 면접 후는 끝에 `/review`. 관리자: `/experienced?applicant={지원자 번호}`(탭까지 고르려면 `&kind={면접 종류 코드}`). 앞에 사내 서비스 주소를 붙인다. **먼저 확인할 것**: 주소에 넣는 면접 종류 코드는 채용 시스템 뷰가 주는 코드 그대로다(기술면접 `TECH` · HR면접 `HR`. 2026-12-24 확정). 실제 뷰의 코드 값과 글로벌인재채용이 쓰는 값이 같은지 본다. 지원자 번호에 `/` · `?` · `#` 같은 글자가 있으면 주소에 넣을 때 인코딩해야 한다 | 주소를 열면 로그인(SSO) 뒤 그 화면이 뜬다. 아직 가져오지 않은 면접은 "아직 준비되지 않은 면접입니다" 안내가 뜬다 | [05-open-questions.md](05-open-questions.md) 78번, API 명세 12.2 |
@@ -167,10 +167,10 @@ backend 는 dev · prod 에서 환경변수만 받고 개발용 기본 키를 �
 사내 모델을 붙인 뒤 확인할 것(이 PC 에서는 외부의 실제 모델로 확인했다. 사내 모델로는 아니다):
 
 - 질문 유형(에이전트 관리에서 정한 것)이 질문에 반영되는지, 질문마다 질문 유형 ID(`question_type_code`)가 설정한 질문 유형과 맞는지.
-- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번. 검수에서 모자라면 질문을 한 번 더 부른다).
+- 질문 전체를 만들 때 모델 호출이 신입 1 + 질문 스타일 수, 경력 2 + 질문 스타일 수인지(사전 리포트는 따로 부른다: 신입 4번, 경력 면접 종류마다 2번. 질문이 모자라도 다시 부르지 않고 "개수 부족"으로 남는다. 질문 스타일로 바꾸는 호출은 짝이 맞지 않거나 실패하면 한 번 더 부른다).
 - 면접 방 · 리포트 · 밤의 질문 만들기가 겹칠 때 LLM 이 잠기지 않는지(agent 에 한 줄로 세우는 장치가 없다. 2026-12-30).
 - 저녁 자동 생성이 정한 시간에만, 정한 동시 수로 도는지(시스템 관리 > 시스템 상태의 "저녁 자동 생성").
-- 신입의 "질문 n명 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
+- 신입 요약 줄의 "n명 다시 만들기" · "전체 다시 만들기"가 한꺼번에 나가지 않고 차례로 도는지.
 - 배정되지 않은 면접위원이 남의 면접 주소를 넣으면 403 인지.
 
 Hub 담당과 현업에 물을 것은 [05-open-questions.md](05-open-questions.md) 62 ~ 65번이다.

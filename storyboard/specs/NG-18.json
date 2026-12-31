@@ -6,8 +6,8 @@
  "role": "관리자",
  "src": "features/newgrad/NewGradPage.vue, features/newgrad/NewGradHead.vue",
  "purpose": "채용 시즌을 지울지 한 번 더 묻는다. 지우면 그 아래 지원자 · 면접 일정 · 질문도 함께 지운다.",
- "prev": "NG-03 · NG-07 · NG-11 머리의 '시즌 지우기'(마감한 시즌에서도 보인다)",
- "next": "NG-01 채용 시즌 목록('지우기') · 보던 화면 NG-03 · NG-07 · NG-11('취소')",
+ "prev": "NG-03 · NG-11 머리의 '시즌 지우기'(마감한 시즌에서도 보인다)",
+ "next": "NG-01 채용 시즌 목록('지우기') · 보던 화면 NG-03 · NG-11('취소')",
  "markers": [
   {
    "at": {

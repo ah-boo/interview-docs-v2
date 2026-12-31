@@ -23,7 +23,7 @@ module.exports = [
       ['entity · dto', 'DB 표 · 요청과 응답, 조회 결과(이름이 Row 로 끝난다)'],
     ] },
     { h: '새 기능을 넣는 차례', cols: [{ t: '', w: 0.28, b: 1 }, { t: '하는 일', w: 5.4 }], rows: [
-      ['1', 'API 명세(docs/contract/api-contract.md)를 먼저 고치고 네 레포에 같은 파일로 둔다'],
+      ['1', 'API 명세(docs/contract/api-contract.md)를 먼저 고치고 문서 · 백엔드 · 화면 세 레포에 같은 파일로 둔다'],
       ['2', '표나 칸이 바뀌면 엔티티 · 설계 SQL · CHECK · DB 명세서 · 초기화 목록을 함께 고친다'],
       ['3', '서버: 주인 업무의 controller → service → repository 또는 mapper 순서로 만들고 API 테스트를 넣는다'],
       ['4', '화면: api/index.js 와 모의 서버(mocks/server.js)를 함께 고친 뒤 화면을 만든다'],
@@ -255,11 +255,11 @@ module.exports = [
     { h: '백엔드가 Agent 를 부르는 것(AgentClient)', cols: [{ t: 'Agent API', w: 2.75, b: 1 }, { t: '하는 일', w: 2.25 }, { t: '쓰는 화면', w: 0.9 }], rows: [
       ['POST /new_grad/pre_report', '신입 사전 리포트: 면접 종류마다 핵심 이력과 검증해야 할 내용. 지원자마다 한 번', 'NG-05'],
       ['POST /new_grad/pre_questions', '신입 질문: 질문 · 선정 근거 · 예상 꼬리 질문 · 평가 가이드와 질문 스타일별 글. 면접 종류마다 한 번', 'NG-05'],
-      ['POST /new_grad/regenerate_question\nPOST /new_grad/regenerate_follow_up', '신입: 고른 질문 · 예상 꼬리 질문 하나를 다시 만든다', 'NG-08'],
-      ['POST /new_grad/persona_questions', '신입: 기본 질문은 두고 질문 스타일별 글만 만든다', 'NG-08'],
+      ['POST /new_grad/regenerate_question\nPOST /new_grad/regenerate_follow_up', '신입: 고른 질문 · 예상 꼬리 질문 하나를 다시 만든다', 'NG-06'],
+      ['POST /new_grad/persona_questions', '신입: 기본 질문은 두고 질문 스타일별 글만 만든다', 'NG-06'],
       ['POST /experienced/pre_report', '경력 사전 리포트: 그 면접 종류의 핵심 이력과 검증해야 할 내용. 지원자 × 면접 종류마다 한 번', 'EX-02'],
       ['POST /experienced/pre_questions', '경력 질문: 질문 · 선정 근거 · 예상 꼬리 질문 · 평가 가이드 · 첫 질문 지수와 질문 스타일별 글. 지원자 × 면접 종류마다 한 번', 'EX-02'],
-      ['POST /experienced/regenerate_question\nPOST /experienced/regenerate_follow_up', '경력: 고른 질문 · 예상 꼬리 질문 하나를 다시 만든다. 다시 만든 질문에는 첫 질문 지수가 새로 온다', 'EX-05'],
+      ['POST /experienced/regenerate_question\nPOST /experienced/regenerate_follow_up', '경력: 고른 질문 · 예상 꼬리 질문 하나를 다시 만든다. 다시 만든 질문에는 첫 질문 지수가 새로 온다', 'EX-02'],
       ['POST /experienced/persona_questions', '경력: 기본 질문은 두고 질문 스타일별 글만 만든다(글이 함께 오지 않은 질문 스타일, 나중에 켠 질문 스타일)', 'PS-02'],
       ['POST /experienced/evaluation_report', '면접 뒤 AI 리포트를 맡긴다. 면접 키만 보내고 작업 번호를 받는다', 'EX-07'],
       ['GET /experienced/evaluation_report/jobs/{job_id}', '맡긴 리포트가 끝났는지 5초마다 묻는다. 끝나면 리포트와 다시 받아 적은 대화가 온다', 'EX-07'],

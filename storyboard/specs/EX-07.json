@@ -6,7 +6,7 @@
  "role": "관리자",
  "src": "features/experienced/ReportTab.vue",
  "purpose": "끝난 면접마다 AI 리포트가 만들어졌는지, 면접위원에게 메일이 갔는지 확인한다.",
- "prev": "EX-01 · EX-04 · EX-06 의 AI 리포트 탭",
+ "prev": "EX-01 · EX-06 의 AI 리포트 탭",
  "next": "EX-08 AI 리포트 창",
  "markers": [
   {

@@ -84,7 +84,7 @@ erDiagram
     }
     ITV_QST_GEN_SET {
         string AGENT_ID PK, FK "에이전트 ID"
-        number MAX_QST_CNT "최대 질문 수(신입 1~10 · 경력 1~20)"
+        number MAX_QST_CNT "최대 질문 수(1~10)"
         number EXPT_FLW_CNT "예상 꼬리 질문 수(0~4)"
         string BAN_QST "공통 금지 질문"
     }
@@ -137,7 +137,7 @@ erDiagram
 
 - `ITV_QST_TYPE.AGENT_ID` 는 `ITV_AGENT_MST` 가 아니라 `ITV_QST_GEN_SET` 을, `ITV_RPT_ITM.AGENT_ID` 는 `ITV_RPT_SET` 을 가리킨다.
 - `ITV_AGENT_MST` · `ITV_PERSONA_MST` · `ITV_QST_TYPE` 은 3 · 4장의 리포트 · 질문 표가 가리킨다(각 장의 그림에 다시 나온다).
-- `ITV_RPT_SET` · `ITV_RPT_ITM` 은 지금 관리자 화면에서 저장 · 조회만 한다(표 설명 기준).
+- `ITV_RPT_SET` · `ITV_RPT_ITM` 은 경력의 면접 뒤 AI 리포트가 쓴다(Agent 가 `report-guidelines` 로 읽어 간다).
 - `ITV_PROMPT_MST`(2026-12-23)는 다른 표를 가리키지 않는다. 에이전트 표의 면접 종류 칸은 `INTV_TYPE_CD`, 이 표는 `INTV_TYPE` 이다.
 
 ## 3. 신입
@@ -272,7 +272,7 @@ erDiagram
 - 시즌 아래의 표는 모두 `RECRT_ID` 로만 참조한다(→ `ITV_NEW_RECRT_MST`). 지원자 표끼리, 일정 표와 조 · 지원자 사이는 번호로 잇는다(점선).
 - 그림이 복잡해지지 않게, 지원자 하위 표 여덟과 일정 표 둘에서 시즌으로 가는 실선 10개는 그리지 않았다. 그 표의 `RECRT_ID` 칸에 `FK` 로 표시했다.
 - 지원자 정보 파일을 다시 올리면 지원자 표의 줄을 실제로 지우고 새로 넣는다(backend `docs/erd.md`).
-- `ITV_NEW_JD_MST`(신입 JD. 2026-12-23)는 키로 이어지지 않고 채용 시즌에도 매이지 않는다. 지원자의 지원부문(`APLY_DIV`) · 지원직군(`JOB_CTGR`)과 글자가 모두 같은 JD 를 찾아 쓴다(점선). 사업부 × 직무마다 최신 한 줄만 둔다. 데이터는 backend `db/newgrad-jd/` 의 INSERT 문으로 넣는다. 리포트 · 질문에 싣는 것은 아직 없다.
+- `ITV_NEW_JD_MST`(신입 JD. 2026-12-23)는 키로 이어지지 않고 채용 시즌에도 매이지 않는다. 지원자의 지원부문(`APLY_DIV`) · 지원직군(`JOB_CTGR`)과 글자가 모두 같은 JD 를 찾아 쓴다(점선). 사업부 × 직무마다 최신 한 줄만 둔다. 데이터는 backend `db/newgrad-jd/` 의 INSERT 문으로 넣는다. Agent 가 신입 기술면접의 사전 리포트 · 질문을 만들 때 읽어 간다(2026-12-24). 화면에서 넣는 곳은 없다.
 
 ### 3.2 사전 리포트 · 면접 종류별 리포트 · 질문
 
@@ -361,7 +361,7 @@ erDiagram
 ```
 
 - 리포트와 질문은 다시 만들 때마다 줄이 늘고, 지금 쓰는 줄만 `CUR_YN = 'Y'` 다. "지금 쓰는 줄은 하나"는 DB 가 아니라 서버가 지킨다([schema-review.md](schema-review.md) 3장).
-- 만드는 차례: 사전 리포트 → 면접 종류별 리포트(요약 · 확인할 점) → 질문 묶음.
+- 만드는 차례: 사전 리포트 → 면접 종류별 리포트(핵심 이력 · 검증해야 할 내용) → 질문 묶음.
 
 ## 4. 경력
 
@@ -653,8 +653,8 @@ erDiagram
 | `ITV_QST_GEN_SET` | 질문 준비 설정. 에이전트마다 한 줄(최대 질문 수 · 예상 꼬리 질문 수 · 금지 질문) |
 | `ITV_QST_TYPE` | 질문 유형. 대상 조건 · 생성 기준 · 우선순위 |
 | `ITV_FLW_SET` | 꼬리 질문 추천 설정. 면접 중 실시간 추천의 개수 · 지침 |
-| `ITV_RPT_SET` | 리포트 작성 설정. 지금은 저장 · 조회만 한다 |
-| `ITV_RPT_ITM` | 리포트 항목. 지금은 저장 · 조회만 한다 |
+| `ITV_RPT_SET` | 리포트 작성 설정. 경력의 면접 뒤 리포트가 쓴다 |
+| `ITV_RPT_ITM` | 리포트 항목. 경력의 면접 뒤 리포트가 쓴다 |
 | `ITV_PERSONA_MST` | 면접 페르소나(말투 · 질문 길이 · 지침) |
 | `ITV_PROMPT_MST` | 프롬프트. AI 작업에 보내는 시스템 · 사용자 프롬프트 한 벌. Agent 가 작업 이름으로 읽어 간다(없으면 Agent 의 파일 프롬프트). 쓰는 화면은 없다 |
 
@@ -678,7 +678,7 @@ erDiagram
 | `ITV_NEW_APLCNT_SCHD` | 지원자 일정. 어느 조의 몇 번째인가 |
 | `ITV_NEW_INTVR_SCHD` | 면접위원 일정. 조마다 면접위원 한 명. 면접위원 권한의 근거 |
 | `ITV_NEW_PRE_RPT` | 사전 리포트. 한 번 만든 것이 한 줄 |
-| `ITV_NEW_TYPE_RPT` | 면접 종류별 리포트(요약 · 확인할 점) |
+| `ITV_NEW_TYPE_RPT` | 면접 종류별 리포트(핵심 이력 · 검증해야 할 내용) |
 | `ITV_NEW_QST_MST` | 질문 묶음(기본 묶음 또는 페르소나 묶음) |
 | `ITV_NEW_QST_DTL` | 면접 질문과 예상 꼬리 질문 |
 | `ITV_NEW_QST_ASK` | 면접위원의 "물었음" 표시 |
@@ -702,7 +702,7 @@ erDiagram
 | `ITV_EXP_INTV_SCHD_INTVR` | 면접 한 번 × 면접위원 한 명. 면접위원 권한의 근거 |
 | `ITV_EXP_PRE_RPT` | 사전 리포트. 한 번 만든 것이 한 줄 |
 | `ITV_EXP_PRE_RPT_ATCH` | 사전 리포트를 만들 때 쓴 첨부파일 |
-| `ITV_EXP_TYPE_RPT` | 면접 종류별 리포트(요약 · 확인할 점). 면접 전에 만든다 |
+| `ITV_EXP_TYPE_RPT` | 면접 종류별 리포트(핵심 이력 · 검증해야 할 내용). 면접 전에 만든다 |
 | `ITV_EXP_QST_MST` | 질문 묶음(기본 묶음 또는 페르소나 묶음) |
 | `ITV_EXP_QST_DTL` | 면접 질문과 예상 꼬리 질문(면접 전에 만든 것) |
 | `ITV_EXP_INTV_SESS` | 면접 방. 면접위원이 방을 열 때 생긴다 |

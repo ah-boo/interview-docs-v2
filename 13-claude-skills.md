@@ -102,7 +102,7 @@ frontend · backend 의 `.opencode/skills/` 에 있다. 설명은 [06-collaborat
 | --- | --- |
 | frontend | `add-screen`, `add-api-call`, `change-api-contract`, `work-on-live-room`, `port-legacy-feature`, `dsinterview-ui`, `dsinterview-skills` |
 | backend | `add-api-endpoint`, `add-entity-and-migration`, `find-db-column`, `add-query-mapper`, `add-candidate-source`, `change-api-contract`, `port-legacy-feature`, `dsinterview-skills` |
-| agent | 없다(2026-12-30. 다른 팀의 원본에는 skill 이 없고, 우리가 고치지 않는다) |
+| agent | 없다(2026-12-30. 합친 Agent 에는 skill 이 없고, 우리가 고치지 않는다) |
 
 ## 9. 이 문서를 고칠 때
 
