@@ -363,7 +363,7 @@ C4Component
 | `live` | 경력 면접 방 하나의 실시간 처리: 입장권 확인(백엔드에 묻는다) → 녹음 쌓기 → 말소리 구간 자르기(소리 크기, 0.7초 침묵, 최대 15초) → 받아 적기 → 다듬기와 화자 → 면접위원의 말이면 준비된 질문 · 추천과 맞추기 → 확정 전사와 저장 → 지원자 답 뒤 2.5초 조용하고 40자 이상이면 꼬리 질문. 마이크는 방마다 단말 하나. 모두 나가면 방의 상태가 사라진다 | `live/websocket.py`, `room.py`(`LiveRoom`), `audio.py`(`Segmenter`) |
 | `jobs` | 면접 뒤 리포트를 뒤에서 돌리고 상태를 기억한다. 메모리라 다시 켜면 사라진다(백엔드가 다시 맡긴다) | `jobs.py` |
 | `graphs` | LangGraph 그래프. 신입 · 경력마다 사전 리포트와 질문, 경력의 면접 중 말 처리와 면접 뒤 리포트(`load_data → transcribe → split_speakers → write_report`). 함께 쓰는 단계 · 질문 스타일별 글 · 한 건 다시 만들기는 `shared` | `graphs/new_grad/`(`pre_report.py`, `pre_question.py`), `graphs/experienced/`(같은 둘과 `live_turn.py`, `evaluation_report.py`), `graphs/shared/`(`steps.py`, `persona.py`, `regenerate.py`) |
-| `prompts` | 작업 12개의 지시문을 고른다: 백엔드의 프롬프트 표(`ITV_PROMPT_MST`)가 먼저, 없으면 레포 맨 위 `prompts/` 의 파일(16건). 읽은 표는 60초 기억한다 | `prompts.py` |
+| `prompts` | 작업 12개의 지시문을 고른다: 백엔드의 프롬프트 표(`ITV_PROMPT_MST`)가 먼저, 없으면 레포 맨 위 `prompts/` 의 파일(17건). 읽은 표는 60초 기억한다 | `prompts.py` |
 | `llm` | LLM 을 부르는 한 곳. 모델은 하나다. 면접 전 · 뒤 호출은 `BATCH_LLM_CONCURRENCY`(2)개까지만 함께 나가고 면접 중 호출이 도는 동안 20초까지 비켜 준다. 면접 중 호출은 바로 나간다. 제한 120초, 다시 시도 2번 | `llm.py` |
 | `stt` | Whisper 를 부르는 한 곳. 다시 시도하지 않는다 | `stt.py` |
 | `backend` | 백엔드 내부 API. 함수 하나가 경로 하나다. `USE_MOCK_BACKEND=true`(기본)면 레포의 견본을 쓴다 | `backend.py`, `mock_backend.py` |
