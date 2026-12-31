@@ -147,7 +147,7 @@ module.exports = [
       ['q', '', '이름이나 접수번호에 든 글자'], ['applicantType', '', 'OPEN · INTERN · SCHOLARSHIP'], ['applyDivision · jobCategory · majorField', '', '지원부문 · 지원 직군 · 전공계열. 같은 값만'],
       ['briefState', '', 'READY · RUNNING · FAILED · NONE. NOT_READY 는 READY 가 아닌 모두'], ['questionState', '', 'CHECK(한 면접 종류라도 확인 필요) · OK'], ['page · size', '', '0부터 · 기본 20, 200까지'],
     ], res: [
-      ['items[]', 'applicantNo · name · applicantType · applyDivision · jobGroup · jobCategory · majorField · finalEducation'],
+      ['items[]', 'applicantNo · name · applicantType · applyDivision · jobGroup · jobCategory · majorField · applyEducation'],
       ['items[].closed · lastInterviewDate', '가장 이른 면접일이 지났는가 · 그 날짜'],
       ['items[].briefState', '공통 사전 리포트의 상태'],
       ['items[].questions[]', '면접 종류마다 status · count(만든 수) · target(정한 수) · reason · locked · check · briefState(그 면접 종류의 사전 리포트)'],
@@ -339,7 +339,7 @@ module.exports = [
     apis: [
       { api: `GET ${A}`, what: '지원자 한 명의 사전 리포트와 면접 종류마다의 질문', req: [['personaId', '', '볼 질문 스타일. 없으면 기본 질문. 쓰지 않는 것이면 400 PERSONA_NOT_AVAILABLE']], res: [
         ['applicant', '목록의 한 줄과 같은 지원자 칸'],
-        ['brief', 'headline · points · checks · history[] · finalEducation · totalCareer · excluded[]'],
+        ['brief', 'headline · points · checks · history[] · applyEducation · totalCareer · excluded[]'],
         ['briefInfo.status', 'NONE · RUNNING · RETRY · SUCCEEDED · FAILED. 공통 리포트의 값이고, 면접 종류별이 만드는 중이면 그 값이다'],
         ['briefInfo.generatedAt · reason', '지금 쓰는 공통 리포트를 만든 때 · 실패한 까닭'],
         ['briefInfo.regeneratedAt · regeneratedBy', '사람이 마지막으로 다시 만든 때 · 사람'],
@@ -359,7 +359,7 @@ module.exports = [
     steps: [
       { t: '지원자 한 명 읽기', rows: [
         ['그 지원자의 정보 8종 · 리포트 · 질문 묶음만 읽는다. 일정은 시즌 전체를 읽는다', 'NewGradApplicantService.detail\nNewGradStore.snapshot'],
-        ['최종학력 · 총 경력 · 이력은 올린 정보에서 계산한다', 'NewGradBrief.of'],
+        ['지원 학력 · 총 경력 · 이력은 올린 정보에서 계산한다', 'NewGradBrief.of'],
         ['면접 종류마다 지금 쓰는 질문과 면접 종류별 요약을 붙인다', 'NewGradQuestions.detail\nNewGradQuestions.kindSummary'],
       ] },
       { t: '리포트와 질문 다시 만들기(한 트랜잭션)', rows: [
@@ -377,7 +377,7 @@ module.exports = [
       ], note: ['고른 수만큼 Agent 를 부르고, 한 번마다 AI 를 1 + 질문 스타일 수만큼 부른다. 여러 개를 고르면 그만큼 오래 걸린다.', '고른 질문 ID 는 서버 메모리에만 있다. 서버가 멈추면 12분 뒤 실패로 적고 다시 시도하지 않는다(selected-stale-minutes).', '새로 만든 것이 하나도 없으면 실패다. 이때도 앞의 질문을 그대로 보인다.'] },
     ],
     tables: [
-      ['ITV_NEW_APLCNT_INFO 와 정보 7종', '읽기', '이력 · 최종학력 · 총 경력을 만든다'],
+      ['ITV_NEW_APLCNT_INFO 와 정보 7종', '읽기', '이력 · 지원 학력 · 총 경력을 만든다'],
       ['ITV_NEW_PRE_RPT\nITV_NEW_TYPE_RPT', '읽기 · 리포트와 질문 다시 만들기', '지금 쓰는 줄과 가장 최근 줄을 읽는다. 다시 만들면 새 줄을 넣는다'],
       ['ITV_NEW_QST_MST', '다시 만들기', '새 줄 넣기. 끝나면 CUR_YN 을 옮긴다. 고른 것이면 BASE_QST_SET_ID · REGEN_SCOPE'],
       ['ITV_NEW_QST_DTL', '다 만든 때', '질문 · 꼬리 질문을 새로 넣는다. 옮겨 적은 줄은 COPY_FROM_QST_ID'],
